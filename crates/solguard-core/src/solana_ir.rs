@@ -49,6 +49,7 @@ pub enum AnalyzerCategory {
     RewardCallbackBridge,
     ModernSolanaExploit2026,
     SealevelAccountSafety,
+    PinocchioAndEcosystem2026,
 }
 
 impl AnalyzerCategory {
@@ -66,6 +67,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::RewardCallbackBridge => "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
             AnalyzerCategory::ModernSolanaExploit2026 => "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
             AnalyzerCategory::SealevelAccountSafety => "SEALEVEL_ACCOUNT_SAFETY",
+            AnalyzerCategory::PinocchioAndEcosystem2026 => "PINOCCHIO_AND_ECOSYSTEM_2026",
         }
     }
 }

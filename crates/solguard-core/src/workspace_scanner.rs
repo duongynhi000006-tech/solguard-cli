@@ -5,7 +5,7 @@
 //!
 //! Zero external crates, zero `unsafe`, deterministic sorted POSIX path traversal.
 
-use crate::sarif_benchmark::{all_v12_rules, analyze_solana_source, json_escape, render_sarif_v2_1_0};
+use crate::sarif_benchmark::{all_v13_rules, analyze_solana_source, json_escape, render_sarif_v2_1_0};
 use crate::solana_ir::{Finding, Severity};
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
@@ -184,7 +184,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v12_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v13_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -320,8 +320,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"1.2.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v12_rules().len()));
+    s.push_str("  \"version\": \"1.3.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v13_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -372,7 +372,7 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v1.2.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v1.3.0 -- Workspace Security Report\n\n");
     s.push_str(&format!(
         "- **Files Scanned**: `{}` (Discovered: `{}`, Excluded: `{}`, `exclude_tests={}`)\n",
         rep.files_scanned, rep.files_discovered, rep.files_excluded, rep.exclude_tests

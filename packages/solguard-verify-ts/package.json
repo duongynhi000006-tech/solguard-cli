@@ -1,0 +1,32 @@
+{
+  "name": "@solguard/verify",
+  "version": "1.3.0",
+  "description": "Zero-dependency TypeScript/ESM verifier for SolGuard CLI 140-byte on-chain SGATTEST Solana SBF scan attestations and OASIS SARIF v2.1.0 digests",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Nguyen Quang Huy",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/duongynhi000006-tech/solguard-cli.git",
+    "directory": "packages/solguard-verify-ts"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "files": [
+    "src/index.mjs",
+    "src/index.d.ts"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/verify.test.mjs"
+  },
+  "dependencies": {}
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v1.2.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v1.3.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
 //! Production Workspace Scanner, Unified OASIS SARIF v2.1.0 Emitter, and 140-Byte SBF Attestation Bridge.
 //!
 //! Zero external crates, zero `unsafe`, zero floating-point math, 100% deterministic SHA-256.
@@ -17,6 +17,7 @@ pub mod sarif_benchmark;
 pub mod sealevel_analyzer;
 pub mod solana_ir;
 pub mod token2022_analyzer;
+pub mod v13_pinocchio_ecosystem_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 
