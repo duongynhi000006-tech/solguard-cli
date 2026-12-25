@@ -1,0 +1,841 @@
+{
+  "schema_version": "solguard-v12-portal-manifest-v1",
+  "project": "SolGuard CLI v1.2.0",
+  "competition": "Colosseum Eternal Hackathon (Project ID 18310)",
+  "project_url": "https://colosseum.com/arena/projects/solguard-cli",
+  "license": "Apache-2.0",
+  "source_benchmark_sha256": "91bbe06eb09f5d91864c728bb6d1f63fac4f725b44716cf936aeb2cde6ba8866",
+  "source_attest_rs_sha256": "42627d3a88efeda11bde1b3b0e66f6e7b51c874f2bd62a503f33ed7d15a857a7",
+  "oss_corpus_totals": {
+    "total_files": 633,
+    "total_loc": 201987,
+    "week1_total_wall_sec": 8.59,
+    "week2_total_wall_sec": 1.63,
+    "week2_speedup_vs_week1_x": 5.3,
+    "cargo_tests_passed": 199,
+    "cargo_tests_core": 194,
+    "cargo_tests_attest": 5,
+    "external_crates": 0,
+    "forbid_unsafe_code": true
+  },
+  "honest_devnet_disclosure": {
+    "devnet_program_deployed": false,
+    "live_mainnet_program_deployed": false,
+    "host_unit_tests_passed": "199/199",
+    "self_scan_findings": 0,
+    "ephemeral_devnet_deployer_pubkey": "DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm",
+    "note": "All 199/199 Rust workspace tests and 140-byte solguard-attest binary layout invariants are verified deterministically offline. Live Solana Devnet deployment awaits free Devnet SOL faucet funding to ephemeral pubkey DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm (cluster requestAirdrop returned HTTP 410 Gone)."
+  },
+  "benchmark": {
+    "tool": "solguard-v12-cli",
+    "version": "1.2.0",
+    "rules_count": 48,
+    "self_test": {
+      "ok": true,
+      "tool": "SolGuard-CLI",
+      "version": "1.2.0",
+      "rules": 48,
+      "fixtures": 68,
+      "tp": 40,
+      "fp": 0,
+      "fn": 0,
+      "tn": 28,
+      "precision_bps": 10000,
+      "recall_bps": 10000,
+      "sarif_sha256": "4b348afa4304d4411557fd335af2d7af530ac68cd1c1374de34d6ebc9ea07346",
+      "corpus_benchmark_sha256": "35456ba01a28bdb345d50646dbac124f771118a858a6473a4287f5286c91eb01"
+    },
+    "solguard_attest_self_scan": {
+      "findings_count": 0,
+      "wall_ms": 41.82
+    },
+    "sealevel_attacks": {
+      "commit": "24555d044802db4022112a94d6d70e74291a4b6d",
+      "files_scanned": 35,
+      "total_loc": 1134,
+      "wall_ms": 65.13,
+      "insecure_classes_caught": 11,
+      "insecure_classes_total": 11,
+      "recommended_false_positives": 0,
+      "secure_flagged": 1,
+      "sarif_valid_version": "2.1.0",
+      "sarif_rules_count": 48,
+      "sarif_results_count": 15,
+      "sarif_sha256": "42a310f1079382574435d9df5e8c62e7f7b278ee9c64116339644a54357e8550",
+      "attestation_140b": {
+        "layout_bytes": 140,
+        "discriminator": "SGATTEST",
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111",
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "sarif_sha256": "42a310f1079382574435d9df5e8c62e7f7b278ee9c64116339644a54357e8550",
+        "rule_count": 48,
+        "critical_count": 11,
+        "high_count": 4,
+        "bump": 255,
+        "flags": 0,
+        "clean_critical_gate_passed": false,
+        "slot": 312450000,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6d42a310f1079382574435d9df5e8c62e7f7b278ee9c64116339644a54357e855030000b000400ff00d09b9f1200000000",
+        "state_sha256": "88088764000aa302a1d5e1f0ae99fd339bc6b6cbc1838d43a32211813e8ddb0c"
+      },
+      "matrix": [
+        {
+          "class": "0-signer-authorization",
+          "insecure": [
+            "SG-SLV-001"
+          ],
+          "secure": [],
+          "recommended": []
+        },
+        {
+          "class": "1-account-data-matching",
+          "insecure": [
+            "SG-SLV-002",
+            "SG-SLV-003"
+          ],
+          "secure": [
+            "SG-SLV-003"
+          ],
+          "recommended": []
+        },
+        {
+          "class": "2-owner-checks",
+          "insecure": [
+            "SG-SLV-003"
+          ],
+          "secure": [],
+          "recommended": []
+        },
+        {
+          "class": "3-type-cosplay",
+          "insecure": [
+            "SG-SLV-004"
+          ],
+          "secure": [],
+          "recommended": []
+        },
+        {
+          "class": "4-initialization",
+          "insecure": [
+            "SG-SLV-005"
+          ],
+          "secure": [],
+          "recommended": []
+        },
+        {
+          "class": "5-arbitrary-cpi",
+          "insecure": [
+            "SG-CPI-001"
+          ],
+          "secure": [],
+          "recommended": []
+        },
+        {
+          "class": "6-duplicate-mutable-accounts",
+          "insecure": [
+            "SG-SLV-006"
+          ],
+          "secure": [],
+          "recommended": []
+        },
+        {
+          "class": "7-bump-seed-canonicalization",
+          "insecure": [
+            "SG-PDA-001"
+          ],
+          "secure": [],
+          "recommended": []
+        },
+        {
+          "class": "8-pda-sharing",
+          "insecure": [
+            "SG-SLV-007"
+          ],
+          "secure": [],
+          "recommended": []
+        },
+        {
+          "class": "9-closing-accounts",
+          "insecure": [
+            "SG-MEM-002"
+          ],
+          "secure": [],
+          "recommended": [],
+          "insecure-still": [
+            "SG-MEM-002"
+          ],
+          "insecure-still-still": [
+            "SG-MEM-002"
+          ]
+        },
+        {
+          "class": "10-sysvar-address-checking",
+          "insecure": [
+            "SG-SLV-008"
+          ],
+          "secure": [],
+          "recommended": []
+        }
+      ]
+    },
+    "orca_whirlpools": {
+      "commit": "044d0828",
+      "raw_scan": {
+        "files_scanned": 383,
+        "total_findings": 747,
+        "by_severity": {
+          "CRITICAL": 235,
+          "HIGH": 512,
+          "MEDIUM": 0,
+          "LOW": 0
+        },
+        "wall_ms": 1152.51
+      },
+      "exclude_tests_scan": {
+        "files_scanned": 165,
+        "files_excluded": 218,
+        "total_findings": 54,
+        "by_severity": {
+          "CRITICAL": 27,
+          "HIGH": 27,
+          "MEDIUM": 0,
+          "LOW": 0
+        },
+        "by_rule": {
+          "SG-ALT-001": 11,
+          "SG-ANC-001": 2,
+          "SG-CPI-001": 7,
+          "SG-CPI-002": 1,
+          "SG-CPI-005": 6,
+          "SG-PDA-003": 4,
+          "SG-PRG-002": 1,
+          "SG-PRG-003": 11,
+          "SG-T22-001": 1,
+          "SG-T22-002": 8,
+          "SG-T22-003": 2
+        },
+        "wall_ms": 122.74,
+        "sarif_valid_version": "2.1.0",
+        "sarif_results_count": 54,
+        "sarif_sha256": "33c48b96ef34bc219cb4c4f90332e4102178f636dbf0a12ba0c6207a2ce5fff8",
+        "attestation_140b": {
+          "layout_bytes": 140,
+          "discriminator": "SGATTEST",
+          "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+          "target_program": "2222222222222222222222222222222222222222222222222222222222222222",
+          "commit_sha": "044d082800000000000000000000000000000000",
+          "sarif_sha256": "33c48b96ef34bc219cb4c4f90332e4102178f636dbf0a12ba0c6207a2ce5fff8",
+          "rule_count": 48,
+          "critical_count": 27,
+          "high_count": 27,
+          "bump": 255,
+          "flags": 0,
+          "clean_critical_gate_passed": false,
+          "slot": 312450100,
+          "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08280000000000000000000000000000000033c48b96ef34bc219cb4c4f90332e4102178f636dbf0a12ba0c6207a2ce5fff830001b001b00ff00349c9f1200000000",
+          "state_sha256": "568f3563c93155b88391f2deb50c0000e51a072a2c928fbea2dba7dc601b371a"
+        }
+      },
+      "noise_reduction_pct": 92.77
+    },
+    "token_2022": {
+      "commit": "23050008",
+      "raw_scan": {
+        "files_scanned": 215,
+        "total_findings": 29,
+        "by_severity": {
+          "CRITICAL": 23,
+          "HIGH": 6,
+          "MEDIUM": 0,
+          "LOW": 0
+        },
+        "wall_ms": 411.18
+      },
+      "exclude_tests_scan": {
+        "files_scanned": 165,
+        "files_excluded": 50,
+        "total_findings": 21,
+        "by_severity": {
+          "CRITICAL": 17,
+          "HIGH": 4,
+          "MEDIUM": 0,
+          "LOW": 0
+        },
+        "by_rule": {
+          "SG-CPI-001": 7,
+          "SG-CPI-002": 1,
+          "SG-CPI-005": 6,
+          "SG-PRG-004": 1,
+          "SG-T22-001": 2,
+          "SG-T22-003": 4
+        },
+        "wall_ms": 410.31,
+        "sarif_valid_version": "2.1.0",
+        "sarif_results_count": 21,
+        "sarif_sha256": "96078d6d483ebee1d80d775db1013e0a51262e162b901bc1c17cee6d01c81039"
+      }
+    }
+  },
+  "rules_catalog": [
+    {
+      "id": "SG-ALT-001",
+      "name": "DuplicateWritableAccountAliasing",
+      "category": "ANCHOR_ALT_AND_HOOK_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-362",
+      "short_description": "Multiple mutable accounts of the same role/type (or ALT-resolved writable pairs) are mutated without a key-inequality check (`src.key() != dst.key()`), enabling self-transfer/aliasing corruption.",
+      "remediation": "Enforce `constraint = src.key() != dst.key() @ ErrCode::DuplicateAccountAliasing` or `require_keys_neq!(src.key(), dst.key())` before mutating paired writable accounts.",
+      "source_file": "anchor_alt_analyzer.rs"
+    },
+    {
+      "id": "SG-ANC-001",
+      "name": "UnsafeInitIfNeededOrZeroCopyPadding",
+      "category": "ANCHOR_ALT_AND_HOOK_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-665",
+      "short_description": "Anchor `init_if_needed` lacks an explicit re-initialization guard (`is_initialized`), or `#[account(zero_copy)]` struct lacks `#[repr(C)]`/explicit alignment padding.",
+      "remediation": "Guard `init_if_needed` accounts with an explicit `is_initialized` check before overwriting authority/state, and annotate zero-copy structs with `#[repr(C)]` plus explicit `_padding` fields.",
+      "source_file": "anchor_alt_analyzer.rs"
+    },
+    {
+      "id": "SG-CPI-001",
+      "name": "ArbitraryCpiProgramTarget",
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "severity": "CRITICAL",
+      "cwe": "CWE-863",
+      "short_description": "CPI invokes an unverified program AccountInfo/UncheckedAccount without program ID check.",
+      "remediation": "Bind CPI targets to Anchor `Program<'info, T>` / `Interface<'info, T>` or assert `*program.key() == EXPECTED_PROGRAM_ID` before `invoke`/`invoke_signed`.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "id": "SG-CPI-002",
+      "name": "SignedCpiPrivilegeEscalation",
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "severity": "CRITICAL",
+      "cwe": "CWE-269",
+      "short_description": "PDA signer seeds (`invoke_signed` / `new_with_signer`) used without verified caller authority or target program check.",
+      "remediation": "Require an explicit verified `Signer<'info>` / `has_one = authority` constraint (or `is_signer()` + authority key match in Pinocchio) before signing with PDA seeds.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "id": "SG-CPI-003",
+      "name": "UncheckedRemainingAccountsCpi",
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "severity": "HIGH",
+      "cwe": "CWE-20",
+      "short_description": "Unvalidated `ctx.remaining_accounts` slice forwarded into CPI without owner/key/length checks.",
+      "remediation": "Bound `remaining_accounts.len()` and verify `acc.owner`, `acc.key()`, and `acc.is_writable` on every forwarded account before CPI.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "id": "SG-CPI-004",
+      "name": "MissingAccountReloadAfterCpi",
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "severity": "HIGH",
+      "cwe": "CWE-662",
+      "short_description": "Deserialized Anchor `Account<'info, T>` read after CPI mutation without calling `.reload()`.",
+      "remediation": "Call `ctx.accounts.<acct>.reload()?` immediately after every CPI that modifies an account before reading its `.amount` or state fields.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "id": "SG-CPI-005",
+      "name": "PinocchioRawCpiPrivilegeConfusion",
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "severity": "CRITICAL",
+      "cwe": "CWE-285",
+      "short_description": "Pinocchio raw `AccountInfo` CPI lacks mandatory `is_signer()`, `is_writable()`, and `is_owned_by`/`owner()` guards.",
+      "remediation": "Before `pinocchio::cpi::invoke` / `invoke_signed`, explicitly validate `authority.is_signer()`, `vault.is_writable()`, and `vault.is_owned_by(program_id)` (or `owner() == program_id`).",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "id": "SG-CPI-006",
+      "name": "UnverifiedSysvarInstructionsSpoofing",
+      "category": "ANCHOR_ALT_AND_HOOK_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-345",
+      "short_description": "Instruction introspection (`load_instruction_at_checked` / `load_current_index_checked`) reads from an `AccountInfo`/`UncheckedAccount` without verifying `sysvar::instructions::ID`.",
+      "remediation": "Bind the instructions account with `#[account(address = sysvar::instructions::ID)]` or `Sysvar<'info, Instructions>`, or assert `sysvar::instructions::check_id(acc.key())` before loading instructions.",
+      "source_file": "anchor_alt_analyzer.rs"
+    },
+    {
+      "id": "SG-FL-001",
+      "name": "FlashLoanMissingIntrospectionGuard",
+      "category": "FLASH_LOAN_AND_INTROSPECTION",
+      "severity": "CRITICAL",
+      "cwe": "CWE-345",
+      "short_description": "Flash-loan borrow/mint handler lacks verified `sysvar::instructions` introspection (`load_instruction_at_checked` / `get_instruction_relative`) and repay program-id validation.",
+      "remediation": "Inspect subsequent instructions via `load_instruction_at_checked` or `get_instruction_relative`, verify the matching repay instruction targets `program_id` with exact repay discriminator, and reject nested CPI calls.",
+      "source_file": "flash_loan_analyzer.rs"
+    },
+    {
+      "id": "SG-FL-002",
+      "name": "FlashLoanMissingReentrancyLock",
+      "category": "FLASH_LOAN_AND_INTROSPECTION",
+      "severity": "CRITICAL",
+      "cwe": "CWE-841",
+      "short_description": "Flash-loan handler dispatches external CPI or transfers liquidity without checking and setting an explicit in-flight re-entrancy lock flag.",
+      "remediation": "Maintain a persistent pool lock (e.g. `flash_loan_active` / `reentrancy_guard`), require it to be false on borrow, set it true before CPI, and clear it only after verified full repayment.",
+      "source_file": "flash_loan_analyzer.rs"
+    },
+    {
+      "id": "SG-FL-003",
+      "name": "SameTxSpotReserveOracleManipulation",
+      "category": "FLASH_LOAN_AND_INTROSPECTION",
+      "severity": "HIGH",
+      "cwe": "CWE-362",
+      "short_description": "Collateral/borrowing/liquidation valuation derives price directly from live AMM pool reserves without an external TWAP/oracle or flash-loan introspection guard.",
+      "remediation": "Price collateral using a staleness- and confidence-bounded Pyth/Switchboard oracle or multi-slot TWAP, or enforce `sysvar::instructions` anti-flash-loan isolation.",
+      "source_file": "flash_loan_analyzer.rs"
+    },
+    {
+      "id": "SG-MEM-001",
+      "name": "UnsafeReallocMissingRentOrZeroInit",
+      "category": "ACCOUNT_REALLOC_AND_LIFECYCLE",
+      "severity": "HIGH",
+      "cwe": "CWE-908",
+      "short_description": "Account `realloc` disables zero-initialization (`zero_init = false`) or expands account data without enforcing `Rent::minimum_balance` lamport top-up.",
+      "remediation": "Set `realloc::zero = true` and `realloc::payer` in Anchor, or pass `true` to `AccountInfo::realloc(new_len, true)` and top up lamports to `Rent::get()?.minimum_balance(new_len)`.",
+      "source_file": "account_lifecycle_analyzer.rs"
+    },
+    {
+      "id": "SG-MEM-002",
+      "name": "AccountCloseResurrectionRisk",
+      "category": "ACCOUNT_REALLOC_AND_LIFECYCLE",
+      "severity": "CRITICAL",
+      "cwe": "CWE-416",
+      "short_description": "Manual account close drains lamports to zero without BOTH writing `CLOSED_ACCOUNT_DISCRIMINATOR`/zeroing data AND reassigning owner to System Program, allowing same-tx refund resurrection.",
+      "remediation": "Use Anchor `#[account(mut, close = recipient)]`, or write `CLOSED_ACCOUNT_DISCRIMINATOR`, wipe data (`fill(0)` / `realloc(0, false)`), assign owner to `system_program::ID`, and drain lamports.",
+      "source_file": "account_lifecycle_analyzer.rs"
+    },
+    {
+      "id": "SG-MSE-001",
+      "name": "Token2022CollateralDefaultFrozenOrNonTransferable",
+      "category": "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
+      "severity": "HIGH",
+      "cwe": "CWE-693",
+      "short_description": "Token-2022 collateral onboarding unpacks Mint extensions without rejecting `DefaultAccountState` (Frozen) and `NonTransferable` (soulbound) extensions, allowing unseizable collateral that bricks liquidations.",
+      "remediation": "Inspect `StateWithExtensions::<Mint>` for both `DefaultAccountState` (reject `AccountState::Frozen`) and `NonTransferable` / `ExtensionType::NonTransferable` before listing any Token-2022 collateral mint.",
+      "source_file": "modern_solana_exploit_analyzer.rs"
+    },
+    {
+      "id": "SG-MSE-002",
+      "name": "PrecompileSignatureUncheckedInstructionOffsets",
+      "category": "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
+      "severity": "CRITICAL",
+      "cwe": "CWE-345",
+      "short_description": "Handler validates an `ed25519_program` or `secp256k1_program` precompile instruction without verifying that signature, pubkey, and message `instruction_index` fields equal `u16::MAX`, permitting cross-instruction payload spoofing.",
+      "remediation": "Parse the Ed25519/Secp256k1 header offsets and enforce `signature_instruction_index == u16::MAX`, `public_key_instruction_index == u16::MAX`, and `message_instruction_index == u16::MAX` before trusting signed bytes.",
+      "source_file": "modern_solana_exploit_analyzer.rs"
+    },
+    {
+      "id": "SG-MSE-003",
+      "name": "CompressedStateMerkleRootOrTreeUnverified",
+      "category": "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
+      "severity": "CRITICAL",
+      "cwe": "CWE-345",
+      "short_description": "Solana State/ZK Compression handler claims or transfers a compressed leaf without verifying both trusted compression program/tree ownership (`spl_account_compression::ID` / `expected_tree`) and on-chain Merkle proof verification (`verify_leaf` / `expected_root`).",
+      "remediation": "Enforce `merkle_tree.owner == &spl_account_compression::ID` (or pinned `expected_tree`) and execute `verify_leaf` / on-chain `keccak::hashv` root verification against the stored canopy root before releasing value.",
+      "source_file": "modern_solana_exploit_analyzer.rs"
+    },
+    {
+      "id": "SG-MSE-004",
+      "name": "SharedPdaWithdrawMissingUserOwnerBinding",
+      "category": "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
+      "severity": "CRITICAL",
+      "cwe": "CWE-285",
+      "short_description": "Withdrawal/redemption signs with a shared global static PDA seed (`global_vault` / `treasury_auth` / `shared_escrow`) without binding the authenticated caller to the position/beneficiary owner, allowing cross-user vault drain.",
+      "remediation": "Enforce `has_one = owner` / `require_keys_eq!(position.owner, caller.key())` (or include the owner pubkey inside the PDA signer seeds) before invoking signed transfers from a shared PDA.",
+      "source_file": "modern_solana_exploit_analyzer.rs"
+    },
+    {
+      "id": "SG-ORC-001",
+      "name": "PythUncheckedOrStaleOraclePrice",
+      "category": "ORACLE_STALENESS_AND_CONFIDENCE",
+      "severity": "CRITICAL",
+      "cwe": "CWE-613",
+      "short_description": "Pyth oracle price read via `get_price_unchecked`, missing freshness window, or excessive `max_age > 120` seconds.",
+      "remediation": "Use `PriceUpdateV2::get_price_no_older_than(&clock, max_age, &feed_id)` with `max_age <= 120` seconds (or enforce explicit slot-age bounds).",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "id": "SG-ORC-002",
+      "name": "MissingOracleConfidenceIntervalGuard",
+      "category": "ORACLE_STALENESS_AND_CONFIDENCE",
+      "severity": "HIGH",
+      "cwe": "CWE-20",
+      "short_description": "Oracle price consumed without validating confidence-interval ratio (`conf / price`) or Switchboard `std_dev`/`variance`.",
+      "remediation": "Reject quotes whose uncertainty exceeds policy bounds (e.g. `price.conf * 10_000 > price_u64 * max_conf_bps` or Switchboard `std_dev` cap).",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "id": "SG-ORC-003",
+      "name": "MissingOracleSignOrExponentNormalization",
+      "category": "ORACLE_STALENESS_AND_CONFIDENCE",
+      "severity": "HIGH",
+      "cwe": "CWE-682",
+      "short_description": "Pyth signed oracle price used without positive-price guard (`price > 0`) or `exponent` (`expo`) fixed-point normalization.",
+      "remediation": "Verify `price.price > 0` before unsigned conversion and explicitly normalize using `price.exponent` (`expo`) checked scaling.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "id": "SG-ORC-004",
+      "name": "SwitchboardMissingStalenessOrQuorumGuard",
+      "category": "ORACLE_STALENESS_AND_CONFIDENCE",
+      "severity": "HIGH",
+      "cwe": "CWE-345",
+      "short_description": "Switchboard feed read without validating both slot/timestamp staleness and minimum oracle response quorum (`min_oracle_results`/`min_samples`).",
+      "remediation": "Enforce both `current_slot - feed_slot <= max_staleness` and `num_success >= min_oracle_results` (or `min_samples`) before accepting Switchboard values.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "id": "SG-PDA-001",
+      "name": "NonCanonicalPdaBump",
+      "category": "PDA_CANONICAL_AND_SEED_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-345",
+      "short_description": "PDA derived with `create_program_address` or unpinned user-supplied bump instead of canonical `find_program_address` / Anchor `bump`.",
+      "remediation": "Always derive canonical bump via `Pubkey::find_program_address` (or Anchor `#[account(seeds = [...], bump)]` / stored `bump = state.bump`).",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "id": "SG-PDA-002",
+      "name": "VariableLengthPdaSeedCollision",
+      "category": "PDA_CANONICAL_AND_SEED_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-328",
+      "short_description": "Adjacent variable-length dynamic PDA seeds lack a domain separator or fixed-length hash/length framing, enabling seed-boundary collisions.",
+      "remediation": "Insert a constant byte-string separator (e.g. `b\":\"`) between dynamic seeds or hash each variable seed to a fixed 32-byte digest.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "id": "SG-PDA-003",
+      "name": "UnverifiedPdaOwnershipOrDerivation",
+      "category": "PDA_CANONICAL_AND_SEED_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-863",
+      "short_description": "Raw `AccountInfo`/`UncheckedAccount` PDA lacks Anchor `seeds` constraint or explicit `find_program_address` + program-owner check.",
+      "remediation": "Use typed `Account<'info, T>` with `#[account(seeds = [...], bump)]`, or verify both derived PDA key equality and `acc.owner == program_id`.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "id": "SG-PRG-001",
+      "name": "PerpFundingRateUnboundedSkew",
+      "category": "PERP_CLMM_AND_GOVERNANCE_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-682",
+      "short_description": "Perpetual funding rate accrual computes mark/index skew without a per-interval clamp (`MAX_FUNDING_RATE` / `.clamp(`), allowing single-slot mark manipulation to drain vault margin.",
+      "remediation": "Clamp funding rate per interval with `funding_rate.clamp(-MAX_FUNDING_RATE_BPS, MAX_FUNDING_RATE_BPS)` and enforce elapsed-slot bounds against TWAP mark/index prices.",
+      "source_file": "perp_clmm_gov_analyzer.rs"
+    },
+    {
+      "id": "SG-PRG-002",
+      "name": "SwapZeroSlippageGuard",
+      "category": "PERP_CLMM_AND_GOVERNANCE_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-840",
+      "short_description": "Swap or vault rebalance passes hardcoded zero `min_amount_out` (or omits slippage/price-limit verification), exposing executions to 100% Jito sandwich extraction.",
+      "remediation": "Compute a strict oracle-anchored `min_amount_out > 0` (`require!(min_amount_out > 0)`) and pass a non-zero slippage bound plus post-swap balance assertion.",
+      "source_file": "perp_clmm_gov_analyzer.rs"
+    },
+    {
+      "id": "SG-PRG-003",
+      "name": "ClmmTickSqrtPriceUnchecked",
+      "category": "PERP_CLMM_AND_GOVERNANCE_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-20",
+      "short_description": "CLMM position or swap handler consumes `sqrt_price_x64` or tick bounds without verifying `MIN_TICK..=MAX_TICK`, `tick_lower < tick_upper`, `tick_spacing`, or `MIN_SQRT_PRICE..=MAX_SQRT_PRICE`.",
+      "remediation": "Validate `tick_lower < tick_upper`, `tick_lower >= MIN_TICK`, `tick_upper <= MAX_TICK`, divisibility by `tick_spacing`, and `sqrt_price_x64` inside `[MIN_SQRT_PRICE, MAX_SQRT_PRICE]`.",
+      "source_file": "perp_clmm_gov_analyzer.rs"
+    },
+    {
+      "id": "SG-PRG-004",
+      "name": "GovernanceTimelockBypass",
+      "category": "PERP_CLMM_AND_GOVERNANCE_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-862",
+      "short_description": "Privileged authority, treasury, or protocol fee mutation takes effect immediately without a timelock delay (`execute_after`/`eta`), multisig quorum, or two-step `pending_authority` handoff.",
+      "remediation": "Gate fee, treasury, and authority changes behind an on-chain timelock (`clock.unix_timestamp >= proposal.execute_after`) or two-step `propose_authority` -> `accept_authority` with multisig threshold.",
+      "source_file": "perp_clmm_gov_analyzer.rs"
+    },
+    {
+      "id": "SG-RCB-001",
+      "name": "StakeRewardAccrualPrecisionDrain",
+      "category": "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-682",
+      "short_description": "Staking or yield reward accrual divides by `total_staked`/`total_weight` without high-precision (`u128` / `REWARD_PRECISION` / `1e12`) pre-scaling or performs division before multiplication, allowing rounding-to-zero reward drain.",
+      "remediation": "Scale numerator in `u128` with `REWARD_PRECISION` (`>= 1_000_000_000_000u128`) before dividing by `total_staked` using `checked_mul`/`checked_div` or `mul_div_floor`, and never divide before multiplying by user stake.",
+      "source_file": "reward_callback_bridge_analyzer.rs"
+    },
+    {
+      "id": "SG-RCB-002",
+      "name": "CpiReturnDataUnverifiedProgramId",
+      "category": "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-345",
+      "short_description": "Handler consumes `get_return_data()` without verifying the returned `program_id` against an expected trusted program key, permitting nested CPI or callback spoofing of return payloads.",
+      "remediation": "Destructure `let (ret_program_id, data) = get_return_data().ok_or(...)?;` and immediately enforce `require_keys_eq!(ret_program_id, expected_program_id)` before deserializing `data`.",
+      "source_file": "reward_callback_bridge_analyzer.rs"
+    },
+    {
+      "id": "SG-RCB-003",
+      "name": "ReEntrantCallbackStateAfterCpi",
+      "category": "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-841",
+      "short_description": "Handler executes an external `invoke`/`invoke_signed` callback before mutating critical accounting/claim/debt state without a `reentrancy_guard`/`is_locked` mutex, violating Checks-Effects-Interactions.",
+      "remediation": "Update all claim flags, debt balances, and share accounting strictly before external CPI calls (CEI) and enforce an account-level `reentrancy_guard` / `is_locked` lock.",
+      "source_file": "reward_callback_bridge_analyzer.rs"
+    },
+    {
+      "id": "SG-RCB-004",
+      "name": "CrossChainBridgeReplayUncheckedVaa",
+      "category": "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-294",
+      "short_description": "Cross-chain bridge / VAA / LayerZero message redemption releases or mints assets without verifying both a trusted emitter and an on-chain replay-protection receipt (`claimed_vaa` / `processed_nonce` / `is_consumed`), enabling infinite replay mints.",
+      "remediation": "Validate `emitter_address == trusted_emitter` (and `emitter_chain`) and gate execution with a unique PDA receipt (`#[account(init, ...)]` or `claimed_vaa` / `processed_nonce` marked consumed before minting).",
+      "source_file": "reward_callback_bridge_analyzer.rs"
+    },
+    {
+      "id": "SG-SLV-001",
+      "name": "MissingRawAccountInfoSignerCheck",
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-862",
+      "short_description": "Privileged raw `AccountInfo`/`UncheckedAccount` authority lacks `Signer<'info>` type or explicit `.is_signer` verification.",
+      "remediation": "Use Anchor `Signer<'info>` (or `#[account(signer)]`) instead of raw `AccountInfo`, or enforce `if !account.is_signer { return Err(ProgramError::MissingRequiredSignature); }`.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "id": "SG-SLV-002",
+      "name": "UnpackedAccountDataOwnerMismatch",
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-863",
+      "short_description": "Unpacked SPL/Token account data is consumed without verifying its internal `.owner` / `.authority` field against the expected signer.",
+      "remediation": "Use Anchor `Account<'info, TokenAccount>` with `#[account(constraint = authority.key == &token.owner)]` or explicitly verify `token.owner == authority.key()` after `unpack`.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "id": "SG-SLV-003",
+      "name": "MissingProgramOwnerCheckOnRawAccount",
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-285",
+      "short_description": "Raw `AccountInfo` data is unpacked or deserialized without verifying `account_info.owner` against the expected owning program ID.",
+      "remediation": "Use Anchor typed `Account<'info, T>` (which enforces owner checks automatically) or explicitly check `ctx.accounts.<acct>.owner == &expected_program::ID` before trusting deserialized fields.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "id": "SG-SLV-004",
+      "name": "MissingAccountTypeDiscriminator",
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-843",
+      "short_description": "Raw `AccountInfo` is Borsh-deserialized via `try_from_slice` into a struct lacking a verified type discriminator, enabling account type cosplay.",
+      "remediation": "Annotate state structs with Anchor `#[account]` and deserialize via `Account<'info, T>`, or prepend and verify an explicit `AccountDiscriminant` enum/8-byte discriminator before use.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "id": "SG-SLV-005",
+      "name": "UnprotectedRawAccountReinitialization",
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-665",
+      "short_description": "Initialization handler serializes into a raw `AccountInfo` without checking an `is_initialized`/discriminator guard, allowing attacker re-initialization takeover.",
+      "remediation": "Use Anchor `#[account(init, payer = ..., space = ...)]` or verify `!state.is_initialized` / zero discriminator before mutating and serializing state.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "id": "SG-SLV-006",
+      "name": "DuplicateMutableGenericAccountAliasing",
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-662",
+      "short_description": "Accounts struct declares two mutable `Account<'info, T>` fields of identical state type without enforcing `a.key() != b.key()`, enabling duplicate mutable aliasing.",
+      "remediation": "Add `#[account(constraint = a.key() != b.key())]` or check `if ctx.accounts.a.key() == ctx.accounts.b.key() { return Err(...); }` before mutating both accounts.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "id": "SG-SLV-007",
+      "name": "SharedGlobalSeedPdaAuthority",
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-284",
+      "short_description": "Signed PDA CPI derives signer seeds solely from a shared/global key (e.g., `mint`) without domain-specific user/destination binding or `seeds` constraint.",
+      "remediation": "Derive per-vault/per-destination PDA seeds (e.g., `[withdraw_destination.key().as_ref()]`) and enforce `#[account(seeds = [...], bump = ...)]` on the authority/pool account.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "id": "SG-SLV-008",
+      "name": "UnverifiedRawSysvarAccountAddress",
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "severity": "HIGH",
+      "cwe": "CWE-345",
+      "short_description": "Sysvar account is accepted as raw `AccountInfo`/`UncheckedAccount` without `Sysvar<'info, T>` typing, `#[account(address = ...)]`, or runtime `sysvar::*::ID` verification.",
+      "remediation": "Use Anchor `Sysvar<'info, Rent>` / `Sysvar<'info, Clock>` (or `#[account(address = sysvar::...::ID)]`), or verify `require_keys_eq!(ctx.accounts.<sysvar>.key(), sysvar::<name>::ID)`.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "id": "SG-T22-001",
+      "name": "UncheckedToken2022TransferHook",
+      "category": "TOKEN_2022_EXTENSION_RISK",
+      "severity": "CRITICAL",
+      "cwe": "CWE-841",
+      "short_description": "Token-2022 transfer executes without inspecting/rejecting `TransferHook` extension or enforcing a reentrancy lock.",
+      "remediation": "Inspect `StateWithExtensions::<Mint>::unpack` for `ExtensionType::TransferHook` / `transfer_hook::get_program_id`, reject unknown hooks, and guard state with a reentrancy lock.",
+      "source_file": "token2022_analyzer.rs"
+    },
+    {
+      "id": "SG-T22-002",
+      "name": "UncheckedToken2022PermanentDelegate",
+      "category": "TOKEN_2022_EXTENSION_RISK",
+      "severity": "CRITICAL",
+      "cwe": "CWE-269",
+      "short_description": "Vault/escrow accepts a Token-2022 mint without rejecting `PermanentDelegate` extension, allowing silent custody drain.",
+      "remediation": "Explicitly unpack `Mint` extensions and reject any mint where `get_extension::<PermanentDelegate>()` returns a non-None delegate.",
+      "source_file": "token2022_analyzer.rs"
+    },
+    {
+      "id": "SG-T22-003",
+      "name": "UncheckedToken2022CloseAuthority",
+      "category": "TOKEN_2022_EXTENSION_RISK",
+      "severity": "HIGH",
+      "cwe": "CWE-284",
+      "short_description": "Token-2022 mint/account handler lacks `MintCloseAuthority` check or closes an account without destination authority validation.",
+      "remediation": "Reject `ExtensionType::MintCloseAuthority` on custody mints and validate close destination authority + zero/close account state atomically.",
+      "source_file": "token2022_analyzer.rs"
+    },
+    {
+      "id": "SG-T22-004",
+      "name": "Token2022TransferFeeAccountingMismatch",
+      "category": "TOKEN_2022_EXTENSION_RISK",
+      "severity": "HIGH",
+      "cwe": "CWE-682",
+      "short_description": "Token-2022 deposit/swap credits nominal `amount` without computing `TransferFeeConfig` withheld fee or post-transfer balance delta.",
+      "remediation": "Credit `post_balance.checked_sub(pre_balance)` after `.reload()?`, or explicitly compute `calculate_epoch_fee` / reject `TransferFeeConfig` mints.",
+      "source_file": "token2022_analyzer.rs"
+    },
+    {
+      "id": "SG-T22-005",
+      "name": "Token2022TransferHookReentrancy",
+      "category": "ANCHOR_ALT_AND_HOOK_SAFETY",
+      "severity": "CRITICAL",
+      "cwe": "CWE-841",
+      "short_description": "Token-2022 transfer-hook CPI (`invoke_transfer_checked` / `invoke_execute`) mutates vault/user accounting state after CPI without a reentrancy lock (CEI violation).",
+      "remediation": "Apply Checks-Effects-Interactions (update accounting before transfer-hook CPI) and enforce an explicit reentrancy guard (`reentrancy_locked`) across hook execution.",
+      "source_file": "anchor_alt_analyzer.rs"
+    },
+    {
+      "id": "SG-VLT-001",
+      "name": "VaultFirstDepositorShareInflation",
+      "category": "VAULT_SHARE_INFLATION_AND_ROUNDING",
+      "severity": "CRITICAL",
+      "cwe": "CWE-682",
+      "short_description": "Vault initial deposit mints shares directly at `total_shares == 0` without burning `DEAD_SHARES`/`MINIMUM_LIQUIDITY` or applying ERC-4626 virtual shares/assets offsets.",
+      "remediation": "Apply fixed virtual offsets (`(deposit * (total_shares + VIRTUAL_SHARES)) / (total_assets + VIRTUAL_ASSETS)`) or lock `DEAD_SHARES` (`MINIMUM_LIQUIDITY`) on first deposit.",
+      "source_file": "vault_rounding_analyzer.rs"
+    },
+    {
+      "id": "SG-VLT-002",
+      "name": "VaultProtocolUnfavorableRounding",
+      "category": "VAULT_SHARE_INFLATION_AND_ROUNDING",
+      "severity": "HIGH",
+      "cwe": "CWE-682",
+      "short_description": "Vault share conversion rounds in favor of the caller instead of the vault (flooring required assets/burned shares on mint/withdraw, or ceiling user payouts on deposit/redeem).",
+      "remediation": "Always round in favor of the vault: use `div_ceil` (`checked_div_ceil`) when charging users (mint/withdraw) and floor (`checked_div`) when paying users (deposit/redeem).",
+      "source_file": "vault_rounding_analyzer.rs"
+    },
+    {
+      "id": "SG-VLT-003",
+      "name": "VaultRawBalanceDonationInflation",
+      "category": "VAULT_SHARE_INFLATION_AND_ROUNDING",
+      "severity": "HIGH",
+      "cwe": "CWE-840",
+      "short_description": "Vault share conversion reads raw SPL token account `.amount` directly, exposing share exchange rate to unsolicited SPL token donation attacks.",
+      "remediation": "Track `total_managed_assets` (`tracked_assets`) explicitly in vault state, combine with virtual share offsets, and sweep unaccounted donations separately.",
+      "source_file": "vault_rounding_analyzer.rs"
+    }
+  ],
+  "sealevel_diff_lab": [
+    {
+      "class_id": "0-signer-authorization",
+      "rule": "SG-SLV-001",
+      "title": "0. Missing Signer Authorization",
+      "vulnerable": "#[derive(Accounts)]\npub struct LogMessage<'info> {\n    /// CHECK: raw AccountInfo without Signer check\n    authority: AccountInfo<'info>,\n}\npub fn log_message(ctx: Context<LogMessage>) -> ProgramResult {\n    msg!(\"GM {}\", ctx.accounts.authority.key()); Ok(())\n}",
+      "recommended": "#[derive(Accounts)]\npub struct LogMessage<'info> {\n    authority: Signer<'info>,\n}\npub fn log_message(ctx: Context<LogMessage>) -> ProgramResult {\n    msg!(\"GM {}\", ctx.accounts.authority.key()); Ok(())\n}"
+    },
+    {
+      "class_id": "1-account-data-matching",
+      "rule": "SG-SLV-002 / SG-SLV-003",
+      "title": "1. Account Data Matching",
+      "vulnerable": "let token = SplTokenAccount::unpack(&ctx.accounts.token.data.borrow())?;\n// Missing check: token.owner == ctx.accounts.authority.key()\n// Missing check: ctx.accounts.token.owner == &spl_token::ID\nmsg!(\"Your account balance is: {}\", token.amount);",
+      "recommended": "#[derive(Accounts)]\npub struct LogMessage<'info> {\n    #[account(constraint = authority.key == &token.owner)]\n    token: Account<'info, TokenAccount>,\n    authority: Signer<'info>,\n}"
+    },
+    {
+      "class_id": "2-owner-checks",
+      "rule": "SG-SLV-003",
+      "title": "2. Missing Program Owner Check",
+      "vulnerable": "let token = SplTokenAccount::unpack(&ctx.accounts.token.data.borrow())?;\nif ctx.accounts.authority.key != &token.owner { return Err(InvalidAccountData); }\n// Attacker passes fake account owned by attacker program!",
+      "recommended": "#[derive(Accounts)]\npub struct LogMessage<'info> {\n    #[account(constraint = authority.key == &token.owner)]\n    token: Account<'info, TokenAccount>, // Anchor enforces spl_token::ID owner\n    authority: Signer<'info>,\n}"
+    },
+    {
+      "class_id": "3-type-cosplay",
+      "rule": "SG-SLV-004",
+      "title": "3. Account Type Cosplay",
+      "vulnerable": "let user = User::try_from_slice(&ctx.accounts.user.data.borrow())?;\n// No 8-byte discriminator: Metadata struct with same layout impersonates User!",
+      "recommended": "#[account]\npub struct User { pub authority: Pubkey }\n#[derive(Accounts)]\npub struct UpdateUser<'info> {\n    #[account(has_one = authority)] user: Account<'info, User>,\n    authority: Signer<'info>,\n}"
+    },
+    {
+      "class_id": "4-initialization",
+      "rule": "SG-SLV-005",
+      "title": "4. Account Re-Initialization",
+      "vulnerable": "let mut user = User::try_from_slice(&ctx.accounts.user.data.borrow())?;\n// Missing discriminator / is_initialized check lets attacker overwrite authority!\nuser.authority = ctx.accounts.authority.key();",
+      "recommended": "#[derive(Accounts)]\npub struct Initialize<'info> {\n    #[account(init, payer = authority, space = 8 + 32)]\n    user: Account<'info, User>,\n    #[account(mut)] authority: Signer<'info>,\n    system_program: Program<'info, System>,\n}"
+    },
+    {
+      "class_id": "5-arbitrary-cpi",
+      "rule": "SG-CPI-001",
+      "title": "5. Arbitrary CPI Program Target",
+      "vulnerable": "pub token_program: AccountInfo<'info>, // Unchecked callee!\nsolana_program::program::invoke(\n    &spl_token::instruction::transfer(...)?,\n    &[src, dst, auth, ctx.accounts.token_program.clone()],\n)",
+      "recommended": "pub token_program: Program<'info, Token>, // Anchor validates spl_token::ID\ntoken::transfer(CpiContext::new(\n    ctx.accounts.token_program.to_account_info(),\n    Transfer { from, to, authority },\n), amount)"
+    },
+    {
+      "class_id": "6-duplicate-mutable-accounts",
+      "rule": "SG-SLV-006",
+      "title": "6. Duplicate Mutable Accounts",
+      "vulnerable": "#[derive(Accounts)]\npub struct Update<'info> {\n    #[account(mut)] user_a: Account<'info, User>,\n    #[account(mut)] user_b: Account<'info, User>, // Same pubkey aliases write!\n}",
+      "recommended": "#[derive(Accounts)]\npub struct Update<'info> {\n    #[account(mut, constraint = user_a.key() != user_b.key())]\n    user_a: Account<'info, User>,\n    #[account(mut)] user_b: Account<'info, User>,\n}"
+    },
+    {
+      "class_id": "7-bump-seed-canonicalization",
+      "rule": "SG-PDA-001",
+      "title": "7. Non-Canonical Bump Seed",
+      "vulnerable": "pub fn set_value(ctx: Context<BumpSeed>, key: u64, bump: u8) -> Result<()> {\n    let address = Pubkey::create_program_address(&[key.to_le_bytes().as_ref(), &[bump]], ctx.program_id)?;\n    // Accepts arbitrary non-canonical bump -> shadow PDAs!\n}",
+      "recommended": "#[derive(Accounts)]\n#[instruction(key: u64)]\npub struct BumpSeed<'info> {\n    #[account(seeds = [key.to_le_bytes().as_ref()], bump)]\n    data: Account<'info, Data>, // Anchor enforces canonical find_program_address bump\n}"
+    },
+    {
+      "class_id": "8-pda-sharing",
+      "rule": "SG-SLV-007",
+      "title": "8. Shared-Seed PDA Authority",
+      "vulnerable": "let seeds = &[ctx.accounts.pool.mint.as_ref(), &[ctx.accounts.pool.bump]];\n// Shared mint-only PDA signs withdrawals across unrelated user vaults!",
+      "recommended": "#[account(seeds = [vault.key().as_ref()], bump = pool.bump)]\n// Bind PDA seeds directly to the specific vault/destination account!"
+    },
+    {
+      "class_id": "9-closing-accounts",
+      "rule": "SG-MEM-002",
+      "title": "9. Account Closing & Revival",
+      "vulnerable": "**dest.lamports.borrow_mut() += **account.lamports.borrow();\n**account.lamports.borrow_mut() = 0;\n// Data not zeroed & CLOSED_ACCOUNT_DISCRIMINATOR unwritten -> same-tx revival!",
+      "recommended": "#[derive(Accounts)]\npub struct Close<'info> {\n    #[account(mut, close = destination)] account: Account<'info, Data>,\n    #[account(mut)] destination: AccountInfo<'info>,\n}"
+    },
+    {
+      "class_id": "10-sysvar-address-checking",
+      "rule": "SG-SLV-008",
+      "title": "10. Unverified Sysvar Address",
+      "vulnerable": "/// CHECK: unverified sysvar AccountInfo\npub rent: AccountInfo<'info>,\n// Missing rent.key == &sysvar::rent::ID allows spoofed rent/instructions sysvar!",
+      "recommended": "#[derive(Accounts)]\npub struct CheckSysvar<'info> {\n    rent: Sysvar<'info, Rent>, // Anchor enforces sysvar::rent::ID\n}"
+    }
+  ]
+}
