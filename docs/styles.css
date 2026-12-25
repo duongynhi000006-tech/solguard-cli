@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* SolGuard CLI v1.3.0 -- Strict-CSP Zero-Dependency GitHub Pages Workbench */
+/* SolGuard CLI v1.4.0 -- Strict-CSP Zero-Dependency GitHub Pages Workbench */
 
 :root {
   --bg: #070b14;
@@ -88,7 +88,7 @@ header.site-header {
 
 .title-block h1 {
   margin: 0 0 6px;
-  font-size: 24px;
+  font-size: 23px;
   color: var(--text-strong);
   letter-spacing: -0.015em;
 }
@@ -173,6 +173,40 @@ h3 {
   grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
   gap: 14px;
   margin-top: 10px;
+}
+
+.interproc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.fixture-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 14px;
+}
+
+.fixture-card.vuln {
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+.fixture-card.safe {
+  border-color: rgba(20, 241, 149, 0.45);
+}
+
+.fixture-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.fixture-card code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .video-deck-strip {
@@ -313,6 +347,12 @@ button.action.chip-active {
   background: #4c1d95;
   border-color: var(--sol-purple);
   color: #f5f3ff;
+}
+
+button.action.chip-active-v14 {
+  background: #064e3b;
+  border-color: var(--sol-teal);
+  color: #ecfdf5;
 }
 
 .pane {
@@ -557,6 +597,12 @@ select {
   border: 1px solid rgba(168, 85, 247, 0.5);
 }
 
+.badge.suite14 {
+  background: rgba(20, 241, 149, 0.18);
+  color: #5eead4;
+  border: 1px solid rgba(20, 241, 149, 0.55);
+}
+
 .disclosure {
   margin-top: 14px;
   padding: 12px 14px;
@@ -678,7 +724,8 @@ footer.site-footer {
 
 @media (max-width: 900px) {
   .grid-2,
-  .media-grid-2 {
+  .media-grid-2,
+  .interproc-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -1,13 +1,19 @@
 # SolGuard CLI (`v1.4.0`) -- Zero-Dependency Pure-Rust Solana Static & Interprocedural CPI Taint Analyzer (`62` Rules), Composite GitHub Action & `@solguard/verify` TypeScript/ESM SDK
 
 [![Live Interactive Workbench](https://img.shields.io/badge/Live_Workbench-GitHub_Pages-10b981)](https://duongynhi000006-tech.github.io/solguard-cli/)
+[![10-Slide Pitch Deck PDF](https://img.shields.io/badge/Pitch_Deck-10_Slides_PDF-a855f7)](deck/solguard_v13_colosseum_accelerator_deck.pdf)
+[![Product Demo 150s](https://img.shields.io/badge/Product_Demo-150s_YouTube-14f195)](https://youtu.be/RmHduZjUdmw)
+[![Founder Pitch 115s](https://img.shields.io/badge/Founder_Pitch-115s_YouTube-38bdf8)](https://youtu.be/-sfSrBUHJcA)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-- **Live `$0` Interactive GitHub Pages Workbench**: **[https://duongynhi000006-tech.github.io/solguard-cli/](https://duongynhi000006-tech.github.io/solguard-cli/)** (Strict-CSP, `0` CDN, Searchable Rule Catalog, `11`-Class Sealevel Diff Lab, Live Pure-JS `140`-Byte Borsh & FIPS 180-4 SHA-256 Attestation Decoder)
+- **Live `$0` Interactive GitHub Pages Workbench (`v1.4.0`)**: **[https://duongynhi000006-tech.github.io/solguard-cli/](https://duongynhi000006-tech.github.io/solguard-cli/)** (Strict-CSP `default-src 'self'`, `0` CDN, `62`-Rule / `14`-Suite Searchable Catalog, **`15`-Class** Sealevel + Suite 13 Diff Lab, Multi-File Interprocedural Call-Graph Comparison, Live Browser `@solguard/verify` `19/19` `140`-Byte Borsh & WebCrypto/FIPS 180-4 SHA-256 Attestation Decoder)
+- **10-Slide `$250k` Accelerator Pitch Deck (PDF)**: **[`deck/solguard_v13_colosseum_accelerator_deck.pdf`](deck/solguard_v13_colosseum_accelerator_deck.pdf)** (`SHA-256: fc762c02...`, media provenance & slide index in [`README_MEDIA_AND_DECK.md`](README_MEDIA_AND_DECK.md))
+- **Live Product Demo Video (`150s`, Unlisted)**: **[https://youtu.be/RmHduZjUdmw](https://youtu.be/RmHduZjUdmw)**
+- **Live Founder Pitch Video (`115s`, Unlisted)**: **[https://youtu.be/-sfSrBUHJcA](https://youtu.be/-sfSrBUHJcA)**
 - **Public GitHub Repository**: `https://github.com/duongynhi000006-tech/solguard-cli`
 - **Colosseum Eternal Hackathon Project (`#18310`)**: `https://colosseum.com/arena/projects/solguard-cli`
 - **Author**: Nguyen Quang Huy | **License**: [Apache-2.0](LICENSE)
-- **Hard Engineering Guarantees**: `#![forbid(unsafe_code)]`, **`0` external Rust crate dependencies**, **`0` npm runtime dependencies** in `@solguard/verify`, `0` floating-point math in security/attestation logic, **`0` compiler warnings under `RUSTFLAGS="-D warnings"`**, **`223/223` offline Cargo unit tests PASS** (`218` `solguard-core` + `5` `solguard-attest`), **`96/96` curated self-test corpus (`100.00%` P/R; preserves all `84/84` v1.3 fixtures with `0` cross-contamination)**, and **`5/5` `@solguard/verify` WebCrypto tests PASS**.
+- **Hard Engineering Guarantees**: `#![forbid(unsafe_code)]`, **`0` external Rust crate dependencies**, **`0` npm runtime dependencies** in `@solguard/verify`, `0` floating-point math in security/attestation logic, **`0` compiler warnings under `RUSTFLAGS="-D warnings"`**, **`223/223` offline Cargo unit tests PASS** (`218` `solguard-core` + `5` `solguard-attest`), **`96/96` curated self-test corpus (`100.00%` P/R; preserves all `84/84` v1.3 fixtures with `0` cross-contamination)**, and **`5/5` `@solguard/verify` WebCrypto tests PASS** across all **`19/19`** `140`-byte `SGATTEST` vectors.
 
 ---
 
@@ -15,7 +21,7 @@
 
 - **`host_unit_tests_passed`**: `223 / 223` (`218` `solguard-core` + `5` `solguard-attest`, `0` warnings under `RUSTFLAGS="-D warnings"`)
 - **`ts_sdk_tests_passed`**: `5 / 5` (`node --test packages/solguard-verify-ts/test/verify.test.mjs`, WebCrypto + pure-JS FIPS 180-4 SHA-256 bit-exact across `19/19` `140`-byte `SGATTEST` vectors: `5/5` v1.2 + `7/7` v1.3 + `7/7` v1.4 incl. clean dogfood gate)
-- **`self_scan_findings`** (`crates/solguard-attest/src/lib.rs`): **`0`** (`flags = 0x01`, `clean_critical_gate_passed = true`, `rule_count = 62`)
+- **`self_scan_findings`** (`crates/solguard-attest/src/lib.rs`): **`0`** (`1` file, `772` LOC, `15` functions, `11` call edges, `flags = 0x01`, `clean_critical_gate_passed = true`, `rule_count = 62`)
 - **`devnet_program_deployed`**: **`false`**
 - **`live_mainnet_program_deployed`**: **`false`**
 - **Prepared Ephemeral Devnet Deployer Pubkey**: **`DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm`**
@@ -83,8 +89,9 @@ All `6` real Solana open-source repositories were statically scanned strictly in
 ```text
 .
 |-- Cargo.toml / Cargo.lock / LICENSE / .gitignore / .solguardignore.example
-|-- README.md                                  # Unified v1.4.0 documentation (this file)
+|-- README.md                                  # Unified v1.4.0 documentation & Judge Kit (this file)
 |-- BENCHMARK_V14_REPORT.md                    # Complete 6-repo v1.3 -> v1.4 interprocedural benchmark report
+|-- README_MEDIA_AND_DECK.md                   # 10-slide PDF deck & 300-DPI media provenance specification
 |-- action.yml                                 # Zero-injection GitHub Composite Action (solguard-v14-cli)
 |-- ci/solguard-ci.yml                         # Reference CI workflow (kept in ci/ for fine-grained PAT safety)
 |-- benchmarks/
@@ -92,12 +99,24 @@ All `6` real Solana open-source repositories were statically scanned strictly in
 |-- crates/
 |   |-- solguard-attest/                       # Verbatim 140-byte SBF PDA attestation registry (0 external crates)
 |   `-- solguard-core/                         # 62 rules across 14 suites + interprocedural engine + solguard-v14-cli
+|-- deck/
+|   `-- solguard_v13_colosseum_accelerator_deck.pdf  # 10-slide pure-vector $250k Accelerator Pitch Deck PDF
+|-- docs/
+|   |-- index.html / app.js / styles.css / _headers  # True Zero-Inline Strict-CSP v1.4.0 Interactive Workbench
+|   |-- data/v14_benchmark_and_vectors.json    # Pinned v1.4.0 62-rule, 6-repo & 19-vector telemetry manifest
+|   |-- lib/solguard-verify.mjs                # Verbatim browser-ready @solguard/verify WebCrypto module
+|   `-- media/                                 # 4 pinned visual PNGs (1024x1024 logo, 1920x1080 cover, 2x 300-DPI figs)
 |-- fixtures/
 |   `-- interprocedural/                       # Multi-file vulnerable (6/6) vs safe validated-wrapper (0 FP) fixtures
 |-- packages/
 |   `-- solguard-verify-ts/                    # @solguard/verify zero-dep ESM/TS WebCrypto verifier SDK
 |-- scripts/
-|   `-- verify_v14_release.py                  # Fail-closed zero-dep release, CI, action & parity auditor
+|   |-- verify_v14_release.py                  # Fail-closed zero-dep v1.4.0 CLI/CI/SDK/vector release auditor
+|   |-- build_v14_pages_data.py                # Deterministic v1.4.0 GitHub Pages manifest builder & verifier
+|   |-- verify_v14_pages_release.py            # Fail-closed Strict-CSP v1.4.0 Pages & doc sync auditor
+|   `-- playwright_e2e_v14_pages.py            # Airgapped Strict-CSP headless Chromium Playwright E2E harness
+|-- tests/
+|   `-- test_v14_pages_and_deck_upgrade.py     # Offline cross-runtime Pages + @solguard/verify 19-vector test suite
 `-- SHA256SUMS.txt                             # Cryptographic SHA-256 manifest over all release files
 ```
 
@@ -119,8 +138,10 @@ RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v14-cli --offline
 node --check packages/solguard-verify-ts/src/index.mjs
 node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-# 5. Run fail-closed v1.4 release verification harness (0 writes)
+# 5. Run fail-closed v1.4.0 release & Strict-CSP Pages verification harnesses (0 writes)
 python3 -O -B -W error scripts/verify_v14_release.py
+python3 -O -B -W error scripts/verify_v14_pages_release.py
+python3 -O -B -W error -m unittest discover -s tests -p "test_v14_*.py" -v
 ```
 
 *(Reference CI workflow is placed strictly at [ci/solguard-ci.yml](ci/solguard-ci.yml) with zero `.github/workflows/*` files for fine-grained PAT scope compatibility.)*

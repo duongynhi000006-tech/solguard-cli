@@ -5,7 +5,7 @@
 - **Multi-File Interprocedural Fixtures**:
   - `fixtures/interprocedural/vulnerable_cross_file_vault` (`3` files, `13` functions, `7` call edges, `5` cross-file edges): **`6/6` (`SG-V14-001..006`) detected**, `sarif_sha256 = 7647dd0a1e5d965d...`
   - `fixtures/interprocedural/safe_validated_wrapper_vault` (`4` files, `18` functions, `12` call edges, `9` cross-file edges): **`0` findings (`0` false positives)**, `sarif_sha256 = 40be34572c80c46e...`
-- **Dogfood Self-Scan (`crates/solguard-attest`)**: **`0` findings** (`1` file, `772` LOC, `15` functions, `14` call edges, `clean_critical_gate_passed = true`, `flags = 0x01`, `rule_count = 62`, `state_sha256 = 55cd048258565e07...`)
+- **Dogfood Self-Scan (`crates/solguard-attest`)**: **`0` findings** (`1` file, `772` LOC, `15` functions, `11` call edges, `clean_critical_gate_passed = true`, `flags = 0x01`, `rule_count = 62`, `state_sha256 = 55cd048258565e07...`)
 - **Machine-Readable Telemetry**: [`benchmarks/real_oss_6repo_benchmark_v14.json`](benchmarks/real_oss_6repo_benchmark_v14.json)
 - **Sandbox Methodology**: Zero untrusted code executed (`git clone --depth 1 --no-tags -c protocol.ext.allow=never -c submodule.recurse=false -c core.symlinks=false`), static scan isolated strictly inside an unprivileged network-isolated read-only Linux sandbox (UID 65534, GID 65534), all temporary clones purged immediately after scan.
 

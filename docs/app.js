@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * SolGuard CLI v1.3.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
+ * SolGuard CLI v1.4.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
  *
  * Security invariants:
  * - Pure safe DOM construction (createElement, textContent, replaceChildren) with zero HTML-string injection sinks
  * - Zero dynamic code evaluation or inline event handlers
- * - Zero external network requests (same-origin `./data/v13_benchmark_and_vectors.json` only)
- * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) for 140-byte `SGATTEST` verification
+ * - Zero external network requests (same-origin `./data/v14_benchmark_and_vectors.json` only)
+ * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 19/19 `140`-byte `SGATTEST` vectors
  */
 
 import {
@@ -20,7 +20,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** @type {any} */
 let DATA = null;
-let suite13OnlyActive = false;
+let suiteFilterMode = "ALL"; // "ALL" | "SUITE14" | "SUITE13"
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -78,21 +78,21 @@ function renderKpis(data) {
 
   document.getElementById("kpiFiles").textContent = `${t.total_rs_files.toLocaleString("en-US")} Files`;
   document.getElementById("kpiFilesSub").textContent =
-    `${t.total_loc.toLocaleString("en-US")} LOC across ${t.repositories_scanned} repos | ${t.total_crashes} crashes`;
+    `${t.total_loc.toLocaleString("en-US")} LOC | ${t.interprocedural_prod_functions_indexed.toLocaleString("en-US")} fns | ${t.interprocedural_prod_call_edges.toLocaleString("en-US")} edges | ${t.total_crashes} crashes`;
 
   document.getElementById("kpiSpeed").textContent =
     `${t.total_raw_wall_sec.toFixed(2)}s / ${t.total_prod_wall_sec.toFixed(2)}s`;
   document.getElementById("kpiSpeedSub").textContent =
-    `Raw (${t.throughput_files_per_sec} f/s, ${t.throughput_loc_per_sec.toLocaleString("en-US")} LOC/s) / Prod`;
+    `Raw (${t.throughput_files_per_sec} f/s, ${t.throughput_loc_per_sec.toLocaleString("en-US")} LOC/s) / Prod (< 4.0s)`;
 
   document.getElementById("kpiNoise").textContent =
     `${t.total_raw_findings.toLocaleString("en-US")} -> ${t.total_prod_findings}`;
   document.getElementById("kpiNoiseSub").textContent =
-    `-${t.corpus_noise_reduction_pct.toFixed(2)}% cut | exact ${t.v12_total_prod_findings} + ${t.total_v13_suite13_prod_findings} = ${t.total_prod_findings}`;
+    `-${t.corpus_noise_reduction_pct.toFixed(2)}% cut | exact ${t.total_v13_baseline_prod_findings} + ${t.total_v14_suite14_prod_findings} = ${t.total_prod_findings}`;
 
   document.getElementById("kpiRules").textContent = `${st.rules} Rules`;
   document.getElementById("kpiRulesSub").textContent =
-    `${data.analyzer_suites} suites (+8 v1.3) | ${st.fixtures}/${st.fixtures} (100% P/R)`;
+    `${data.analyzer_suites} suites (+6 v1.4) | ${st.fixtures}/${st.fixtures} (100% P/R)`;
 
   document.getElementById("kpiSealevel").textContent =
     `${sv.insecure_classes_caught} / ${sv.insecure_classes_total} (100%)`;
@@ -102,51 +102,51 @@ function renderKpis(data) {
   document.getElementById("kpiTests").textContent =
     `${qa.cargo_tests_passed} Rust + ${qa.ts_sdk_tests_passed} TS`;
   document.getElementById("kpiTestsSub").textContent =
-    `${qa.external_crates} crates | ${qa.npm_runtime_deps} npm deps | attest ${qa.dogfood_attest_findings} findings`;
+    `${qa.external_crates} crates | ${qa.sgattest_vectors_total}/${qa.sgattest_vectors_total} SGATTEST | attest ${qa.dogfood_attest_findings} findings`;
 
   document.getElementById("footerPinMeta").textContent =
-    `Pinned v1.3.0 Benchmark SHA-256: ${data.pins.v13_benchmark_json_sha256.slice(0, 16)}... | @solguard/verify SHA-256: ${data.pins.solguard_verify_mjs_sha256.slice(0, 16)}...`;
+    `Pinned v1.4.0 Benchmark SHA-256: ${data.pins.v14_benchmark_json_sha256.slice(0, 16)}... | @solguard/verify SHA-256: ${data.pins.solguard_verify_mjs_sha256.slice(0, 16)}...`;
 }
 
-function renderV12VsV13Chart(data) {
-  const host = document.getElementById("chartV12VsV13");
+function renderV13VsV14Chart(data) {
+  const host = document.getElementById("chartV13VsV14");
   const svg = svgEl("svg", { viewBox: "0 0 540 212", width: "540", height: "212" });
   svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 212, fill: "#080d18", rx: 8 }));
   svg.appendChild(
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "PRODUCTION FINDINGS: v1.2 (48 RULES) VS v1.3 (56 RULES, +25 SUITE 13)"
+      "PRODUCTION FINDINGS: v1.3 (56 RULES) VS v1.4 (62 RULES, +25 SUITE 14)"
     )
   );
 
-  const maxVal = 145;
+  const maxVal = 148;
   const barX = 128;
-  const maxW = 285;
+  const maxW = 265;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const w12 = Math.max(4, Math.round((r.v12_prod_findings / maxVal) * maxW));
-    const wDelta = Math.round((r.suite13_prod_delta / maxVal) * maxW);
+    const w13 = Math.max(4, Math.round((r.v13_prod_findings / maxVal) * maxW));
+    const wDelta = Math.round((r.suite14_prod_delta / maxVal) * maxW);
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
-    svg.appendChild(svgEl("rect", { x: barX, y, width: w12, height: 14, fill: "#38bdf8", rx: 3 }));
-    if (r.suite13_prod_delta > 0) {
+    svg.appendChild(svgEl("rect", { x: barX, y, width: w13, height: 14, fill: "#38bdf8", rx: 3 }));
+    if (r.suite14_prod_delta > 0) {
       svg.appendChild(
-        svgEl("rect", { x: barX + w12 + 1, y, width: Math.max(3, wDelta), height: 14, fill: "#a855f7", rx: 2 })
+        svgEl("rect", { x: barX + w13 + 1, y, width: Math.max(4, wDelta), height: 14, fill: "#14f195", rx: 2 })
       );
     }
-    const label = r.suite13_prod_delta > 0
-      ? `${r.v12_prod_findings} + ${r.suite13_prod_delta} = ${r.prod_findings}`
+    const label = r.suite14_prod_delta > 0
+      ? `${r.v13_prod_findings} + ${r.suite14_prod_delta} = ${r.prod_findings}`
       : `${r.prod_findings} (+0)`;
     svg.appendChild(
-      svgEl("text", { x: barX + w12 + wDelta + 9, y: y + 11, fill: "#e2e8f0", "font-size": 11, "font-weight": 700 }, label)
+      svgEl("text", { x: barX + w13 + (r.suite14_prod_delta > 0 ? Math.max(4, wDelta) + 1 : 0) + 8, y: y + 11, fill: "#e2e8f0", "font-size": 11, "font-weight": 700 }, label)
     );
   });
 
   svg.appendChild(svgEl("rect", { x: 14, y: 190, width: 10, height: 8, fill: "#38bdf8", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.2 Baseline (345)"));
-  svg.appendChild(svgEl("rect", { x: 142, y: 190, width: 10, height: 8, fill: "#a855f7", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 156, y: 198, fill: "#d8b4fe", "font-size": 10 }, "v1.3 Suite 13 Delta (+25)"));
-  svg.appendChild(svgEl("text", { x: 315, y: 198, fill: "#14f195", "font-size": 10, "font-weight": 700 }, "Total: 345 + 25 = 370 (0 crashes)"));
+  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.3 Baseline (370)"));
+  svg.appendChild(svgEl("rect", { x: 142, y: 190, width: 10, height: 8, fill: "#14f195", rx: 2 }));
+  svg.appendChild(svgEl("text", { x: 156, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v1.4 Suite 14 Delta (+25)"));
+  svg.appendChild(svgEl("text", { x: 315, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 }, "Total: 370 + 25 = 395 (0 crashes)"));
   host.replaceChildren(svg);
 }
 
@@ -158,21 +158,26 @@ function renderNoiseCutChart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "CORPUS NOISE REDUCTION (RAW 1,100 -> --exclude-tests 370, -66.36%)"
+      "v1.4 CORPUS NOISE REDUCTION (RAW 1,125 -> --exclude-tests 395, -64.89%)"
     )
   );
 
+  const byId = Object.fromEntries(data.repositories.map((r) => [r.id, r]));
+  const wh = byId.orca_whirlpools;
+  const t22 = byId.token_2022;
+  const ct = data.corpus_totals;
+
   const items = [
-    { label: "All 6 Repos Raw", val: data.corpus_totals.total_raw_findings, color: "#f43f5e", note: "1,100 raw (2.84s)" },
-    { label: "All 6 Repos Prod", val: data.corpus_totals.total_prod_findings, color: "#14f195", note: "370 prod (-66.36%, 1.54s)" },
-    { label: "Whirlpools Raw", val: 752, color: "#fb7185", note: "752 raw (383 files)" },
-    { label: "Whirlpools Prod", val: 58, color: "#10b981", note: "58 prod (-92.29%, 241.76 ms)" },
-    { label: "Token-2022 Raw", val: 67, color: "#f59e0b", note: "67 raw -> 39 prod (-41.79%)" },
+    { label: "All 6 Repos Raw", val: ct.total_raw_findings, color: "#f43f5e", note: `${ct.total_raw_findings.toLocaleString("en-US")} raw (${ct.total_raw_wall_sec.toFixed(2)}s)` },
+    { label: "All 6 Repos Prod", val: ct.total_prod_findings, color: "#14f195", note: `${ct.total_prod_findings} prod (-${ct.corpus_noise_reduction_pct.toFixed(2)}%, ${ct.total_prod_wall_sec.toFixed(2)}s)` },
+    { label: "Whirlpools Raw", val: wh.raw_findings, color: "#fb7185", note: `${wh.raw_findings} raw (${wh.raw_files} files)` },
+    { label: "Whirlpools Prod", val: wh.prod_findings, color: "#10b981", note: `${wh.prod_findings} prod (-${wh.noise_reduction_pct.toFixed(2)}%, ${wh.prod_wall_ms.toFixed(2)} ms)` },
+    { label: "Token-2022 Raw", val: t22.raw_findings, color: "#f59e0b", note: `${t22.raw_findings} raw -> ${t22.prod_findings} prod (-${t22.noise_reduction_pct.toFixed(2)}%)` },
   ];
 
-  const maxV = 1100;
+  const maxV = ct.total_raw_findings;
   const barX = 128;
-  const maxW = 240;
+  const maxW = 215;
   items.forEach((it, idx) => {
     const y = 44 + idx * 30;
     const w = Math.max(8, Math.round((it.val / maxV) * maxW));
@@ -189,16 +194,22 @@ function renderRepoTable(data) {
   const tfoot = document.getElementById("repoBenchmarkFoot");
   const rows = [];
 
-  let sumV12 = 0;
+  let sumV13 = 0;
   let sumDelta = 0;
   let sumProd = 0;
   let sumRaw = 0;
+  let sumFns = 0;
+  let sumEdges = 0;
+  let sumXfile = 0;
 
   for (const r of data.repositories) {
-    sumV12 += r.v12_prod_findings;
-    sumDelta += r.suite13_prod_delta;
+    sumV13 += r.v13_prod_findings;
+    sumDelta += r.suite14_prod_delta;
     sumProd += r.prod_findings;
     sumRaw += r.raw_findings;
+    sumFns += r.prod_functions;
+    sumEdges += r.prod_call_edges;
+    sumXfile += r.prod_cross_file_edges;
 
     const tr = document.createElement("tr");
 
@@ -209,6 +220,13 @@ function renderRepoTable(data) {
     const filesTxt = r.raw_files === r.prod_files ? `${r.raw_files}` : `${r.raw_files} -> ${r.prod_files}`;
     tr.appendChild(el("td", "", filesTxt));
     tr.appendChild(el("td", "", r.total_loc.toLocaleString("en-US")));
+    tr.appendChild(
+      el(
+        "td",
+        "",
+        `${r.prod_functions.toLocaleString("en-US")} / ${r.prod_call_edges.toLocaleString("en-US")} / ${r.prod_cross_file_edges.toLocaleString("en-US")}`
+      )
+    );
 
     const findTxt = r.id === "sealevel_attacks"
       ? `${r.prod_findings} (11/11 caught, 0/11 rec FP)`
@@ -218,15 +236,15 @@ function renderRepoTable(data) {
     const cutTxt = r.id === "sealevel_attacks" ? "--" : `-${r.noise_reduction_pct.toFixed(2)}%`;
     tr.appendChild(el("td", "", cutTxt));
     tr.appendChild(el("td", "", `${r.prod_wall_ms.toFixed(2)} ms`));
-    tr.appendChild(el("td", "", String(r.v12_prod_findings)));
+    tr.appendChild(el("td", "", String(r.v13_prod_findings)));
 
     const tdDelta = document.createElement("td");
-    if (r.suite13_prod_delta > 0) {
-      tdDelta.appendChild(el("span", "badge suite13", `+${r.suite13_prod_delta}`));
-      tdDelta.appendChild(document.createTextNode(` ${r.suite13_note}`));
+    if (r.suite14_prod_delta > 0) {
+      tdDelta.appendChild(el("span", "badge suite14", `+${r.suite14_prod_delta}`));
+      tdDelta.appendChild(document.createTextNode(` ${r.suite14_note}`));
     } else {
       tdDelta.appendChild(el("span", "badge ok", "0"));
-      tdDelta.appendChild(document.createTextNode(` ${r.suite13_note}`));
+      tdDelta.appendChild(document.createTextNode(` ${r.suite14_note}`));
     }
     tr.appendChild(tdDelta);
 
@@ -238,13 +256,14 @@ function renderRepoTable(data) {
   footTr.appendChild(el("td", "", `Total (${data.corpus_totals.repositories_scanned} Real Solana OSS Repos)`));
   footTr.appendChild(el("td", "", `${data.corpus_totals.total_rs_files.toLocaleString("en-US")} -> ${data.corpus_totals.total_prod_files}`));
   footTr.appendChild(el("td", "", data.corpus_totals.total_loc.toLocaleString("en-US")));
+  footTr.appendChild(el("td", "", `${sumFns.toLocaleString("en-US")} / ${sumEdges.toLocaleString("en-US")} / ${sumXfile.toLocaleString("en-US")}`));
   footTr.appendChild(el("td", "", `${sumRaw.toLocaleString("en-US")} -> ${sumProd}`));
   footTr.appendChild(el("td", "", `-${data.corpus_totals.corpus_noise_reduction_pct.toFixed(2)}%`));
   footTr.appendChild(el("td", "", `${data.corpus_totals.total_prod_wall_ms.toFixed(2)} ms`));
-  footTr.appendChild(el("td", "", String(sumV12)));
+  footTr.appendChild(el("td", "", String(sumV13)));
   const tdSum = document.createElement("td");
   tdSum.id = "repoBenchmarkSumCell";
-  tdSum.textContent = `+${sumDelta} (${sumV12} + ${sumDelta} = ${sumProd})`;
+  tdSum.textContent = `+${sumDelta} (${sumV13} + ${sumDelta} = ${sumProd})`;
   footTr.appendChild(tdSum);
   tfoot.replaceChildren(footTr);
 }
@@ -287,6 +306,39 @@ function renderSealevelMatrix(data) {
   tbody.replaceChildren(...rows);
 }
 
+function renderInterprocFixtures(data) {
+  const host = document.getElementById("interprocFixturesGrid");
+  const imf = data.interprocedural_multi_file_fixtures;
+  const vuln = imf.vulnerable_cross_file_vault;
+  const safe = imf.safe_validated_wrapper_vault;
+
+  const cardVuln = el("div", "fixture-card vuln");
+  cardVuln.appendChild(el("h3", "", "fixtures/interprocedural/vulnerable_cross_file_vault"));
+  const vMeta = el("div", "fixture-meta");
+  vMeta.appendChild(el("span", "badge crit", `${vuln.total_findings}/6 SG-V14-001..006 Caught`));
+  vMeta.appendChild(el("span", "badge med", `${vuln.files_scanned} files`));
+  vMeta.appendChild(el("span", "badge med", `${vuln.interprocedural.functions_indexed} fns`));
+  vMeta.appendChild(el("span", "badge med", `${vuln.interprocedural.call_edges} edges (${vuln.interprocedural.cross_file_edges} x-file)`));
+  cardVuln.appendChild(vMeta);
+  const vDesc = el("p", "muted-line", "2-hop cross-file CPI taint across instructions/entry.rs -> helpers/cpi_dispatch.rs -> helpers/pinocchio_ledger.rs. SARIF SHA-256: ");
+  vDesc.appendChild(el("code", "", `${vuln.sarif_sha256.slice(0, 16)}...`));
+  cardVuln.appendChild(vDesc);
+
+  const cardSafe = el("div", "fixture-card safe");
+  cardSafe.appendChild(el("h3", "", "fixtures/interprocedural/safe_validated_wrapper_vault"));
+  const sMeta = el("div", "fixture-meta");
+  sMeta.appendChild(el("span", "badge ok", `${safe.total_findings} Findings (0 FP)`));
+  sMeta.appendChild(el("span", "badge med", `${safe.files_scanned} files`));
+  sMeta.appendChild(el("span", "badge med", `${safe.interprocedural.functions_indexed} fns`));
+  sMeta.appendChild(el("span", "badge med", `${safe.interprocedural.call_edges} edges (${safe.interprocedural.cross_file_edges} x-file)`));
+  cardSafe.appendChild(sMeta);
+  const sDesc = el("p", "muted-line", "Adds guards/validators.rs cross-file sanitizer helpers (assert_trusted_router, assert_admin_signer, assert_clean_t22_mint, .reload()?). SARIF SHA-256: ");
+  sDesc.appendChild(el("code", "", `${safe.sarif_sha256.slice(0, 16)}...`));
+  cardSafe.appendChild(sDesc);
+
+  host.replaceChildren(cardVuln, cardSafe);
+}
+
 function wireDiffLab(data) {
   const select = document.getElementById("diffSelect");
   const badgeHost = document.getElementById("diffRuleBadge");
@@ -319,6 +371,7 @@ function wireRuleCatalog(data) {
   const catSelect = document.getElementById("catFilter");
   const sevSelect = document.getElementById("sevFilter");
   const searchInput = document.getElementById("ruleSearch");
+  const suite14Btn = document.getElementById("btnSuite14Only");
   const suite13Btn = document.getElementById("btnSuite13Only");
   const countBadge = document.getElementById("ruleCountBadge");
   const tbody = document.getElementById("rulesTableBody");
@@ -339,7 +392,10 @@ function wireRuleCatalog(data) {
     const cat = catSelect.value;
 
     const filtered = data.rules.filter((r) => {
-      if (suite13OnlyActive && !r.id.startsWith("SG-V13-")) {
+      if (suiteFilterMode === "SUITE14" && !r.id.startsWith("SG-V14-")) {
+        return false;
+      }
+      if (suiteFilterMode === "SUITE13" && !r.id.startsWith("SG-V13-")) {
         return false;
       }
       if (sev !== "ALL" && r.severity !== sev) {
@@ -361,7 +417,10 @@ function wireRuleCatalog(data) {
 
       const tdId = document.createElement("td");
       tdId.appendChild(el("code", "", r.id));
-      if (r.id.startsWith("SG-V13-")) {
+      if (r.id.startsWith("SG-V14-")) {
+        tdId.appendChild(document.createTextNode(" "));
+        tdId.appendChild(el("span", "badge suite14", "v1.4"));
+      } else if (r.id.startsWith("SG-V13-")) {
         tdId.appendChild(document.createTextNode(" "));
         tdId.appendChild(el("span", "badge suite13", "v1.3"));
       }
@@ -392,9 +451,16 @@ function wireRuleCatalog(data) {
   searchInput.addEventListener("input", render);
   sevSelect.addEventListener("change", render);
   catSelect.addEventListener("change", render);
+  suite14Btn.addEventListener("click", () => {
+    suiteFilterMode = suiteFilterMode === "SUITE14" ? "ALL" : "SUITE14";
+    suite14Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE14");
+    suite13Btn.classList.remove("chip-active");
+    render();
+  });
   suite13Btn.addEventListener("click", () => {
-    suite13OnlyActive = !suite13OnlyActive;
-    suite13Btn.classList.toggle("chip-active", suite13OnlyActive);
+    suiteFilterMode = suiteFilterMode === "SUITE13" ? "ALL" : "SUITE13";
+    suite13Btn.classList.toggle("chip-active", suiteFilterMode === "SUITE13");
+    suite14Btn.classList.remove("chip-active-v14");
     render();
   });
 
@@ -446,31 +512,21 @@ function wireAttestationLab(data) {
   const expectedShaEl = document.getElementById("attestExpectedSha");
   const banner = document.getElementById("attestVerdictBanner");
   const chipsHost = document.getElementById("attestPresetChips");
+  const countBadge = document.getElementById("attestCountBadge");
 
-  const presets = data.attestation_presets;
-  const opts = presets.map((p) => {
-    const opt = el("option", "", p.label);
-    opt.value = p.id;
-    return opt;
-  });
-  select.replaceChildren(...opts);
+  const filterButtons = [
+    ["ALL", document.getElementById("attestFilterAll")],
+    ["v1.4", document.getElementById("attestFilterV14")],
+    ["v1.3", document.getElementById("attestFilterV13")],
+    ["v1.2", document.getElementById("attestFilterV12")],
+  ];
 
-  const chips = presets.map((p) => {
-    const btn = el("button", "action sec", `${p.short_label} (${p.receipt.critical_count}C/${p.receipt.high_count}H)`);
-    btn.type = "button";
-    btn.dataset.presetId = p.id;
-    btn.addEventListener("click", () => {
-      select.value = p.id;
-      loadPresetAndVerify(p.id);
-    });
-    return btn;
-  });
-  chipsHost.replaceChildren(...chips);
-
+  const allPresets = data.attestation_presets;
+  let visiblePresets = allPresets;
   let verifySeq = 0;
 
   function getSelectedPreset() {
-    return presets.find((p) => p.id === select.value) || presets[0];
+    return allPresets.find((p) => p.id === select.value) || visiblePresets[0] || allPresets[0];
   }
 
   async function runVerify() {
@@ -483,11 +539,11 @@ function wireAttestationLab(data) {
     try {
       let res;
       if (rawHex.toLowerCase() === receipt.raw_140b_hex.toLowerCase()) {
-        res = await verifyAttestationReceiptJson(receipt, { minRuleCount: 56 });
+        res = await verifyAttestationReceiptJson(receipt, { minRuleCount: receipt.rule_count });
       } else {
         res = await verifyAttestationAsync(rawHex, {
           expectedStateSha256: receipt.state_sha256,
-          minRuleCount: 56,
+          minRuleCount: receipt.rule_count,
         });
       }
       if (seq !== verifySeq) {
@@ -502,7 +558,7 @@ function wireAttestationLab(data) {
       banner.dataset.errorCode = "";
       banner.dataset.presetId = preset.id;
       banner.dataset.verifySeq = String(seq);
-      banner.textContent = `VALID (${ATTESTATION_ACCOUNT_LEN} bytes) | ${cryptoLabel} | ${gateTxt} | rule_count=${rec.ruleCount} | state_sha256=${rec.stateSha256}`;
+      banner.textContent = `VALID (${ATTESTATION_ACCOUNT_LEN} bytes, ${preset.release}) | ${cryptoLabel} | ${gateTxt} | rule_count=${rec.ruleCount} | state_sha256=${rec.stateSha256}`;
       renderAttestationFields(rec);
     } catch (err) {
       if (seq !== verifySeq) {
@@ -518,7 +574,6 @@ function wireAttestationLab(data) {
       banner.dataset.verifySeq = String(seq);
       banner.textContent = `REJECTED: ${code} -- ${detail}`;
 
-      // Best-effort structural decode when only hash/expectation failed so judges can inspect the tampered bytes
       try {
         const decoded = decodeAttestation(rawHex);
         renderAttestationFields(decoded);
@@ -529,10 +584,51 @@ function wireAttestationLab(data) {
   }
 
   function loadPresetAndVerify(presetId) {
-    const preset = presets.find((p) => p.id === presetId) || presets[0];
+    const preset = allPresets.find((p) => p.id === presetId) || visiblePresets[0] || allPresets[0];
+    select.value = preset.id;
     hexInput.value = preset.receipt.raw_140b_hex;
     expectedShaEl.textContent = preset.receipt.state_sha256;
     void runVerify();
+  }
+
+  function applyReleaseFilter(releaseFilter) {
+    visiblePresets = releaseFilter === "ALL"
+      ? allPresets
+      : allPresets.filter((p) => p.release === releaseFilter);
+
+    for (const [tag, btn] of filterButtons) {
+      const active = tag === releaseFilter;
+      btn.className = active ? "action chip-active-v14" : "action sec";
+    }
+    countBadge.textContent = `${visiblePresets.length} / ${allPresets.length} vectors`;
+
+    const opts = visiblePresets.map((p) => {
+      const opt = el("option", "", p.label);
+      opt.value = p.id;
+      return opt;
+    });
+    select.replaceChildren(...opts);
+
+    const chips = visiblePresets.map((p) => {
+      const btn = el("button", "action sec", `${p.short_label} (${p.receipt.critical_count}C/${p.receipt.high_count}H)`);
+      btn.type = "button";
+      btn.dataset.presetId = p.id;
+      btn.addEventListener("click", () => {
+        loadPresetAndVerify(p.id);
+      });
+      return btn;
+    });
+    chipsHost.replaceChildren(...chips);
+
+    if (visiblePresets.length > 0) {
+      loadPresetAndVerify(visiblePresets[0].id);
+    }
+  }
+
+  for (const [tag, btn] of filterButtons) {
+    btn.addEventListener("click", () => {
+      applyReleaseFilter(tag);
+    });
   }
 
   select.addEventListener("change", () => {
@@ -547,7 +643,7 @@ function wireAttestationLab(data) {
     loadPresetAndVerify(select.value);
   });
 
-  // Flip 1 bit in sarif_sha256 (byte 92 -> hex index 184), preserving structural validity so StateSHA256Mismatch fires
+  // Flip 1 bit in sarif_sha256 (byte 92 -> hex index 184) -> StateSHA256Mismatch
   document.getElementById("btnTamperSarif").addEventListener("click", () => {
     const preset = getSelectedPreset();
     const baseHex = preset.receipt.raw_140b_hex;
@@ -565,17 +661,18 @@ function wireAttestationLab(data) {
     void runVerify();
   });
 
-  // Flip flags bit 0 (byte 131 -> hex index 262..264) -> InvalidFlags
+  // Forge invalid flag bit at byte 131 (hex index 262..264) -> InvalidFlags on any preset
   document.getElementById("btnTamperFlag").addEventListener("click", () => {
     const preset = getSelectedPreset();
     const baseHex = preset.receipt.raw_140b_hex;
     const origFlags = parseInt(baseHex.slice(262, 264), 16);
-    const forgedFlags = (origFlags ^ 0x01).toString(16).padStart(2, "0");
+    const mask = preset.receipt.critical_count > 0 ? 0x01 : 0x04;
+    const forgedFlags = (origFlags ^ mask).toString(16).padStart(2, "0");
     hexInput.value = baseHex.slice(0, 262) + forgedFlags + baseHex.slice(264);
     void runVerify();
   });
 
-  loadPresetAndVerify(presets[0].id);
+  applyReleaseFilter("ALL");
 }
 
 async function bootstrap() {
@@ -589,23 +686,24 @@ async function bootstrap() {
   cryptoBadge.className = "badge ok";
 
   try {
-    const resp = await fetch("./data/v13_benchmark_and_vectors.json", { cache: "no-store" });
+    const resp = await fetch("./data/v14_benchmark_and_vectors.json", { cache: "no-store" });
     if (!resp.ok) {
       throw new Error(`HTTP ${resp.status} loading telemetry JSON`);
     }
     DATA = await resp.json();
 
     renderKpis(DATA);
-    renderV12VsV13Chart(DATA);
+    renderV13VsV14Chart(DATA);
     renderNoiseCutChart(DATA);
     renderRepoTable(DATA);
     renderSealevelMatrix(DATA);
+    renderInterprocFixtures(DATA);
     wireDiffLab(DATA);
     wireRuleCatalog(DATA);
     wireAttestationLab(DATA);
 
     statusText.textContent =
-      `Loaded SolGuard v${DATA.version} telemetry (${DATA.rules.length} rules, ${DATA.repositories.length} OSS repos, ${DATA.attestation_presets.length} pinned 140B SGATTEST presets) -- 0 external calls.`;
+      `Loaded SolGuard v${DATA.version} telemetry (${DATA.rules.length} rules / ${DATA.analyzer_suites} suites, ${DATA.repositories.length} OSS repos, ${DATA.attestation_presets.length} pinned 140B SGATTEST presets) -- 0 external calls.`;
     document.body.dataset.workbenchReady = "true";
   } catch (err) {
     statusBar.classList.add("error");
