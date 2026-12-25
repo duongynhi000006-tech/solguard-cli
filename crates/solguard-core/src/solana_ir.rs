@@ -33,6 +33,25 @@ impl Severity {
             Severity::Low => "note",
         }
     }
+
+    /// GitHub Code Scanning SARIF `properties.security-severity` score string (0.0..10.0).
+    pub fn github_security_severity(self) -> &'static str {
+        match self {
+            Severity::Critical => "9.8",
+            Severity::High => "8.5",
+            Severity::Medium => "6.5",
+            Severity::Low => "3.5",
+        }
+    }
+
+    /// LSP 3.17 DiagnosticSeverity integer (`1 = Error`, `2 = Warning`, `3 = Information`).
+    pub fn lsp_severity(self) -> u8 {
+        match self {
+            Severity::Critical | Severity::High => 1,
+            Severity::Medium => 2,
+            Severity::Low => 3,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -51,6 +70,7 @@ pub enum AnalyzerCategory {
     SealevelAccountSafety,
     PinocchioAndEcosystem2026,
     InterproceduralCpiTaint,
+    AnchorIdlAndToken2022Hardening,
 }
 
 impl AnalyzerCategory {
@@ -70,6 +90,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::SealevelAccountSafety => "SEALEVEL_ACCOUNT_SAFETY",
             AnalyzerCategory::PinocchioAndEcosystem2026 => "PINOCCHIO_AND_ECOSYSTEM_2026",
             AnalyzerCategory::InterproceduralCpiTaint => "INTERPROCEDURAL_CPI_TAINT",
+            AnalyzerCategory::AnchorIdlAndToken2022Hardening => "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
         }
     }
 }

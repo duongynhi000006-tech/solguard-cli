@@ -1,9 +1,9 @@
-# SolGuard CLI v1.4.0 Reference CI Workflow
+# SolGuard CLI v1.5.0 Reference CI Workflow
 # Stored under ci/solguard-ci.yml (not .github/workflows/) so fine-grained repository
 # tokens without workflow-write scope can mirror and audit the full release tree cleanly.
 # Maintainers enabling GitHub Actions may copy this file into .github/workflows/solguard-ci.yml.
 
-name: SolGuard CLI v1.4.0 Clean-Room CI (Rust 62-Rule Interprocedural + @solguard/verify TS SDK)
+name: SolGuard CLI v1.5.0 Clean-Room CI (Rust 67-Rule Anchor IDL + SARIF/LSP + @solguard/verify TS SDK)
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   rust-and-ts-verify:
-    name: Offline Rust 62-Rule Interprocedural Suite, 140B Dogfood & @solguard/verify SDK
+    name: Offline Rust 67-Rule Suite 15 + SARIF/LSP, 140B Dogfood & @solguard/verify SDK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,38 +41,44 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --workspace --offline
-          cargo build --release --bin solguard-v14-cli --offline
-          ./target/release/solguard-v14-cli --version
-          ./target/release/solguard-v14-cli --self-test
+          cargo build --release --bin solguard-v15-cli --offline
+          ./target/release/solguard-v15-cli --version
+          ./target/release/solguard-v15-cli --self-test
 
-      - name: Verify multi-file interprocedural vulnerable vs safe validated-wrapper fixtures
+      - name: Verify multi-file Suite 14 interprocedural & Suite 15 Anchor IDL/Token-2022 fixtures
         shell: bash
         run: |
           set -euo pipefail
-          ./target/release/solguard-v14-cli \
+          ./target/release/solguard-v15-cli \
             --scan-dir fixtures/interprocedural/safe_validated_wrapper_vault \
             --fail-on high
-          set +e
-          ./target/release/solguard-v14-cli \
-            --scan-dir fixtures/interprocedural/vulnerable_cross_file_vault \
-            --fail-on critical
-          VULN_RC=$?
-          set -e
-          if [ "${VULN_RC}" -ne 1 ]; then
-            echo "ERROR: expected vulnerable multi-file fixture to fail critical gate (rc=1), got ${VULN_RC}" >&2
-            exit 2
-          fi
+          ./target/release/solguard-v15-cli \
+            --scan-dir fixtures/v15_idl_token2022/safe_idl_t22_vault \
+            --fail-on high
+          for vdir in fixtures/interprocedural/vulnerable_cross_file_vault fixtures/v15_idl_token2022/vulnerable_idl_t22_vault; do
+            set +e
+            ./target/release/solguard-v15-cli \
+              --scan-dir "${vdir}" \
+              --fail-on critical
+            VULN_RC=$?
+            set -e
+            if [ "${VULN_RC}" -ne 1 ]; then
+              echo "ERROR: expected vulnerable multi-file fixture ${vdir} to fail critical gate (rc=1), got ${VULN_RC}" >&2
+              exit 2
+            fi
+          done
 
-      - name: Dogfood scan crates/solguard-attest & emit SARIF + 140B attestation
+      - name: Dogfood scan crates/solguard-attest & emit SARIF + LSP JSON + 140B attestation
         shell: bash
         run: |
           set -euo pipefail
           OUT_DIR="${RUNNER_TEMP:-/tmp}/solguard-dogfood"
           mkdir -p "${OUT_DIR}"
-          ./target/release/solguard-v14-cli \
+          ./target/release/solguard-v15-cli \
             --scan-dir crates/solguard-attest \
             --exclude-tests \
             --sarif-out "${OUT_DIR}/dogfood.sarif.json" \
+            --lsp-out "${OUT_DIR}/dogfood.lsp.json" \
             --attest-out "${OUT_DIR}/dogfood.attest.json" \
             --program-id 1111111111111111111111111111111111111111111111111111111111111111 \
             --commit-sha 0123456789abcdef0123456789abcdef01234567 \
@@ -85,9 +91,9 @@ jobs:
           node --check packages/solguard-verify-ts/src/index.mjs
           node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-      - name: Run fail-closed v1.4 release verification harness
+      - name: Run fail-closed v1.5 release verification harness
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONDONTWRITEBYTECODE=1
-          python3 -O -B -W error scripts/verify_v14_release.py
+          python3 -O -B -W error scripts/verify_v15_release.py

@@ -1,23 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v1.4.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner.
+//! SolGuard CLI v1.5.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner.
 //!
 //! Commands:
-//!   solguard-v14-cli --version
-//!   solguard-v14-cli --rules
-//!   solguard-v14-cli --self-test
-//!   solguard-v14-cli --scan-file <path> [--format json|sarif|markdown]
-//!   solguard-v14-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
-//!                    [--format json|sarif|markdown] [--sarif-out <path>]
+//!   solguard-v15-cli --version
+//!   solguard-v15-cli --rules
+//!   solguard-v15-cli --self-test
+//!   solguard-v15-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]
+//!   solguard-v15-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
+//!                    [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>]
 //!                    [--attest-out <path> --program-id <hex32> --commit-sha <hex20>
 //!                     [--authority <hex32>] [--bump <u8>] [--slot <u64>]]
 //!                    [--fail-on critical|high|none]
 
 use solguard_attest::{parse_hex_fixed, to_hex_lower, ATTESTATION_ACCOUNT_LEN};
 use solguard_core::sarif_benchmark::{
-    all_v14_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
+    all_v15_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
     render_sarif_v2_1_0, run_corpus_benchmark,
 };
+use solguard_core::solana_ir::ParsedSource;
+use solguard_core::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
+use solguard_core::v15_sarif_lsp_exporter::render_lsp_diagnostics_json;
 use solguard_core::workspace_scanner::{
     render_workspace_json, render_workspace_markdown, scan_workspace_dir, WorkspaceScanConfig,
 };
@@ -28,13 +31,13 @@ use std::process;
 
 fn print_usage() {
     eprintln!(
-        "SolGuard CLI v1.4.0 (62 Solana Security Rules across 14 Suites incl. Interprocedural Call-Graph & CPI Taint Propagation, 11/11 Sealevel Attacks, Unified SARIF v2.1.0, 140B SBF Attestation)\n\
+        "SolGuard CLI v1.5.0 (67 Solana Security Rules across 15 Suites incl. Anchor IDL Cross-Verification, Token-2022 Extension Hardening, Interprocedural CPI Taint, 11/11 Sealevel Attacks, Native SARIF v2.1.0, LSP 3.17 JSON, 140B SBF Attestation)\n\
 Usage:\n\
-  solguard-v14-cli --version\n\
-  solguard-v14-cli --rules\n\
-  solguard-v14-cli --self-test\n\
-  solguard-v14-cli --scan-file <path> [--format json|sarif|markdown]\n\
-  solguard-v14-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown] [--sarif-out <path>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]"
+  solguard-v15-cli --version\n\
+  solguard-v15-cli --rules\n\
+  solguard-v15-cli --self-test\n\
+  solguard-v15-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]\n\
+  solguard-v15-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]"
     );
 }
 
@@ -47,14 +50,15 @@ fn main() {
 
     match args[1].as_str() {
         "--version" => {
-            println!("solguard-v14-cli 1.4.0 ({} rules)", all_v14_rules().len());
+            println!("solguard-v15-cli 1.5.0 ({} rules)", all_v15_rules().len());
         }
         "--rules" => {
-            for r in all_v14_rules() {
+            for r in all_v15_rules() {
                 println!(
-                    "{}\t{}\t{}\t{}",
+                    "{}\t{}\t{}\t{}\t{}",
                     r.id,
                     r.default_severity.as_str(),
+                    r.cwe,
                     r.category.as_str(),
                     r.short_description
                 );
@@ -79,8 +83,8 @@ fn main() {
                 process::exit(1);
             }
             println!(
-                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"1.4.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
-                all_v14_rules().len(),
+                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"1.5.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
+                all_v15_rules().len(),
                 rep.total_fixtures,
                 rep.true_positives,
                 rep.false_positives,
@@ -98,13 +102,35 @@ fn main() {
                 process::exit(2);
             }
             let path = &args[2];
-            let mut fmt = "json";
-            if args.len() >= 5 && args[3] == "--format" {
-                fmt = args[4].as_str();
-            } else if args.len() != 3 {
-                print_usage();
-                process::exit(2);
+            let mut fmt = "json".to_string();
+            let mut idl_path: Option<String> = None;
+            let mut i = 3usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--format" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing value after --format");
+                            process::exit(2);
+                        }
+                        fmt = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--idl" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --idl");
+                            process::exit(2);
+                        }
+                        idl_path = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    other => {
+                        eprintln!("Unknown flag for --scan-file: {}", other);
+                        print_usage();
+                        process::exit(2);
+                    }
+                }
             }
+
             let src = match fs::read_to_string(path) {
                 Ok(s) => s,
                 Err(e) => {
@@ -112,13 +138,42 @@ fn main() {
                     process::exit(2);
                 }
             };
-            let findings = analyze_solana_source(path, &src);
-            match fmt {
+            let mut findings = analyze_solana_source(path, &src);
+            if let Some(ref ip) = idl_path {
+                let idl_raw = match fs::read_to_string(ip) {
+                    Ok(s) => s,
+                    Err(e) => {
+                        eprintln!("Failed to read IDL {}: {}", ip, e);
+                        process::exit(2);
+                    }
+                };
+                let parsed = ParsedSource::parse(path, &src);
+                let idl_rep =
+                    analyze_anchor_idl_workspace(&[parsed], &[(ip.clone(), idl_raw)]);
+                findings.extend(idl_rep.findings);
+                findings.sort_by(|a, b| {
+                    a.file_uri
+                        .cmp(&b.file_uri)
+                        .then(a.line.cmp(&b.line))
+                        .then(a.column.cmp(&b.column))
+                        .then(a.rule_id.cmp(b.rule_id))
+                        .then(a.symbol.cmp(&b.symbol))
+                });
+                findings.dedup_by(|a, b| {
+                    a.file_uri == b.file_uri
+                        && a.line == b.line
+                        && a.rule_id == b.rule_id
+                        && a.symbol == b.symbol
+                });
+            }
+
+            match fmt.as_str() {
                 "sarif" => print!("{}", render_sarif_v2_1_0(&findings)),
+                "lsp-json" => print!("{}", render_lsp_diagnostics_json(&all_v15_rules(), &findings)),
                 "markdown" => print!("{}", render_findings_markdown(path, &findings)),
                 "json" => print!("{}", render_findings_json(path, &findings)),
-                _ => {
-                    eprintln!("Unsupported format: {}", fmt);
+                other => {
+                    eprintln!("Unsupported format: {}", other);
                     process::exit(2);
                 }
             }
@@ -133,6 +188,7 @@ fn main() {
             let mut ignore_file: Option<PathBuf> = None;
             let mut fmt = "json".to_string();
             let mut sarif_out: Option<PathBuf> = None;
+            let mut lsp_out: Option<PathBuf> = None;
             let mut attest_out: Option<PathBuf> = None;
             let mut program_id_hex: Option<String> = None;
             let mut commit_sha_hex: Option<String> = None;
@@ -170,6 +226,14 @@ fn main() {
                             process::exit(2);
                         }
                         sarif_out = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    "--lsp-out" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --lsp-out");
+                            process::exit(2);
+                        }
+                        lsp_out = Some(PathBuf::from(&args[i + 1]));
                         i += 2;
                     }
                     "--attest-out" => {
@@ -243,7 +307,7 @@ fn main() {
             }
 
             match fmt.as_str() {
-                "json" | "sarif" | "markdown" => {}
+                "json" | "sarif" | "markdown" | "lsp-json" => {}
                 other => {
                     eprintln!("Unsupported format: {}", other);
                     process::exit(2);
@@ -279,6 +343,13 @@ fn main() {
             if let Some(ref sp) = sarif_out {
                 if let Err(e) = write_output_file(sp, rep.sarif_json.as_bytes()) {
                     eprintln!("Failed writing SARIF to {}: {}", sp.display(), e);
+                    process::exit(2);
+                }
+            }
+
+            if let Some(ref lp) = lsp_out {
+                if let Err(e) = write_output_file(lp, rep.lsp_json.as_bytes()) {
+                    eprintln!("Failed writing LSP JSON to {}: {}", lp.display(), e);
                     process::exit(2);
                 }
             }
@@ -332,10 +403,11 @@ fn main() {
 
             match fmt.as_str() {
                 "sarif" => print!("{}", rep.sarif_json),
+                "lsp-json" => print!("{}", rep.lsp_json),
                 "markdown" => print!("{}", render_workspace_markdown(&rep)),
                 "json" => print!("{}", render_workspace_json(&rep)),
-                _ => {
-                    eprintln!("Unsupported format: {}", fmt);
+                other => {
+                    eprintln!("Unsupported format: {}", other);
                     process::exit(2);
                 }
             }

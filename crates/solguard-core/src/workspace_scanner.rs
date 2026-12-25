@@ -7,9 +7,11 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v14_rules, analyze_parsed_single_file, json_escape, render_sarif_v2_1_0,
+    all_v15_rules, analyze_parsed_single_file, json_escape, render_sarif_v2_1_0,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
+use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
+use crate::v15_sarif_lsp_exporter::render_lsp_diagnostics_json;
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -176,10 +178,16 @@ pub struct WorkspaceScanReport {
     pub sarif_json: String,
     pub sarif_sha256_bytes: [u8; 32],
     pub sarif_sha256_hex: String,
+    pub lsp_json: String,
+    pub lsp_sha256_hex: String,
     pub interprocedural_functions_indexed: usize,
     pub interprocedural_call_edges: usize,
     pub interprocedural_cross_file_edges: usize,
     pub interprocedural_findings_count: usize,
+    pub idl_files_parsed: usize,
+    pub idl_instructions_checked: usize,
+    pub idl_accounts_checked: usize,
+    pub idl_findings_count: usize,
 }
 
 impl WorkspaceScanReport {
@@ -191,7 +199,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v14_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v15_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -208,7 +216,24 @@ impl WorkspaceScanReport {
     }
 }
 
-fn collect_rust_files(root: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>) -> io::Result<()> {
+fn is_anchor_idl_json_rel(rel_posix: &str) -> bool {
+    let lower = rel_posix.to_ascii_lowercase();
+    if !lower.ends_with(".json") {
+        return false;
+    }
+    let fname = lower.rsplit('/').next().unwrap_or(&lower);
+    if fname == "idl.json" || fname.ends_with(".idl.json") {
+        return true;
+    }
+    has_path_segment(&lower, "idl")
+}
+
+fn collect_workspace_files(
+    root: &Path,
+    dir: &Path,
+    rs_out: &mut Vec<(String, PathBuf)>,
+    idl_out: &mut Vec<(String, PathBuf)>,
+) -> io::Result<()> {
     let mut entries: Vec<PathBuf> = Vec::new();
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
@@ -222,30 +247,45 @@ fn collect_rust_files(root: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>)
     for path in entries {
         if path.is_dir() {
             let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
-            if name == ".git" || name == "target" || name == "node_modules" {
+            if name == ".git" || name == "node_modules" {
                 continue;
             }
-            collect_rust_files(root, &path, out)?;
-        } else if path.extension().and_then(|e| e.to_str()) == Some("rs") {
+            if name == "target" {
+                // Only inspect target/idl/*.json if present; skip Cargo build artifacts
+                let idl_dir = path.join("idl");
+                if idl_dir.is_dir() && !idl_dir.is_symlink() {
+                    collect_workspace_files(root, &idl_dir, rs_out, idl_out)?;
+                }
+                continue;
+            }
+            collect_workspace_files(root, &path, rs_out, idl_out)?;
+        } else {
             let rel = path
                 .strip_prefix(root)
                 .unwrap_or(&path)
                 .to_string_lossy()
                 .replace('\\', "/");
-            out.push((rel, path));
+            if path.extension().and_then(|e| e.to_str()) == Some("rs") {
+                rs_out.push((rel, path));
+            } else if is_anchor_idl_json_rel(&rel) {
+                idl_out.push((rel, path));
+            }
         }
     }
     Ok(())
 }
 
-/// Recursively scans a Solana/Anchor workspace and merges all results into a single unified SARIF v2.1.0 report.
+/// Recursively scans a Solana/Anchor workspace (including Anchor IDL JSON cross-verification)
+/// and merges all results into unified OASIS SARIF v2.1.0 + LSP 3.17 JSON reports.
 pub fn scan_workspace_dir(
     root: &Path,
     cfg: &WorkspaceScanConfig,
 ) -> io::Result<WorkspaceScanReport> {
     let mut discovered = Vec::new();
-    collect_rust_files(root, root, &mut discovered)?;
+    let mut discovered_idls = Vec::new();
+    collect_workspace_files(root, root, &mut discovered, &mut discovered_idls)?;
     discovered.sort_by(|a, b| a.0.cmp(&b.0));
+    discovered_idls.sort_by(|a, b| a.0.cmp(&b.0));
 
     let files_discovered = discovered.len();
     let mut files_excluded = 0usize;
@@ -280,6 +320,29 @@ pub fn scan_workspace_dir(
     let interprocedural_cross_file_edges = interproc.cross_file_edges_resolved;
     let interprocedural_findings_count = interproc.findings.len();
     all_findings.extend(interproc.findings);
+
+    // Suite 15 (SG-V15-001): Whole-workspace Anchor IDL JSON cross-verification
+    let mut idl_docs: Vec<(String, String)> = Vec::new();
+    for (rel_idl, abs_idl) in discovered_idls {
+        // Allow target/idl/*.json even though target/ is otherwise ignored for .rs files
+        if !rel_idl.starts_with("target/idl/") && cfg.should_ignore(&rel_idl) {
+            continue;
+        }
+        if let Ok(meta) = fs::metadata(&abs_idl) {
+            if meta.len() > 4 * 1024 * 1024 {
+                continue;
+            }
+        }
+        if let Ok(raw_idl) = fs::read_to_string(&abs_idl) {
+            idl_docs.push((rel_idl, raw_idl));
+        }
+    }
+    let idl_rep = analyze_anchor_idl_workspace(&parsed_files, &idl_docs);
+    let idl_files_parsed = idl_rep.idl_files_parsed;
+    let idl_instructions_checked = idl_rep.instructions_checked;
+    let idl_accounts_checked = idl_rep.accounts_checked;
+    let idl_findings_count = idl_rep.findings.len();
+    all_findings.extend(idl_rep.findings);
 
     all_findings.sort_by(|a, b| {
         a.file_uri
@@ -318,6 +381,8 @@ pub fn scan_workspace_dir(
     let sarif_json = render_sarif_v2_1_0(&all_findings);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
+    let lsp_json = render_lsp_diagnostics_json(&all_v15_rules(), &all_findings);
+    let lsp_sha256_hex = to_hex_lower(&sha256_bytes(lsp_json.as_bytes()));
 
     Ok(WorkspaceScanReport {
         root_dir: root.to_string_lossy().replace('\\', "/"),
@@ -337,10 +402,16 @@ pub fn scan_workspace_dir(
         sarif_json,
         sarif_sha256_bytes,
         sarif_sha256_hex,
+        lsp_json,
+        lsp_sha256_hex,
         interprocedural_functions_indexed,
         interprocedural_call_edges,
         interprocedural_cross_file_edges,
         interprocedural_findings_count,
+        idl_files_parsed,
+        idl_instructions_checked,
+        idl_accounts_checked,
+        idl_findings_count,
     })
 }
 
@@ -348,8 +419,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"1.4.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v14_rules().len()));
+    s.push_str("  \"version\": \"1.5.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v15_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -367,6 +438,13 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
         rep.interprocedural_cross_file_edges,
         rep.interprocedural_findings_count
     ));
+    s.push_str(&format!(
+        "  \"anchor_idl_cross_check\": {{ \"idl_files_parsed\": {}, \"instructions_checked\": {}, \"accounts_checked\": {}, \"findings\": {} }},\n",
+        rep.idl_files_parsed,
+        rep.idl_instructions_checked,
+        rep.idl_accounts_checked,
+        rep.idl_findings_count
+    ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
         "  \"by_severity\": {{ \"CRITICAL\": {}, \"HIGH\": {}, \"MEDIUM\": {}, \"LOW\": {} }},\n",
@@ -383,6 +461,10 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     s.push_str(&format!(
         "  \"sarif_sha256\": \"{}\",\n",
         rep.sarif_sha256_hex
+    ));
+    s.push_str(&format!(
+        "  \"lsp_sha256\": \"{}\",\n",
+        rep.lsp_sha256_hex
     ));
     s.push_str("  \"findings\": [\n");
     for (idx, f) in rep.findings.iter().enumerate() {
@@ -407,13 +489,20 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v1.4.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v1.5.0 -- Workspace Security Report\n\n");
     s.push_str(&format!(
         "- **Interprocedural Call Graph**: `{}` functions indexed, `{}` call edges (`{}` cross-file), `{}` Suite 14 findings\n",
         rep.interprocedural_functions_indexed,
         rep.interprocedural_call_edges,
         rep.interprocedural_cross_file_edges,
         rep.interprocedural_findings_count
+    ));
+    s.push_str(&format!(
+        "- **Anchor IDL Cross-Check**: `{}` IDL files parsed, `{}` instructions checked, `{}` accounts verified, `{}` drift findings\n",
+        rep.idl_files_parsed,
+        rep.idl_instructions_checked,
+        rep.idl_accounts_checked,
+        rep.idl_findings_count
     ));
     s.push_str(&format!(
         "- **Files Scanned**: `{}` (Discovered: `{}`, Excluded: `{}`, `exclude_tests={}`)\n",
@@ -592,7 +681,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 62);
+        assert_eq!(att_v.rule_count, 67);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -642,8 +731,94 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 62);
+        assert_eq!(att_s.rule_count, 67);
         assert!(att_s.clean_critical_gate_passed());
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_ws_05_v15_anchor_idl_workspace_discovery_and_sarif_lsp_validation() {
+        let base = std::env::temp_dir().join(format!("sg_v15_ws_idl_{}", std::process::id()));
+        let vuln_dir = base.join("vuln");
+        let safe_dir = base.join("safe");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(vuln_dir.join("programs/treasury/src")).unwrap();
+        fs::create_dir_all(vuln_dir.join("target/idl")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/treasury/src")).unwrap();
+        fs::create_dir_all(safe_dir.join("target/idl")).unwrap();
+
+        let idl = r#"{
+          "address": "11111111111111111111111111111111",
+          "metadata": { "name": "treasury", "version": "0.1.0", "spec": "0.1.0" },
+          "instructions": [{
+            "name": "payout_vault",
+            "accounts": [
+              { "name": "admin", "writable": false, "signer": true },
+              { "name": "vault", "writable": true, "signer": false }
+            ]
+          }]
+        }"#;
+        fs::write(vuln_dir.join("target/idl/treasury.json"), idl).unwrap();
+        fs::write(
+            vuln_dir.join("programs/treasury/src/lib.rs"),
+            r#"use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct PayoutVault<'info> {
+    /// CHECK: missing Signer compared to target/idl/treasury.json
+    pub admin: UncheckedAccount<'info>,
+    #[account(mut)]
+    pub vault: Account<'info, VaultState>,
+}
+pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
+    let _ = (ctx, amt);
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+
+        let cfg_v = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep_v = scan_workspace_dir(&vuln_dir, &cfg_v).unwrap();
+        assert_eq!(rep_v.idl_files_parsed, 1);
+        assert_eq!(rep_v.idl_instructions_checked, 1);
+        assert_eq!(rep_v.idl_accounts_checked, 2);
+        assert_eq!(rep_v.idl_findings_count, 1);
+        assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
+        let (r_cnt, res_cnt) =
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 67)
+                .expect("workspace SARIF valid");
+        assert_eq!(r_cnt, 67);
+        assert_eq!(res_cnt, rep_v.findings.len());
+        let (d_cnt, diag_cnt) =
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 67)
+                .expect("workspace LSP valid");
+        assert_eq!(d_cnt, 1);
+        assert_eq!(diag_cnt, rep_v.findings.len());
+
+        // Safe synced IDL workspace -> 0 findings
+        fs::write(safe_dir.join("target/idl/treasury.json"), idl).unwrap();
+        fs::write(
+            safe_dir.join("programs/treasury/src/lib.rs"),
+            r#"use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct PayoutVault<'info> {
+    pub admin: Signer<'info>,
+    #[account(mut)]
+    pub vault: Account<'info, VaultState>,
+}
+pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
+    let _ = (ctx, amt);
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+        let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
+        let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
+        assert_eq!(rep_s.idl_files_parsed, 1);
+        assert_eq!(rep_s.idl_findings_count, 0);
+        assert_eq!(rep_s.findings.len(), 0, "unexpected FP: {:?}", rep_s.findings);
 
         let _ = fs::remove_dir_all(&base);
     }

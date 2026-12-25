@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v1.4.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
-//! Interprocedural Call-Graph & Cross-Function CPI Taint Engine, Production Workspace Scanner,
-//! Unified OASIS SARIF v2.1.0 Emitter, and 140-Byte SBF Attestation Bridge.
+//! SolGuard CLI v1.5.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Anchor IDL Cross-Verifier, Token-2022 Extension Hardening Suite, Interprocedural Call-Graph
+//! & Cross-Function CPI Taint Engine, Production Workspace Scanner, Native GitHub Code Scanning
+//! OASIS SARIF v2.1.0 + LSP 3.17 Diagnostic Exporter, and 140-Byte SBF Attestation Bridge.
 //!
 //! Zero external crates, zero `unsafe`, zero floating-point math, 100% deterministic SHA-256.
 
@@ -20,6 +21,8 @@ pub mod sealevel_analyzer;
 pub mod solana_ir;
 pub mod token2022_analyzer;
 pub mod v13_pinocchio_ecosystem_analyzer;
+pub mod v15_idl_token2022_analyzer;
+pub mod v15_sarif_lsp_exporter;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

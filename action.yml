@@ -1,5 +1,5 @@
-name: "SolGuard CLI v1.4.0 -- Solana Static Security Scanner & Interprocedural CPI Taint Gate"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (62 rules across 14 suites incl. Interprocedural Call-Graph & Cross-Function CPI Taint Propagation, Pinocchio, Token-2022, 11/11 Sealevel Attacks, OASIS SARIF v2.1.0 & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v1.5.0 -- Solana Static Security Scanner, Anchor IDL & SARIF/LSP Gate"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (67 rules across 15 suites incl. Anchor IDL Cross-Verification, Token-2022 Extension Security, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks, GitHub Code Scanning SARIF v2.1.0, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -23,6 +23,10 @@ inputs:
     description: "Output file path for unified OASIS SARIF v2.1.0 report"
     required: false
     default: "solguard.sarif.json"
+  lsp-output:
+    description: "Optional output file path for LSP 3.17 IDE diagnostics JSON (empty to skip)"
+    required: false
+    default: ""
   emit-attestation:
     description: "Emit deterministic 140-byte SGATTEST receipt JSON ('true' or 'false')"
     required: false
@@ -44,17 +48,20 @@ outputs:
   sarif-file:
     description: "Path to the generated OASIS SARIF v2.1.0 report"
     value: ${{ steps.solguard-scan.outputs.sarif-file }}
+  lsp-file:
+    description: "Path to the generated LSP 3.17 diagnostics JSON (empty when lsp-output is unset)"
+    value: ${{ steps.solguard-scan.outputs.lsp-file }}
   attestation-file:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v14-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v15-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v1.4.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v1.5.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -72,9 +79,9 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v14-cli \
+          --bin solguard-v15-cli \
           --offline
-        CLI_BIN="${TARGET_DIR}/release/solguard-v14-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v15-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -84,7 +91,7 @@ runs:
           printf 'cli-bin=%s\n' "${CLI_BIN}" >> "${GITHUB_OUTPUT}"
         fi
 
-    - name: Scan Solana workspace and emit OASIS SARIF v2.1.0 + 140B attestation
+    - name: Scan Solana workspace and emit OASIS SARIF v2.1.0 + LSP JSON + 140B attestation
       id: solguard-scan
       shell: bash
       env:
@@ -93,6 +100,7 @@ runs:
         INPUT_EXCLUDE_TESTS: ${{ inputs.exclude-tests }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_LSP_OUTPUT: ${{ inputs.lsp-output }}
         INPUT_EMIT_ATTESTATION: ${{ inputs.emit-attestation }}
         INPUT_ATTESTATION_OUTPUT: ${{ inputs.attestation-output }}
         INPUT_PROGRAM_ID: ${{ inputs.program-id }}
@@ -172,6 +180,13 @@ runs:
           ARGS+=(--exclude-tests)
         fi
 
+        EMITTED_LSP=""
+        if [ -n "${INPUT_LSP_OUTPUT}" ]; then
+          validate_safe_rel_path "lsp-output" "${INPUT_LSP_OUTPUT}"
+          ARGS+=(--lsp-out "${INPUT_LSP_OUTPUT}")
+          EMITTED_LSP="${INPUT_LSP_OUTPUT}"
+        fi
+
         EMITTED_ATTEST=""
         if [ "${INPUT_EMIT_ATTESTATION}" = "true" ]; then
           validate_safe_rel_path "attestation-output" "${INPUT_ATTESTATION_OUTPUT}"
@@ -193,7 +208,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v14-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v15-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 
@@ -204,6 +219,7 @@ runs:
 
         if [ -n "${GITHUB_OUTPUT:-}" ]; then
           printf 'sarif-file=%s\n' "${INPUT_SARIF_OUTPUT}" >> "${GITHUB_OUTPUT}"
+          printf 'lsp-file=%s\n' "${EMITTED_LSP}" >> "${GITHUB_OUTPUT}"
           printf 'attestation-file=%s\n' "${EMITTED_ATTEST}" >> "${GITHUB_OUTPUT}"
           printf 'exit-code=%s\n' "${SCAN_RC}" >> "${GITHUB_OUTPUT}"
         fi
