@@ -110,13 +110,13 @@ function renderKpis(data) {
 
 function renderV12VsV13Chart(data) {
   const host = document.getElementById("chartV12VsV13");
-  const svg = svgEl("svg", { viewBox: "0 0 540 190", width: "540", height: "190" });
-  svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 190, fill: "#080d18", rx: 8 }));
+  const svg = svgEl("svg", { viewBox: "0 0 540 212", width: "540", height: "212" });
+  svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 212, fill: "#080d18", rx: 8 }));
   svg.appendChild(
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "PRODUCTION FINDINGS BY REPO: v1.2 (48 RULES) VS v1.3 (56 RULES, EXACT +25 SUITE 13)"
+      "PRODUCTION FINDINGS: v1.2 (48 RULES) VS v1.3 (56 RULES, +25 SUITE 13)"
     )
   );
 
@@ -124,7 +124,7 @@ function renderV12VsV13Chart(data) {
   const barX = 128;
   const maxW = 285;
   data.repositories.forEach((r, idx) => {
-    const y = 42 + idx * 24;
+    const y = 40 + idx * 24;
     const w12 = Math.max(4, Math.round((r.v12_prod_findings / maxVal) * maxW));
     const wDelta = Math.round((r.suite13_prod_delta / maxVal) * maxW);
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
@@ -142,18 +142,18 @@ function renderV12VsV13Chart(data) {
     );
   });
 
-  svg.appendChild(svgEl("rect", { x: 14, y: 181 - 9, width: 10, height: 8, fill: "#38bdf8", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 28, y: 180, fill: "#94a3b8", "font-size": 10 }, "v1.2 Baseline (345)"));
-  svg.appendChild(svgEl("rect", { x: 142, y: 181 - 9, width: 10, height: 8, fill: "#a855f7", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 156, y: 180, fill: "#d8b4fe", "font-size": 10 }, "v1.3 Suite 13 Delta (+25)"));
-  svg.appendChild(svgEl("text", { x: 315, y: 180, fill: "#14f195", "font-size": 10, "font-weight": 700 }, "Total: 345 + 25 = 370 (0 crashes)"));
+  svg.appendChild(svgEl("rect", { x: 14, y: 190, width: 10, height: 8, fill: "#38bdf8", rx: 2 }));
+  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.2 Baseline (345)"));
+  svg.appendChild(svgEl("rect", { x: 142, y: 190, width: 10, height: 8, fill: "#a855f7", rx: 2 }));
+  svg.appendChild(svgEl("text", { x: 156, y: 198, fill: "#d8b4fe", "font-size": 10 }, "v1.3 Suite 13 Delta (+25)"));
+  svg.appendChild(svgEl("text", { x: 315, y: 198, fill: "#14f195", "font-size": 10, "font-weight": 700 }, "Total: 345 + 25 = 370 (0 crashes)"));
   host.replaceChildren(svg);
 }
 
 function renderNoiseCutChart(data) {
   const host = document.getElementById("chartNoiseCut");
-  const svg = svgEl("svg", { viewBox: "0 0 540 190", width: "540", height: "190" });
-  svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 190, fill: "#080d18", rx: 8 }));
+  const svg = svgEl("svg", { viewBox: "0 0 540 212", width: "540", height: "212" });
+  svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 212, fill: "#080d18", rx: 8 }));
   svg.appendChild(
     svgEl(
       "text",
@@ -174,7 +174,7 @@ function renderNoiseCutChart(data) {
   const barX = 128;
   const maxW = 240;
   items.forEach((it, idx) => {
-    const y = 42 + idx * 27;
+    const y = 44 + idx * 30;
     const w = Math.max(8, Math.round((it.val / maxV) * maxW));
     svg.appendChild(svgEl("text", { x: 14, y: y + 12, fill: "#cbd5e1", "font-size": 11 }, it.label));
     svg.appendChild(svgEl("rect", { x: barX, y, width: w, height: 16, fill: it.color, rx: 4 }));

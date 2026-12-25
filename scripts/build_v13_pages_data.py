@@ -144,15 +144,33 @@ def sha256_file(path: Path) -> str:
 def validate_safe_out_path(raw: str, stage_root: Path) -> Path:
     if not raw or "\x00" in raw:
         raise ValueError("Empty or null-byte output path")
-    norm = raw.replace("\\", "/")
-    parts = [p for p in norm.split("/") if p]
-    if ".." in parts:
+    p = Path(raw)
+    if ".." in p.parts:
         raise ValueError(f"Path traversal forbidden: {raw}")
-    leaf = os.path.basename(norm).lower()
-    for bad in FORBIDDEN_OUT_TOKENS:
-        if bad in leaf:
-            raise ValueError(f"Sensitive token '{bad}' forbidden in output path: {raw}")
-    candidate = Path(raw).resolve()
+
+    # Enforce INC-01 7/7 sensitive tokens on BOTH filename AND leaf parent directory
+    check_segments = [p.name.lower()]
+    if p.parent and p.parent.name:
+        check_segments.append(p.parent.name.lower())
+    for seg in check_segments:
+        for bad in FORBIDDEN_OUT_TOKENS:
+            if bad in seg:
+                raise ValueError(f"Sensitive token '{bad}' forbidden in output path segment '{seg}': {raw}")
+
+    # Pre-resolve symlink check on target and all existing ancestor directories
+    if p.is_symlink():
+        raise ValueError(f"Symlink output path forbidden: {raw}")
+    cur = p.parent
+    seen: set[str] = set()
+    while str(cur) not in seen and str(cur) != "":
+        seen.add(str(cur))
+        if cur.is_symlink():
+            raise ValueError(f"Symlink parent directory forbidden: {cur}")
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+
+    candidate = p.resolve()
     root_res = stage_root.resolve()
     try:
         candidate.relative_to(root_res)
@@ -161,8 +179,6 @@ def validate_safe_out_path(raw: str, stage_root: Path) -> Path:
         in_stage = False
     if in_stage:
         raise ValueError(f"Writing report inside immutable stage tree is forbidden: {raw}")
-    if candidate.is_symlink():
-        raise ValueError(f"Symlink output path forbidden: {raw}")
     return candidate
 
 

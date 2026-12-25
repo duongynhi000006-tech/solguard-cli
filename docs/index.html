@@ -12,11 +12,19 @@
 <div class="wrap">
   <header class="site-header">
     <div class="title-block">
-      <h1>SolGuard CLI v1.3.0 -- Solana Static Security &amp; 140-Byte Attestation Workbench</h1>
-      <p class="sub">Pure-Rust 56-Rule Solana / Anchor / Pinocchio Analyzer (13 Suites) &middot; #![forbid(unsafe_code)] &middot; 0 External Crates &middot; @solguard/verify TS/ESM SDK (0 npm Deps)</p>
+      <div class="brand-title-row">
+        <img id="headerLogoImg" class="brand-logo-img" src="./media/logo_solguard_v13_1024x1024.png" width="1024" height="1024" alt="SolGuard CLI v1.3.0 Shield Logo">
+        <div>
+          <h1>SolGuard CLI v1.3.0 -- Solana Static Security &amp; 140-Byte Attestation Workbench</h1>
+          <p class="sub">Pure-Rust 56-Rule Solana / Anchor / Pinocchio Analyzer (13 Suites) &middot; #![forbid(unsafe_code)] &middot; 0 External Crates &middot; @solguard/verify TS/ESM SDK (0 npm Deps)</p>
+        </div>
+      </div>
       <div class="header-links">
         <a href="https://github.com/duongynhi000006-tech/solguard-cli" target="_blank" rel="noopener noreferrer">GitHub Repository (solguard-cli)</a>
         <a href="https://colosseum.com/arena/projects/solguard-cli" target="_blank" rel="noopener noreferrer">Colosseum Eternal Project #18310</a>
+        <a id="hdrDeckLink" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v13_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">10-Slide Accelerator Pitch Deck PDF</a>
+        <a id="hdrDemoVideoLink" href="https://youtu.be/RmHduZjUdmw" target="_blank" rel="noopener noreferrer">Product Demo Video (150s)</a>
+        <a id="hdrPitchVideoLink" href="https://youtu.be/-sfSrBUHJcA" target="_blank" rel="noopener noreferrer">Founder Pitch Video (115s)</a>
         <a href="./data/v13_benchmark_and_vectors.json" target="_blank" rel="noopener noreferrer">Pinned v1.3.0 Telemetry JSON</a>
       </div>
     </div>
@@ -40,7 +48,7 @@
       <div class="s" id="kpiFilesSub">402,710 LOC across 6 repos &middot; 0 crashes</div>
     </div>
     <div class="card">
-      <div class="k">Scan Speed (RO-nobody bwrap)</div>
+      <div class="k">Scan Speed (Isolated Linux)</div>
       <div class="v" id="kpiSpeed">2.84s / 1.54s</div>
       <div class="s" id="kpiSpeedSub">Raw (368.9 f/s, 141,603 LOC/s) / Prod</div>
     </div>
@@ -66,14 +74,56 @@
     </div>
   </section>
 
+  <section class="video-deck-strip" aria-label="Judge Demo Videos and Pitch Deck">
+    <div class="strip-text">
+      <strong>Colosseum Eternal Judge Kit:</strong> Watch the live Product Demo (150s) and Founder Pitch (115s), or open the 10-Slide $250k Accelerator Pitch Deck PDF directly from GitHub.
+    </div>
+    <div class="strip-actions">
+      <a class="action-link teal" href="https://youtu.be/RmHduZjUdmw" target="_blank" rel="noopener noreferrer">Watch Product Demo (150s)</a>
+      <a class="action-link purple" href="https://youtu.be/-sfSrBUHJcA" target="_blank" rel="noopener noreferrer">Watch Founder Pitch (115s)</a>
+      <a class="action-link" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v13_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">Open 10-Slide Deck PDF</a>
+      <a class="action-link sec" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/README_MEDIA_AND_DECK.md" target="_blank" rel="noopener noreferrer">Deck &amp; Media Spec</a>
+    </div>
+  </section>
+
   <nav class="tabs" role="tablist" aria-label="Workbench Sections">
-    <button class="tab active" id="btn-bench" type="button" role="tab" aria-selected="true" data-pane="bench">1. 6-Repo Benchmark (1,049 OSS Files)</button>
+    <button class="tab active" id="btn-bench" type="button" role="tab" aria-selected="true" data-pane="bench">1. 6-Repo Benchmark &amp; 300-DPI Figures</button>
     <button class="tab" id="btn-rules" type="button" role="tab" aria-selected="false" data-pane="rules">2. 56-Rule Catalog &amp; 15-Class Diff Lab</button>
     <button class="tab" id="btn-attest" type="button" role="tab" aria-selected="false" data-pane="attest">3. @solguard/verify 140B SGATTEST Lab</button>
     <button class="tab" id="btn-cicd" type="button" role="tab" aria-selected="false" data-pane="cicd">4. Composite Action, SDK &amp; CLI</button>
+    <button class="tab" id="btn-media" type="button" role="tab" aria-selected="false" data-pane="media">5. Demo Videos, Pitch Deck &amp; Media Kit</button>
   </nav>
 
   <section id="pane-bench" class="pane active" role="tabpanel" aria-labelledby="btn-bench">
+    <div class="card card-spaced">
+      <div class="flex-between">
+        <div>
+          <h2>Publication-Grade 300-DPI Benchmark &amp; Suite 13 Figures (v1.3.0)</h2>
+          <p class="muted-line">Embedded directly from pinned 300-DPI assets (3600x2100 px) -- zero external CDNs, verified 1:1 against the 6-repo real Solana OSS corpus.</p>
+        </div>
+        <div class="controls tight">
+          <a class="action-link sec" href="./media/fig1_solguard_v13_6repo_benchmark_300dpi.png" target="_blank" rel="noopener noreferrer">Full Fig 1 PNG</a>
+          <a class="action-link sec" href="./media/fig2_solguard_v13_suite13_and_140b_sdk_300dpi.png" target="_blank" rel="noopener noreferrer">Full Fig 2 PNG</a>
+        </div>
+      </div>
+      <div class="media-grid-2">
+        <figure class="figure-frame">
+          <img id="benchFig1Img" class="figure-img" src="./media/fig1_solguard_v13_6repo_benchmark_300dpi.png" width="3600" height="2100" alt="SolGuard CLI v1.3.0 6-Repository Real Solana OSS Benchmark and Noise Reduction 300-DPI Figure">
+          <figcaption class="figure-caption">
+            <span><strong>Figure 1 (300 DPI):</strong> 6-repo real Solana OSS scan (1,049 files, 402,710 LOC, -66.36% noise cut, 0 crashes).</span>
+            <code>db25c093...</code>
+          </figcaption>
+        </figure>
+        <figure class="figure-frame">
+          <img id="benchFig2Img" class="figure-img" src="./media/fig2_solguard_v13_suite13_and_140b_sdk_300dpi.png" width="3600" height="2100" alt="SolGuard CLI v1.3.0 Suite 13 Pinocchio Token-2022 Pyth Pull Rules and 140-Byte SGATTEST SDK 300-DPI Figure">
+          <figcaption class="figure-caption">
+            <span><strong>Figure 2 (300 DPI):</strong> Suite 13 (+8 rules, exact 345 + 25 = 370) &amp; 140-byte <code>SGATTEST</code> Borsh/SHA-256 layout.</span>
+            <code>02ceb027...</code>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
     <div class="grid-2">
       <div class="card">
         <h2>v1.2 (48 Rules) vs v1.3 (56 Rules): 6-Repo Production Findings</h2>
@@ -87,7 +137,7 @@
 
     <div class="card card-spaced">
       <h2>Live 6-Repository Real Solana OSS Benchmark (1,049 .rs Files / 402,710 LOC, 0 Crashes)</h2>
-      <p class="muted-line">All 6 repositories statically scanned inside airgapped Linux <code>bwrap --ro-bind / / --unshare-net --unshare-user --uid 65534 --gid 65534</code> (0 untrusted code executed; pinned to exact Git commits).</p>
+      <p class="muted-line">All 6 repositories statically scanned inside an airgapped read-only Linux sandbox (0 untrusted code executed; pinned to exact Git commits).</p>
       <div class="table-scroll">
         <table id="repoBenchmarkTable">
           <thead>
@@ -303,6 +353,81 @@ RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v13-cli --offline
 
 # 5. Verify @solguard/verify TS/ESM tests (5/5 PASS)
 node --test packages/solguard-verify-ts/test/verify.test.mjs</pre>
+    </div>
+  </section>
+
+  <section id="pane-media" class="pane" role="tabpanel" aria-labelledby="btn-media">
+    <div class="card card-spaced">
+      <h2>Colosseum Eternal Demo Videos &amp; $250k Accelerator Pitch Deck</h2>
+      <p class="muted-line">All media assets are served directly via same-origin static files (0 third-party iframes or external trackers under Strict-CSP), with one-click verified links to the live unlisted YouTube demos and 10-slide vector PDF deck.</p>
+
+      <figure class="figure-frame">
+        <img id="mediaCoverImg" class="cover-img" src="./media/cover_solguard_v13_1920x1080.png" width="1920" height="1080" alt="SolGuard CLI v1.3.0 Colosseum Eternal Hero Cover Banner">
+        <figcaption class="figure-caption">
+          <span><strong>SolGuard CLI v1.3.0 Official Colosseum Cover (1920x1080):</strong> Pure-Rust Solana static security gate + 140B on-chain attestation standard.</span>
+          <code>cda290ef...</code>
+        </figcaption>
+      </figure>
+
+      <div class="resource-grid mt-14">
+        <div class="resource-card">
+          <div>
+            <h3>Product Demo Video (150s Live Unlisted)</h3>
+            <p>End-to-end live walkthrough of the 6-repo 1,049-file benchmark, Suite 13 Pinocchio / Token-2022 / Pyth Pull rules, and 140B <code>SGATTEST</code> receipt verification.</p>
+          </div>
+          <a class="action-link teal" href="https://youtu.be/RmHduZjUdmw" target="_blank" rel="noopener noreferrer">Open Product Demo on YouTube</a>
+        </div>
+        <div class="resource-card">
+          <div>
+            <h3>Founder Pitch Video (115s Live Unlisted)</h3>
+            <p>Concise Colosseum Eternal pitch covering Solana audit bottlenecks, zero-crate deterministic security engineering, and 2027 developer adoption roadmap.</p>
+          </div>
+          <a class="action-link purple" href="https://youtu.be/-sfSrBUHJcA" target="_blank" rel="noopener noreferrer">Open Founder Pitch on YouTube</a>
+        </div>
+        <div class="resource-card">
+          <div>
+            <h3>10-Slide $250k Accelerator Deck (PDF)</h3>
+            <p>Pure-vector 1440x810pt investor &amp; judge presentation (<code>deck/solguard_v13_colosseum_accelerator_deck.pdf</code>, SHA-256 <code>fc762c02...</code>).</p>
+          </div>
+          <a class="action-link" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v13_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">Open 10-Slide Pitch Deck PDF</a>
+        </div>
+        <div class="resource-card">
+          <div>
+            <h3>Media &amp; Deck Verification Spec</h3>
+            <p>Complete SHA-256 asset manifest, 300-DPI rendering provenance, and slide-by-slide index (<code>README_MEDIA_AND_DECK.md</code>).</p>
+          </div>
+          <a class="action-link sec" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/README_MEDIA_AND_DECK.md" target="_blank" rel="noopener noreferrer">Read README_MEDIA_AND_DECK.md</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Official v1.3.0 Brand Mark &amp; Direct Media Provenance</h2>
+      <div class="brand-kit-row">
+        <figure class="figure-frame logo-frame">
+          <img id="mediaLogoImg" class="logo-showcase-img" src="./media/logo_solguard_v13_1024x1024.png" width="1024" height="1024" alt="SolGuard CLI v1.3.0 1024x1024 High-Resolution Brand Mark">
+          <figcaption class="figure-caption">
+            <span><strong>Brand Mark (1024x1024)</strong></span>
+            <code>59303385...</code>
+          </figcaption>
+        </figure>
+        <div class="brand-kit-meta">
+          <h3>Pinned Public Media &amp; Honest Deployment Scope</h3>
+          <p class="muted-line">All four visual assets in <code>docs/media/</code> are bit-exact with the repository release and verified at load time without any external CDNs:</p>
+          <ul class="asset-list">
+            <li><code>./media/logo_solguard_v13_1024x1024.png</code> -- 1024x1024 (SHA-256 <code>59303385...</code>)</li>
+            <li><code>./media/cover_solguard_v13_1920x1080.png</code> -- 1920x1080 (SHA-256 <code>cda290ef...</code>)</li>
+            <li><code>./media/fig1_solguard_v13_6repo_benchmark_300dpi.png</code> -- 3600x2100 @ 300 DPI (SHA-256 <code>db25c093...</code>)</li>
+            <li><code>./media/fig2_solguard_v13_suite13_and_140b_sdk_300dpi.png</code> -- 3600x2100 @ 300 DPI (SHA-256 <code>02ceb027...</code>)</li>
+          </ul>
+          <div class="disclosure">
+            <strong>Explicit Honest Scope Disclosure:</strong> <code>devnet_program_deployed = false</code> and
+            <code>live_mainnet_program_deployed = false</code>. Ephemeral Devnet deployer pubkey
+            <code>DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm</code> awaits free Devnet SOL faucet funding
+            (0 fabricated transaction hashes).
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
