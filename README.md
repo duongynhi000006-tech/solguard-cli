@@ -3,6 +3,8 @@
 **Colosseum Eternal Hackathon** | **Project**: `https://colosseum.com/arena/projects/solguard-cli`
 **License**: Apache-2.0 (`LICENSE`) | **Author**: Nguyen Quang Huy
 
+![SolGuard CLI v1.2.0 -- Zero-Dependency Solana Anchor & Token-2022 Security Auditor](docs/media/cover_solguard_v12_1920x1080.png)
+
 This public release portal mirrors the verified benchmarks, `48`-rule Rust/Anchor security catalog, `11/11` `coral-xyz/sealevel-attacks` diff lab, and live `140`-byte `solguard-attest` binary/SHA-256 decoder of **SolGuard CLI v1.2.0** (`#![forbid(unsafe_code)]`, `0` external crates, `199/199` Cargo tests, `0` warnings under `RUSTFLAGS="-D warnings"`).
 
 ## What Is Included (`$0` GitHub Pages Ready)
@@ -19,9 +21,13 @@ This public release portal mirrors the verified benchmarks, `48`-rule Rust/Ancho
    - **Tab 4 -- Offline CLI Quickstart & GitHub Actions SARIF v2.1.0 CI/CD Workflow**:
      * Ready-to-copy offline `cargo test`, `--scan-dir --exclude-tests --sarif-out --attest-out`, `.solguardignore`, and GitHub Code Scanning SARIF workflow YAML.
 
+![Figure 1: Week 1 -> Week 2 Real Solana OSS Benchmark (633 Files, 201,987 LOC, 5.3x Speedup, 11/11 Sealevel)](docs/media/fig1_solguard_v12_oss_benchmark_300dpi.png)
+
 ## Honest Solana Devnet Scope Disclosure
 - `host_unit_tests_passed: "199/199"`, `self_scan_findings: 0`, `live_mainnet_program_deployed: false`, `devnet_program_deployed: false`.
 - Ephemeral Devnet deployer pubkey **`DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm`** is staged for `cargo build-sbf` + `solana program deploy` pending free Devnet SOL faucet funding (cluster `requestAirdrop` returned `HTTP 410 Gone`; web faucet is CAPTCHA-gated).
+
+![Figure 2: 140-Byte On-Chain SARIF Attestation Layout, 48-Rule Exploit Map & Honest Devnet Disclosure](docs/media/fig2_solguard_v12_140b_attestation_and_rules_300dpi.png)
 
 ## Airgapped Reproduction & Verification
 
