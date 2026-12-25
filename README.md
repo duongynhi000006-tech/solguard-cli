@@ -1,19 +1,21 @@
 # SolGuard CLI (`v1.5.0`) -- Zero-Dependency Pure-Rust Solana Security Analyzer (`67` Rules / `15` Suites), Anchor IDL Cross-Verifier, Native SARIF 2.1.0 + LSP 3.17 Exporter & `@solguard/verify` SDK
 
-[![Live Interactive Workbench](https://img.shields.io/badge/Live_Workbench-GitHub_Pages-10b981)](https://duongynhi000006-tech.github.io/solguard-cli/)
-[![10-Slide Pitch Deck PDF](https://img.shields.io/badge/Pitch_Deck-10_Slides_PDF-a855f7)](deck/solguard_v14_colosseum_accelerator_deck.pdf)
+[![Live Interactive Workbench](https://img.shields.io/badge/Live_Workbench-GitHub_Pages_v1.5-10b981)](https://duongynhi000006-tech.github.io/solguard-cli/)
+[![10-Slide Pitch Deck PDF](https://img.shields.io/badge/Pitch_Deck-10_Slides_v1.5_PDF-a855f7)](deck/solguard_v15_colosseum_accelerator_deck.pdf)
 [![Product Demo 150s](https://img.shields.io/badge/Product_Demo-150s_YouTube-14f195)](https://youtu.be/RmHduZjUdmw)
 [![Founder Pitch 115s](https://img.shields.io/badge/Founder_Pitch-115s_YouTube-38bdf8)](https://youtu.be/-sfSrBUHJcA)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-- **Live `$0` Interactive GitHub Pages Workbench**: **[https://duongynhi000006-tech.github.io/solguard-cli/](https://duongynhi000006-tech.github.io/solguard-cli/)** (Strict-CSP `default-src 'self'`, `0` CDN, Searchable Rule Catalog, Sealevel + Suite 13 Diff Lab, Multi-File Interprocedural Call-Graph Comparison, Live Browser `@solguard/verify` `140`-Byte Borsh & WebCrypto/FIPS 180-4 SHA-256 Attestation Decoder)
-- **10-Slide `$250k` Accelerator Pitch Deck (PDF)**: **[`deck/solguard_v14_colosseum_accelerator_deck.pdf`](deck/solguard_v14_colosseum_accelerator_deck.pdf)** (deck & 300-DPI figure specification in [`README_V14_DECK.md`](README_V14_DECK.md))
+- **Live `$0` Interactive GitHub Pages Workbench (`v1.5.0`)**: **[https://duongynhi000006-tech.github.io/solguard-cli/](https://duongynhi000006-tech.github.io/solguard-cli/)** (Strict-CSP `default-src 'self'`, `0` CDN, `67`-Rule / `15`-Suite Catalog, Suite 15 Anchor IDL + Token-2022 Interactive Demo, Native **SARIF 2.1.0 & LSP 3.17 Inspector**, `20`-Class Vulnerable vs Hardened Diff Lab, and Live Browser `@solguard/verify` **`26/26`** `140`-Byte `SGATTEST` WebCrypto Decoder)
+- **10-Slide `$250k` Accelerator Pitch Deck (`v1.5.0` PDF)**: **[`deck/solguard_v15_colosseum_accelerator_deck.pdf`](deck/solguard_v15_colosseum_accelerator_deck.pdf)** (`1440x810pt` pure-vector PDF with clean vector `v1.5` emblem & clickable `/URI` links; full Pages & Deck spec in [`README_V15_PAGES_AND_DECK.md`](README_V15_PAGES_AND_DECK.md))
 - **Live Product Demo Video (`150s`, Unlisted)**: **[https://youtu.be/RmHduZjUdmw](https://youtu.be/RmHduZjUdmw)**
 - **Live Founder Pitch Video (`115s`, Unlisted)**: **[https://youtu.be/-sfSrBUHJcA](https://youtu.be/-sfSrBUHJcA)**
 - **Public GitHub Repository**: `https://github.com/duongynhi000006-tech/solguard-cli`
 - **Colosseum Eternal Hackathon Project (`#18310`)**: `https://colosseum.com/arena/projects/solguard-cli`
 - **Author**: Nguyen Quang Huy | **License**: [Apache-2.0](LICENSE)
 - **Hard Engineering Guarantees**: `#![forbid(unsafe_code)]`, **`0` external Rust crate dependencies**, **`0` npm runtime dependencies** in `@solguard/verify`, `0` floating-point math in security/attestation logic, **`0` compiler warnings under `RUSTFLAGS="-D warnings"`**, **`245 / 245` offline Cargo unit tests PASS** (`240` `solguard-core` + `5` `solguard-attest`), **`106 / 106` curated self-test corpus (`100.00%` P/R; preserves all `96/96` v1.4 fixtures with `0` cross-contamination)**, strict structural Rust schema validation for BOTH **GitHub Code Scanning SARIF 2.1.0** and **LSP 3.17 JSON**, and **`5 / 5` `@solguard/verify` WebCrypto tests PASS** across all **`26 / 26`** `140`-byte `SGATTEST` vectors.
+
+![SolGuard CLI v1.5.0 6-Repository Real Solana OSS & Drift Anchor IDL Benchmark (300 DPI)](media/fig1_solguard_v15_6repo_and_drift_idl_300dpi.png)
 
 ---
 
@@ -36,11 +38,13 @@ Implemented in [`crates/solguard-core/src/v15_idl_token2022_analyzer.rs`](crates
 
 | Rule ID | Name | Severity | CWE | Attack Surface & Guardrail |
 | :--- | :--- | :---: | :---: | :--- |
-| `SG-V15-001` | `AnchorIdlPrivilegeDrift` | `CRITICAL` | `CWE-863` | Rust `#[derive(Accounts)]` diverges from Anchor `idl.json` (`isSigner`/`signer` or `isMut`/`writable`) privilege flags across single-file `--idl` or workspace discovery |
+| `SG-V15-001` | `AnchorIdlPrivilegeDrift` | `CRITICAL` | `CWE-863` | Rust `#[derive(Accounts)]` diverges from Anchor `idl.json` (`isSigner`/`signer` or `isMut`/`writable`) privilege metadata across single-file `--idl` or workspace discovery |
 | `SG-V15-002` | `RemainingAccountsWritableCpiEscalation` | `CRITICAL` | `CWE-269` | Unchecked `remaining_accounts` entry promoted to writable `AccountMeta::new(...)` CPI target or directly mutably borrowed without owner/allowlist/writability guard |
 | `SG-V15-003` | `Token2022ExtensionUnguardedMintAcceptance` | `CRITICAL` | `CWE-284` | Token-2022 mint extension inspection (`get_extension_types` / `PodStateWithExtensions`) or onboarding handler omits explicit guards for `PermanentDelegate`, `TransferHook`, or `TransferFeeConfig` |
 | `SG-V15-004` | `CloseAccountRevivalWithoutDiscriminatorWipe` | `CRITICAL` | `CWE-416` | Zero-lamport account close/settlement path omits 8-byte `CLOSED_ACCOUNT_DISCRIMINATOR` (`[255u8; 8]`) wipe, risking same-tx refund revival or reinitialization |
 | `SG-V15-005` | `SysvarInstructionsIntrospectionSpoofing` | `CRITICAL` | `CWE-345` | Deprecated unchecked `load_instruction_at`/`load_current_index` call OR checked instruction `.data`/`.accounts` introspection without asserting loaded `ix.program_id` |
+
+![SolGuard CLI v1.5.0 Suite 15 Anchor IDL Token-2022 SARIF LSP & 26-Vector Architecture (300 DPI)](media/fig2_solguard_v15_suite15_sarif_lsp_26vectors_300dpi.png)
 
 ### B. Native GitHub Code Scanning SARIF 2.1.0 (`--format sarif`) & LSP 3.17 IDE Diagnostic Exporter (`--format lsp-json`)
 Implemented in [`crates/solguard-core/src/v15_sarif_lsp_exporter.rs`](crates/solguard-core/src/v15_sarif_lsp_exporter.rs) with built-in strict pure-Rust structural JSON schema validators (`validate_sarif_v2_1_0_json` & `validate_lsp_diagnostics_json`):
@@ -109,8 +113,9 @@ RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v15-cli --offline
 node --check packages/solguard-verify-ts/src/index.mjs
 node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-# 5. Run fail-closed v1.5.0 release auditor (read-only by default)
-python3 -O -B -W error scripts/verify_v15_release.py
+# 5. Verify v1.5.0 Pages Workbench, 10-Slide Deck PDF & 300-DPI Figures offline
+python3 -O -B -W error scripts/verify_v15_pages_and_deck.py
+python3 -O -B -W error -m unittest discover -s tests -p "test_v15_pages_and_deck.py" -v
 ```
 
 *(Reference CI workflow is placed strictly at [ci/solguard-ci.yml](ci/solguard-ci.yml) with zero `.github/workflows/*` files for fine-grained PAT scope compatibility.)*

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * SolGuard CLI v1.4.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
+ * SolGuard CLI v1.5.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
  *
  * Security invariants:
  * - Pure safe DOM construction (createElement, textContent, replaceChildren) with zero HTML-string injection sinks
  * - Zero dynamic code evaluation or inline event handlers
- * - Zero external network requests (same-origin `./data/v14_benchmark_and_vectors.json` only)
- * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 19/19 `140`-byte `SGATTEST` vectors
+ * - Zero external network requests (same-origin `./data/v15_benchmark_and_vectors.json` only)
+ * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 26/26 `140`-byte `SGATTEST` vectors
  */
 
 import {
@@ -20,7 +20,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** @type {any} */
 let DATA = null;
-let suiteFilterMode = "ALL"; // "ALL" | "SUITE14" | "SUITE13"
+let suiteFilterMode = "ALL"; // "ALL" | "SUITE15" | "SUITE14" | "SUITE13"
+let inspectorMode = "SARIF"; // "SARIF" | "LSP"
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -78,7 +79,7 @@ function renderKpis(data) {
 
   document.getElementById("kpiFiles").textContent = `${t.total_rs_files.toLocaleString("en-US")} Files`;
   document.getElementById("kpiFilesSub").textContent =
-    `${t.total_loc.toLocaleString("en-US")} LOC | ${t.interprocedural_prod_functions_indexed.toLocaleString("en-US")} fns | ${t.interprocedural_prod_call_edges.toLocaleString("en-US")} edges | ${t.total_crashes} crashes`;
+    `${t.total_loc.toLocaleString("en-US")} LOC | ${t.anchor_idl_prod_files_parsed} Drift IDLs (${t.anchor_idl_prod_instructions_checked} ix / ${t.anchor_idl_prod_accounts_checked} accs) | ${t.total_crashes} crashes`;
 
   document.getElementById("kpiSpeed").textContent =
     `${t.total_raw_wall_sec.toFixed(2)}s / ${t.total_prod_wall_sec.toFixed(2)}s`;
@@ -88,11 +89,11 @@ function renderKpis(data) {
   document.getElementById("kpiNoise").textContent =
     `${t.total_raw_findings.toLocaleString("en-US")} -> ${t.total_prod_findings}`;
   document.getElementById("kpiNoiseSub").textContent =
-    `-${t.corpus_noise_reduction_pct.toFixed(2)}% cut | exact ${t.total_v13_baseline_prod_findings} + ${t.total_v14_suite14_prod_findings} = ${t.total_prod_findings}`;
+    `-${t.corpus_noise_reduction_pct.toFixed(2)}% cut | exact ${t.total_v14_baseline_prod_findings} + ${t.total_v15_suite15_prod_findings} = ${t.total_prod_findings}`;
 
   document.getElementById("kpiRules").textContent = `${st.rules} Rules`;
   document.getElementById("kpiRulesSub").textContent =
-    `${data.analyzer_suites} suites (+6 v1.4) | ${st.fixtures}/${st.fixtures} (100% P/R)`;
+    `${data.analyzer_suites} suites (+5 v1.5) | ${st.fixtures}/${st.fixtures} (100% P/R)`;
 
   document.getElementById("kpiSealevel").textContent =
     `${sv.insecure_classes_caught} / ${sv.insecure_classes_total} (100%)`;
@@ -105,48 +106,48 @@ function renderKpis(data) {
     `${qa.external_crates} crates | ${qa.sgattest_vectors_total}/${qa.sgattest_vectors_total} SGATTEST | attest ${qa.dogfood_attest_findings} findings`;
 
   document.getElementById("footerPinMeta").textContent =
-    `Pinned v1.4.0 Benchmark SHA-256: ${data.pins.v14_benchmark_json_sha256.slice(0, 16)}... | @solguard/verify SHA-256: ${data.pins.solguard_verify_mjs_sha256.slice(0, 16)}...`;
+    `Pinned v1.5.0 Benchmark SHA-256: ${data.pins.v15_benchmark_json_sha256.slice(0, 16)}... | @solguard/verify SHA-256: ${data.pins.solguard_verify_mjs_sha256.slice(0, 16)}...`;
 }
 
-function renderV13VsV14Chart(data) {
-  const host = document.getElementById("chartV13VsV14");
+function renderV14VsV15Chart(data) {
+  const host = document.getElementById("chartV14VsV15");
   const svg = svgEl("svg", { viewBox: "0 0 540 212", width: "540", height: "212" });
   svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 212, fill: "#080d18", rx: 8 }));
   svg.appendChild(
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "PRODUCTION FINDINGS: v1.3 (56 RULES) VS v1.4 (62 RULES, +25 SUITE 14)"
+      "PRODUCTION FINDINGS: v1.4 (62 RULES) VS v1.5 (67 RULES, +15 SUITE 15)"
     )
   );
 
-  const maxVal = 148;
+  const maxVal = 152;
   const barX = 128;
   const maxW = 265;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const w13 = Math.max(4, Math.round((r.v13_prod_findings / maxVal) * maxW));
-    const wDelta = Math.round((r.suite14_prod_delta / maxVal) * maxW);
+    const w14 = Math.max(4, Math.round((r.v14_prod_findings / maxVal) * maxW));
+    const wDelta = Math.round((r.suite15_prod_delta / maxVal) * maxW);
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
-    svg.appendChild(svgEl("rect", { x: barX, y, width: w13, height: 14, fill: "#38bdf8", rx: 3 }));
-    if (r.suite14_prod_delta > 0) {
+    svg.appendChild(svgEl("rect", { x: barX, y, width: w14, height: 14, fill: "#38bdf8", rx: 3 }));
+    if (r.suite15_prod_delta > 0) {
       svg.appendChild(
-        svgEl("rect", { x: barX + w13 + 1, y, width: Math.max(4, wDelta), height: 14, fill: "#14f195", rx: 2 })
+        svgEl("rect", { x: barX + w14 + 1, y, width: Math.max(4, wDelta), height: 14, fill: "#14f195", rx: 2 })
       );
     }
-    const label = r.suite14_prod_delta > 0
-      ? `${r.v13_prod_findings} + ${r.suite14_prod_delta} = ${r.prod_findings}`
+    const label = r.suite15_prod_delta > 0
+      ? `${r.v14_prod_findings} + ${r.suite15_prod_delta} = ${r.prod_findings}`
       : `${r.prod_findings} (+0)`;
     svg.appendChild(
-      svgEl("text", { x: barX + w13 + (r.suite14_prod_delta > 0 ? Math.max(4, wDelta) + 1 : 0) + 8, y: y + 11, fill: "#e2e8f0", "font-size": 11, "font-weight": 700 }, label)
+      svgEl("text", { x: barX + w14 + (r.suite15_prod_delta > 0 ? Math.max(4, wDelta) + 1 : 0) + 8, y: y + 11, fill: "#e2e8f0", "font-size": 11, "font-weight": 700 }, label)
     );
   });
 
   svg.appendChild(svgEl("rect", { x: 14, y: 190, width: 10, height: 8, fill: "#38bdf8", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.3 Baseline (370)"));
+  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.4 Baseline (395)"));
   svg.appendChild(svgEl("rect", { x: 142, y: 190, width: 10, height: 8, fill: "#14f195", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 156, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v1.4 Suite 14 Delta (+25)"));
-  svg.appendChild(svgEl("text", { x: 315, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 }, "Total: 370 + 25 = 395 (0 crashes)"));
+  svg.appendChild(svgEl("text", { x: 156, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v1.5 Suite 15 Delta (+15)"));
+  svg.appendChild(svgEl("text", { x: 315, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 }, "Total: 395 + 15 = 410 (0 crashes)"));
   host.replaceChildren(svg);
 }
 
@@ -158,7 +159,7 @@ function renderNoiseCutChart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "v1.4 CORPUS NOISE REDUCTION (RAW 1,125 -> --exclude-tests 395, -64.89%)"
+      "v1.5 CORPUS NOISE REDUCTION (RAW 1,303 -> --exclude-tests 410, -68.53%)"
     )
   );
 
@@ -194,22 +195,24 @@ function renderRepoTable(data) {
   const tfoot = document.getElementById("repoBenchmarkFoot");
   const rows = [];
 
-  let sumV13 = 0;
+  let sumV14 = 0;
   let sumDelta = 0;
   let sumProd = 0;
   let sumRaw = 0;
   let sumFns = 0;
   let sumEdges = 0;
   let sumXfile = 0;
+  let sumIdl = 0;
 
   for (const r of data.repositories) {
-    sumV13 += r.v13_prod_findings;
-    sumDelta += r.suite14_prod_delta;
+    sumV14 += r.v14_prod_findings;
+    sumDelta += r.suite15_prod_delta;
     sumProd += r.prod_findings;
     sumRaw += r.raw_findings;
     sumFns += r.prod_functions;
     sumEdges += r.prod_call_edges;
     sumXfile += r.prod_cross_file_edges;
+    sumIdl += r.idl_files_parsed;
 
     const tr = document.createElement("tr");
 
@@ -220,13 +223,10 @@ function renderRepoTable(data) {
     const filesTxt = r.raw_files === r.prod_files ? `${r.raw_files}` : `${r.raw_files} -> ${r.prod_files}`;
     tr.appendChild(el("td", "", filesTxt));
     tr.appendChild(el("td", "", r.total_loc.toLocaleString("en-US")));
-    tr.appendChild(
-      el(
-        "td",
-        "",
-        `${r.prod_functions.toLocaleString("en-US")} / ${r.prod_call_edges.toLocaleString("en-US")} / ${r.prod_cross_file_edges.toLocaleString("en-US")}`
-      )
-    );
+
+    const cgTxt = `${r.prod_functions.toLocaleString("en-US")} / ${r.prod_call_edges.toLocaleString("en-US")} / ${r.prod_cross_file_edges.toLocaleString("en-US")}`
+      + (r.idl_files_parsed > 0 ? ` | ${r.idl_files_parsed} IDLs (${r.idl_instructions_checked} ix)` : "");
+    tr.appendChild(el("td", "", cgTxt));
 
     const findTxt = r.id === "sealevel_attacks"
       ? `${r.prod_findings} (11/11 caught, 0/11 rec FP)`
@@ -236,15 +236,15 @@ function renderRepoTable(data) {
     const cutTxt = r.id === "sealevel_attacks" ? "--" : `-${r.noise_reduction_pct.toFixed(2)}%`;
     tr.appendChild(el("td", "", cutTxt));
     tr.appendChild(el("td", "", `${r.prod_wall_ms.toFixed(2)} ms`));
-    tr.appendChild(el("td", "", String(r.v13_prod_findings)));
+    tr.appendChild(el("td", "", String(r.v14_prod_findings)));
 
     const tdDelta = document.createElement("td");
-    if (r.suite14_prod_delta > 0) {
-      tdDelta.appendChild(el("span", "badge suite14", `+${r.suite14_prod_delta}`));
-      tdDelta.appendChild(document.createTextNode(` ${r.suite14_note}`));
+    if (r.suite15_prod_delta > 0) {
+      tdDelta.appendChild(el("span", "badge suite14", `+${r.suite15_prod_delta}`));
+      tdDelta.appendChild(document.createTextNode(` ${r.suite15_note}`));
     } else {
       tdDelta.appendChild(el("span", "badge ok", "0"));
-      tdDelta.appendChild(document.createTextNode(` ${r.suite14_note}`));
+      tdDelta.appendChild(document.createTextNode(` ${r.suite15_note}`));
     }
     tr.appendChild(tdDelta);
 
@@ -256,14 +256,14 @@ function renderRepoTable(data) {
   footTr.appendChild(el("td", "", `Total (${data.corpus_totals.repositories_scanned} Real Solana OSS Repos)`));
   footTr.appendChild(el("td", "", `${data.corpus_totals.total_rs_files.toLocaleString("en-US")} -> ${data.corpus_totals.total_prod_files}`));
   footTr.appendChild(el("td", "", data.corpus_totals.total_loc.toLocaleString("en-US")));
-  footTr.appendChild(el("td", "", `${sumFns.toLocaleString("en-US")} / ${sumEdges.toLocaleString("en-US")} / ${sumXfile.toLocaleString("en-US")}`));
+  footTr.appendChild(el("td", "", `${sumFns.toLocaleString("en-US")} / ${sumEdges.toLocaleString("en-US")} / ${sumXfile.toLocaleString("en-US")} | ${sumIdl} IDLs`));
   footTr.appendChild(el("td", "", `${sumRaw.toLocaleString("en-US")} -> ${sumProd}`));
   footTr.appendChild(el("td", "", `-${data.corpus_totals.corpus_noise_reduction_pct.toFixed(2)}%`));
   footTr.appendChild(el("td", "", `${data.corpus_totals.total_prod_wall_ms.toFixed(2)} ms`));
-  footTr.appendChild(el("td", "", String(sumV13)));
+  footTr.appendChild(el("td", "", String(sumV14)));
   const tdSum = document.createElement("td");
   tdSum.id = "repoBenchmarkSumCell";
-  tdSum.textContent = `+${sumDelta} (${sumV13} + ${sumDelta} = ${sumProd})`;
+  tdSum.textContent = `+${sumDelta} (${sumV14} + ${sumDelta} = ${sumProd})`;
   footTr.appendChild(tdSum);
   tfoot.replaceChildren(footTr);
 }
@@ -306,7 +306,35 @@ function renderSealevelMatrix(data) {
   tbody.replaceChildren(...rows);
 }
 
-function renderInterprocFixtures(data) {
+function renderSuite15AndInterprocFixtures(data) {
+  const s15Host = document.getElementById("suite15FixturesGrid");
+  const v15f = data.v15_multi_file_fixtures;
+  const v15Vuln = v15f.vulnerable_idl_t22_vault;
+  const v15Safe = v15f.safe_idl_t22_vault;
+
+  const c15V = el("div", "fixture-card vuln");
+  c15V.appendChild(el("h3", "", "fixtures/v15_idl_token2022/vulnerable_idl_t22_vault"));
+  const m15V = el("div", "fixture-meta");
+  m15V.appendChild(el("span", "badge crit", `${v15Vuln.total_findings}/5 SG-V15-001..005 Caught`));
+  m15V.appendChild(el("span", "badge med", `${v15Vuln.files_scanned} Rust files + ${v15Vuln.anchor_idl_cross_check.idl_files_parsed} Anchor IDL`));
+  m15V.appendChild(el("span", "badge med", `SARIF 2.1.0 (${v15Vuln.sarif_results_count}) + LSP 3.17 (${v15Vuln.lsp_diagnostics_count})`));
+  c15V.appendChild(m15V);
+  const d15V = el("p", "muted-line", "Cross-checks idl/treasury_v15.json vs Rust #[derive(Accounts)], writable remaining_accounts, Token-2022 mint extensions, close revival, & sysvar::instructions. SARIF: ");
+  d15V.appendChild(el("code", "", `${v15Vuln.sarif_sha256.slice(0, 16)}...`));
+  c15V.appendChild(d15V);
+
+  const c15S = el("div", "fixture-card safe");
+  c15S.appendChild(el("h3", "", "fixtures/v15_idl_token2022/safe_idl_t22_vault"));
+  const m15S = el("div", "fixture-meta");
+  m15S.appendChild(el("span", "badge ok", `${v15Safe.total_findings} Findings (0 FP)`));
+  m15S.appendChild(el("span", "badge med", `${v15Safe.files_scanned} Rust files + ${v15Safe.anchor_idl_cross_check.idl_files_parsed} Anchor IDL`));
+  m15S.appendChild(el("span", "badge med", `LSP 3.17: ${v15Safe.lsp_diagnostics_count} diagnostics`));
+  c15S.appendChild(m15S);
+  const d15S = el("p", "muted-line", "Exact IDL Signer/writable parity, readonly CPI guards, explicit PermanentDelegate/TransferHook/TransferFeeConfig rejection, CLOSED_ACCOUNT_DISCRIMINATOR wipe, & load_instruction_at_checked + program_id pin. SARIF: ");
+  d15S.appendChild(el("code", "", `${v15Safe.sarif_sha256.slice(0, 16)}...`));
+  c15S.appendChild(d15S);
+  s15Host.replaceChildren(c15V, c15S);
+
   const host = document.getElementById("interprocFixturesGrid");
   const imf = data.interprocedural_multi_file_fixtures;
   const vuln = imf.vulnerable_cross_file_vault;
@@ -320,7 +348,7 @@ function renderInterprocFixtures(data) {
   vMeta.appendChild(el("span", "badge med", `${vuln.interprocedural.functions_indexed} fns`));
   vMeta.appendChild(el("span", "badge med", `${vuln.interprocedural.call_edges} edges (${vuln.interprocedural.cross_file_edges} x-file)`));
   cardVuln.appendChild(vMeta);
-  const vDesc = el("p", "muted-line", "2-hop cross-file CPI taint across instructions/entry.rs -> helpers/cpi_dispatch.rs -> helpers/pinocchio_ledger.rs. SARIF SHA-256: ");
+  const vDesc = el("p", "muted-line", "Preserved v1.4 2-hop cross-file CPI taint across instructions/entry.rs -> helpers/cpi_dispatch.rs -> helpers/pinocchio_ledger.rs. SARIF SHA-256: ");
   vDesc.appendChild(el("code", "", `${vuln.sarif_sha256.slice(0, 16)}...`));
   cardVuln.appendChild(vDesc);
 
@@ -339,6 +367,48 @@ function renderInterprocFixtures(data) {
   host.replaceChildren(cardVuln, cardSafe);
 }
 
+function wireSarifLspInspector(data) {
+  const select = document.getElementById("sarifLspPresetSelect");
+  const btnSarif = document.getElementById("btnModeSarif");
+  const btnLsp = document.getElementById("btnModeLsp");
+  const badge = document.getElementById("sarifLspMetaBadge");
+  const pre = document.getElementById("sarifLspCode");
+
+  const samples = data.sarif_lsp_samples;
+  const opts = samples.map((s) => {
+    const opt = el("option", "", s.title);
+    opt.value = s.id;
+    return opt;
+  });
+  select.replaceChildren(...opts);
+
+  function render() {
+    const item = samples.find((s) => s.id === select.value) || samples[0];
+    btnSarif.className = inspectorMode === "SARIF" ? "action chip-active-v14" : "action sec";
+    btnLsp.className = inspectorMode === "LSP" ? "action chip-active-v14" : "action sec";
+    if (inspectorMode === "SARIF") {
+      badge.textContent = `SARIF 2.1.0 (${item.sarif_rules} rules, ${item.sarif_results} results, SHA ${item.sarif_sha256.slice(0, 12)}...)`;
+      badge.dataset.mode = "SARIF";
+      pre.textContent = JSON.stringify(item.sarif_excerpt, null, 2);
+    } else {
+      badge.textContent = `LSP 3.17 (${item.lsp_documents} docs, ${item.lsp_diagnostics} diags, SHA ${item.lsp_sha256.slice(0, 12)}...)`;
+      badge.dataset.mode = "LSP";
+      pre.textContent = JSON.stringify(item.lsp_excerpt, null, 2);
+    }
+  }
+
+  select.addEventListener("change", render);
+  btnSarif.addEventListener("click", () => {
+    inspectorMode = "SARIF";
+    render();
+  });
+  btnLsp.addEventListener("click", () => {
+    inspectorMode = "LSP";
+    render();
+  });
+  render();
+}
+
 function wireDiffLab(data) {
   const select = document.getElementById("diffSelect");
   const badgeHost = document.getElementById("diffRuleBadge");
@@ -355,7 +425,11 @@ function wireDiffLab(data) {
 
   function show(index) {
     const item = data.diff_lab[index] || data.diff_lab[0];
-    const badgeCls = item.rule.startsWith("SG-V13") ? "badge suite13" : "badge crit";
+    const badgeCls = item.rule.startsWith("SG-V15")
+      ? "badge suite14"
+      : item.rule.startsWith("SG-V13")
+        ? "badge suite13"
+        : "badge crit";
     badgeHost.replaceChildren(el("span", badgeCls, item.rule));
     vulnPre.textContent = item.vulnerable;
     recPre.textContent = item.recommended;
@@ -371,6 +445,7 @@ function wireRuleCatalog(data) {
   const catSelect = document.getElementById("catFilter");
   const sevSelect = document.getElementById("sevFilter");
   const searchInput = document.getElementById("ruleSearch");
+  const suite15Btn = document.getElementById("btnSuite15Only");
   const suite14Btn = document.getElementById("btnSuite14Only");
   const suite13Btn = document.getElementById("btnSuite13Only");
   const countBadge = document.getElementById("ruleCountBadge");
@@ -392,6 +467,9 @@ function wireRuleCatalog(data) {
     const cat = catSelect.value;
 
     const filtered = data.rules.filter((r) => {
+      if (suiteFilterMode === "SUITE15" && !r.id.startsWith("SG-V15-")) {
+        return false;
+      }
       if (suiteFilterMode === "SUITE14" && !r.id.startsWith("SG-V14-")) {
         return false;
       }
@@ -417,7 +495,10 @@ function wireRuleCatalog(data) {
 
       const tdId = document.createElement("td");
       tdId.appendChild(el("code", "", r.id));
-      if (r.id.startsWith("SG-V14-")) {
+      if (r.id.startsWith("SG-V15-")) {
+        tdId.appendChild(document.createTextNode(" "));
+        tdId.appendChild(el("span", "badge suite14", "v1.5"));
+      } else if (r.id.startsWith("SG-V14-")) {
         tdId.appendChild(document.createTextNode(" "));
         tdId.appendChild(el("span", "badge suite14", "v1.4"));
       } else if (r.id.startsWith("SG-V13-")) {
@@ -448,21 +529,20 @@ function wireRuleCatalog(data) {
     tbody.replaceChildren(...rows);
   }
 
+  function setSuiteFilter(mode) {
+    suiteFilterMode = suiteFilterMode === mode ? "ALL" : mode;
+    suite15Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE15");
+    suite14Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE14");
+    suite13Btn.classList.toggle("chip-active", suiteFilterMode === "SUITE13");
+    render();
+  }
+
   searchInput.addEventListener("input", render);
   sevSelect.addEventListener("change", render);
   catSelect.addEventListener("change", render);
-  suite14Btn.addEventListener("click", () => {
-    suiteFilterMode = suiteFilterMode === "SUITE14" ? "ALL" : "SUITE14";
-    suite14Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE14");
-    suite13Btn.classList.remove("chip-active");
-    render();
-  });
-  suite13Btn.addEventListener("click", () => {
-    suiteFilterMode = suiteFilterMode === "SUITE13" ? "ALL" : "SUITE13";
-    suite13Btn.classList.toggle("chip-active", suiteFilterMode === "SUITE13");
-    suite14Btn.classList.remove("chip-active-v14");
-    render();
-  });
+  suite15Btn.addEventListener("click", () => setSuiteFilter("SUITE15"));
+  suite14Btn.addEventListener("click", () => setSuiteFilter("SUITE14"));
+  suite13Btn.addEventListener("click", () => setSuiteFilter("SUITE13"));
 
   render();
 }
@@ -516,6 +596,7 @@ function wireAttestationLab(data) {
 
   const filterButtons = [
     ["ALL", document.getElementById("attestFilterAll")],
+    ["v1.5", document.getElementById("attestFilterV15")],
     ["v1.4", document.getElementById("attestFilterV14")],
     ["v1.3", document.getElementById("attestFilterV13")],
     ["v1.2", document.getElementById("attestFilterV12")],
@@ -686,24 +767,25 @@ async function bootstrap() {
   cryptoBadge.className = "badge ok";
 
   try {
-    const resp = await fetch("./data/v14_benchmark_and_vectors.json", { cache: "no-store" });
+    const resp = await fetch("./data/v15_benchmark_and_vectors.json", { cache: "no-store" });
     if (!resp.ok) {
       throw new Error(`HTTP ${resp.status} loading telemetry JSON`);
     }
     DATA = await resp.json();
 
     renderKpis(DATA);
-    renderV13VsV14Chart(DATA);
+    renderV14VsV15Chart(DATA);
     renderNoiseCutChart(DATA);
     renderRepoTable(DATA);
     renderSealevelMatrix(DATA);
-    renderInterprocFixtures(DATA);
+    renderSuite15AndInterprocFixtures(DATA);
+    wireSarifLspInspector(DATA);
     wireDiffLab(DATA);
     wireRuleCatalog(DATA);
     wireAttestationLab(DATA);
 
     statusText.textContent =
-      `Loaded SolGuard v${DATA.version} telemetry (${DATA.rules.length} rules / ${DATA.analyzer_suites} suites, ${DATA.repositories.length} OSS repos, ${DATA.attestation_presets.length} pinned 140B SGATTEST presets) -- 0 external calls.`;
+      `Loaded SolGuard v${DATA.version} telemetry (${DATA.rules.length} rules / ${DATA.analyzer_suites} suites, ${DATA.repositories.length} OSS repos, 8 Drift IDLs, ${DATA.attestation_presets.length} pinned 140B SGATTEST presets) -- 0 external calls.`;
     document.body.dataset.workbenchReady = "true";
   } catch (err) {
     statusBar.classList.add("error");
