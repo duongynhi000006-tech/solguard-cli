@@ -1,0 +1,211 @@
+name: "SolGuard CLI v1.2.0 -- Solana Static Security Scanner & 140B Attestation"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (48 rules, 11/11 Sealevel Attacks, OASIS SARIF v2.1.0 & 140-byte SGATTEST receipt)"
+author: "Nguyen Quang Huy"
+
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  target-path:
+    description: "Path to the Solana / Anchor workspace directory to scan"
+    required: false
+    default: "."
+  exclude-tests:
+    description: "Exclude tests, benchmarks, fixtures, and SDKs ('true' or 'false')"
+    required: false
+    default: "true"
+  fail-on:
+    description: "Fail the CI step on severity threshold: 'critical', 'high', or 'none'"
+    required: false
+    default: "critical"
+  sarif-output:
+    description: "Output file path for unified OASIS SARIF v2.1.0 report"
+    required: false
+    default: "solguard.sarif.json"
+  emit-attestation:
+    description: "Emit deterministic 140-byte SGATTEST receipt JSON ('true' or 'false')"
+    required: false
+    default: "true"
+  attestation-output:
+    description: "Output file path for 140-byte SGATTEST receipt JSON"
+    required: false
+    default: "solguard.attest.json"
+  program-id:
+    description: "Optional 64-hex Solana program ID embedded in 140-byte attestation receipt"
+    required: false
+    default: "0000000000000000000000000000000000000000000000000000000000000000"
+  commit-sha:
+    description: "Optional 40-hex Git commit SHA-1 (defaults to GITHUB_SHA)"
+    required: false
+    default: ""
+
+outputs:
+  sarif-file:
+    description: "Path to the generated OASIS SARIF v2.1.0 report"
+    value: ${{ steps.solguard-scan.outputs.sarif-file }}
+  attestation-file:
+    description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
+    value: ${{ steps.solguard-scan.outputs.attestation-file }}
+  exit-code:
+    description: "Exit code returned by solguard-v12-cli (0 = gate passed, 1 = threshold breached)"
+    value: ${{ steps.solguard-scan.outputs.exit-code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build zero-dependency SolGuard CLI v1.2.0 offline (#![forbid(unsafe_code)])
+      id: solguard-build
+      shell: bash
+      env:
+        SOLGUARD_ACTION_PATH: ${{ github.action_path }}
+        CARGO_TERM_COLOR: always
+        RUSTFLAGS: "-D warnings"
+      run: |
+        set -euo pipefail
+        if [ -z "${SOLGUARD_ACTION_PATH}" ] || [ ! -f "${SOLGUARD_ACTION_PATH}/Cargo.toml" ]; then
+          echo "ERROR: SolGuard Cargo.toml not found under action path" >&2
+          exit 2
+        fi
+        TARGET_DIR="${RUNNER_TEMP:-/tmp}/solguard-cli-target"
+        mkdir -p "${TARGET_DIR}"
+        CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
+          --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
+          --release \
+          --bin solguard-v12-cli \
+          --offline
+        CLI_BIN="${TARGET_DIR}/release/solguard-v12-cli"
+        if [ ! -x "${CLI_BIN}" ]; then
+          echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
+          exit 2
+        fi
+        "${CLI_BIN}" --version
+        if [ -n "${GITHUB_OUTPUT:-}" ]; then
+          printf 'cli-bin=%s\n' "${CLI_BIN}" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Scan Solana workspace and emit OASIS SARIF v2.1.0 + 140B attestation
+      id: solguard-scan
+      shell: bash
+      env:
+        CLI_BIN: ${{ steps.solguard-build.outputs.cli-bin }}
+        INPUT_TARGET_PATH: ${{ inputs.target-path }}
+        INPUT_EXCLUDE_TESTS: ${{ inputs.exclude-tests }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_EMIT_ATTESTATION: ${{ inputs.emit-attestation }}
+        INPUT_ATTESTATION_OUTPUT: ${{ inputs.attestation-output }}
+        INPUT_PROGRAM_ID: ${{ inputs.program-id }}
+        INPUT_COMMIT_SHA: ${{ inputs.commit-sha }}
+      run: |
+        set -euo pipefail
+
+        # Fail-closed input validation (strict bash arrays, zero unquoted expansion)
+        case "${INPUT_FAIL_ON}" in
+          critical|high|none) ;;
+          *)
+            echo "ERROR: invalid fail-on '${INPUT_FAIL_ON}' (allowed: critical, high, none)" >&2
+            exit 2
+            ;;
+        esac
+
+        case "${INPUT_EXCLUDE_TESTS}" in
+          true|false) ;;
+          *)
+            echo "ERROR: invalid exclude-tests '${INPUT_EXCLUDE_TESTS}' (allowed: true, false)" >&2
+            exit 2
+            ;;
+        esac
+
+        case "${INPUT_EMIT_ATTESTATION}" in
+          true|false) ;;
+          *)
+            echo "ERROR: invalid emit-attestation '${INPUT_EMIT_ATTESTATION}' (allowed: true, false)" >&2
+            exit 2
+            ;;
+        esac
+
+        validate_safe_rel_path() {
+          local label="$1"
+          local val="$2"
+          local lower
+          if [ -z "${val}" ]; then
+            echo "ERROR: empty ${label}" >&2
+            exit 2
+          fi
+          case "${val}" in
+            *".."*|*$'\n'*|*$'\r'*)
+              echo "ERROR: unsafe characters or traversal in ${label}" >&2
+              exit 2
+              ;;
+          esac
+          lower="$(printf '%s' "${val}" | tr '[:upper:]' '[:lower:]')"
+          for tok in kaggle token secret key env cred passwd; do
+            case "${lower}" in
+              *"${tok}"*)
+                echo "ERROR: refusing sensitive output path for ${label} matching '${tok}'" >&2
+                exit 2
+                ;;
+            esac
+          done
+          if [ -L "${val}" ]; then
+            echo "ERROR: refusing symlink target for ${label}" >&2
+            exit 2
+          fi
+        }
+
+        if [ -z "${INPUT_TARGET_PATH}" ] || [ ! -d "${INPUT_TARGET_PATH}" ]; then
+          echo "ERROR: target-path directory does not exist: ${INPUT_TARGET_PATH}" >&2
+          exit 2
+        fi
+        case "${INPUT_TARGET_PATH}" in
+          *".."*|*$'\n'*|*$'\r'*)
+            echo "ERROR: unsafe target-path rejected" >&2
+            exit 2
+            ;;
+        esac
+
+        validate_safe_rel_path "sarif-output" "${INPUT_SARIF_OUTPUT}"
+
+        ARGS=(--scan-dir "${INPUT_TARGET_PATH}" --format json --sarif-out "${INPUT_SARIF_OUTPUT}" --fail-on "${INPUT_FAIL_ON}")
+        if [ "${INPUT_EXCLUDE_TESTS}" = "true" ]; then
+          ARGS+=(--exclude-tests)
+        fi
+
+        EMITTED_ATTEST=""
+        if [ "${INPUT_EMIT_ATTESTATION}" = "true" ]; then
+          validate_safe_rel_path "attestation-output" "${INPUT_ATTESTATION_OUTPUT}"
+          if ! printf '%s' "${INPUT_PROGRAM_ID}" | grep -Eq '^[0-9a-fA-F]{64}$'; then
+            echo "ERROR: program-id must be exactly 64 hex characters" >&2
+            exit 2
+          fi
+          EFF_COMMIT="${INPUT_COMMIT_SHA:-${GITHUB_SHA:-0000000000000000000000000000000000000000}}"
+          if ! printf '%s' "${EFF_COMMIT}" | grep -Eq '^[0-9a-fA-F]{40}$'; then
+            echo "ERROR: commit-sha must be exactly 40 hex characters" >&2
+            exit 2
+          fi
+          ARGS+=(
+            --attest-out "${INPUT_ATTESTATION_OUTPUT}"
+            --program-id "${INPUT_PROGRAM_ID}"
+            --commit-sha "${EFF_COMMIT}"
+          )
+          EMITTED_ATTEST="${INPUT_ATTESTATION_OUTPUT}"
+        fi
+
+        if [ ! -x "${CLI_BIN}" ]; then
+          echo "ERROR: solguard-v12-cli binary not executable at ${CLI_BIN}" >&2
+          exit 2
+        fi
+
+        set +e
+        "${CLI_BIN}" "${ARGS[@]}"
+        SCAN_RC=$?
+        set -e
+
+        if [ -n "${GITHUB_OUTPUT:-}" ]; then
+          printf 'sarif-file=%s\n' "${INPUT_SARIF_OUTPUT}" >> "${GITHUB_OUTPUT}"
+          printf 'attestation-file=%s\n' "${EMITTED_ATTEST}" >> "${GITHUB_OUTPUT}"
+          printf 'exit-code=%s\n' "${SCAN_RC}" >> "${GITHUB_OUTPUT}"
+        fi
+
+        exit "${SCAN_RC}"
