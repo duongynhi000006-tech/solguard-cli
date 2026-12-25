@@ -1,0 +1,35 @@
+1
+00:00:00,080 --> 00:00:06,933
+Colosseum Eternal Week-1 Sprint: SolGuard CLI v1.5.0 -- 67 Rules / 15 Suites | 0 External Crates | #![forbid(unsafe_code)]
+
+2
+00:00:07,113 --> 00:00:14,600
+Live Terminal: cargo test --offline 245/245 PASS | 106/106 Self-Test (100% P/R) | @solguard/verify 5/5 PASS
+
+3
+00:00:14,780 --> 00:00:21,067
+Suite 15 (SG-V15-001..005): Pure-Stdlib Anchor IDL Cross-Verifier & Token-2022 Hardening (5/5 Caught, 0 FP)
+
+4
+00:00:21,247 --> 00:00:28,367
+300-DPI Benchmark: 6 Repos (402,710 LOC) + 8 Real Drift IDLs (124 ix / 610 Accs) | 410 Prod (-68.53%) in 2.20s
+
+5
+00:00:28,547 --> 00:00:34,367
+Live Strict-CSP Workbench (0 CDN): 410 Prod Candidates | 0 Marinade Suite 14/15 FP | 11/11 Sealevel (0/11 FP)
+
+6
+00:00:34,547 --> 00:00:41,500
+Live Tab 2 Inspector: Native GitHub Code Scanning SARIF 2.1.0 (67 Rules) + LSP 3.17 IDE Diagnostics JSON
+
+7
+00:00:41,680 --> 00:00:48,367
+Live Browser @solguard/verify: 26 / 26 140B SGATTEST Vectors VALID (v1.5 67-Rule Dogfood Clean PASS)
+
+8
+00:00:48,547 --> 00:00:53,233
+Live Browser Tamper Gate: StateSHA256Mismatch -> InvalidDiscriminator -> InvalidFlags BLOCKED (3/3 Fail-Closed)
+
+9
+00:00:53,413 --> 00:00:59,900
+SolGuard CLI v1.5.0 (Apache-2.0) | devnet_program_deployed=FALSE | duongynhi000006-tech.github.io/solguard-cli/
