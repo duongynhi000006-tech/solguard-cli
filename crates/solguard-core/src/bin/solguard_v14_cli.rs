@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v1.3.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner.
+//! SolGuard CLI v1.4.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner.
 //!
 //! Commands:
-//!   solguard-v13-cli --version
-//!   solguard-v13-cli --rules
-//!   solguard-v13-cli --self-test
-//!   solguard-v13-cli --scan-file <path> [--format json|sarif|markdown]
-//!   solguard-v13-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
+//!   solguard-v14-cli --version
+//!   solguard-v14-cli --rules
+//!   solguard-v14-cli --self-test
+//!   solguard-v14-cli --scan-file <path> [--format json|sarif|markdown]
+//!   solguard-v14-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
 //!                    [--format json|sarif|markdown] [--sarif-out <path>]
 //!                    [--attest-out <path> --program-id <hex32> --commit-sha <hex20>
 //!                     [--authority <hex32>] [--bump <u8>] [--slot <u64>]]
@@ -15,7 +15,7 @@
 
 use solguard_attest::{parse_hex_fixed, to_hex_lower, ATTESTATION_ACCOUNT_LEN};
 use solguard_core::sarif_benchmark::{
-    all_v13_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
+    all_v14_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
     render_sarif_v2_1_0, run_corpus_benchmark,
 };
 use solguard_core::workspace_scanner::{
@@ -28,13 +28,13 @@ use std::process;
 
 fn print_usage() {
     eprintln!(
-        "SolGuard CLI v1.3.0 (56 Solana Security Rules across 13 Suites, 11/11 Sealevel Attacks, Unified SARIF v2.1.0, 140B SBF Attestation)\n\
+        "SolGuard CLI v1.4.0 (62 Solana Security Rules across 14 Suites incl. Interprocedural Call-Graph & CPI Taint Propagation, 11/11 Sealevel Attacks, Unified SARIF v2.1.0, 140B SBF Attestation)\n\
 Usage:\n\
-  solguard-v13-cli --version\n\
-  solguard-v13-cli --rules\n\
-  solguard-v13-cli --self-test\n\
-  solguard-v13-cli --scan-file <path> [--format json|sarif|markdown]\n\
-  solguard-v13-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown] [--sarif-out <path>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]"
+  solguard-v14-cli --version\n\
+  solguard-v14-cli --rules\n\
+  solguard-v14-cli --self-test\n\
+  solguard-v14-cli --scan-file <path> [--format json|sarif|markdown]\n\
+  solguard-v14-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown] [--sarif-out <path>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]"
     );
 }
 
@@ -47,10 +47,10 @@ fn main() {
 
     match args[1].as_str() {
         "--version" => {
-            println!("solguard-v13-cli 1.3.0 ({} rules)", all_v13_rules().len());
+            println!("solguard-v14-cli 1.4.0 ({} rules)", all_v14_rules().len());
         }
         "--rules" => {
-            for r in all_v13_rules() {
+            for r in all_v14_rules() {
                 println!(
                     "{}\t{}\t{}\t{}",
                     r.id,
@@ -79,8 +79,8 @@ fn main() {
                 process::exit(1);
             }
             println!(
-                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"1.3.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
-                all_v13_rules().len(),
+                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"1.4.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
+                all_v14_rules().len(),
                 rep.total_fixtures,
                 rep.true_positives,
                 rep.false_positives,
@@ -239,6 +239,21 @@ fn main() {
                         print_usage();
                         process::exit(2);
                     }
+                }
+            }
+
+            match fmt.as_str() {
+                "json" | "sarif" | "markdown" => {}
+                other => {
+                    eprintln!("Unsupported format: {}", other);
+                    process::exit(2);
+                }
+            }
+            match fail_on.as_str() {
+                "none" | "critical" | "high" => {}
+                other => {
+                    eprintln!("Unsupported --fail-on value: {}", other);
+                    process::exit(2);
                 }
             }
 

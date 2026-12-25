@@ -1,5 +1,5 @@
-name: "SolGuard CLI v1.3.0 -- Solana Static Security Scanner & 140B Attestation"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (56 rules across 13 suites incl. Pinocchio & Token-2022, 11/11 Sealevel Attacks, OASIS SARIF v2.1.0 & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v1.4.0 -- Solana Static Security Scanner & Interprocedural CPI Taint Gate"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (62 rules across 14 suites incl. Interprocedural Call-Graph & Cross-Function CPI Taint Propagation, Pinocchio, Token-2022, 11/11 Sealevel Attacks, OASIS SARIF v2.1.0 & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -48,13 +48,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v13-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v14-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v1.3.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v1.4.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -72,9 +72,9 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v13-cli \
+          --bin solguard-v14-cli \
           --offline
-        CLI_BIN="${TARGET_DIR}/release/solguard-v13-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v14-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -193,7 +193,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v13-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v14-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 

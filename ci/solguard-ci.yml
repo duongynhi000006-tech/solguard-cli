@@ -1,9 +1,9 @@
-# SolGuard CLI v1.3.0 Reference CI Workflow
+# SolGuard CLI v1.4.0 Reference CI Workflow
 # Stored under ci/solguard-ci.yml (not .github/workflows/) so fine-grained repository
 # tokens without workflow-write scope can mirror and audit the full release tree cleanly.
 # Maintainers enabling GitHub Actions may copy this file into .github/workflows/solguard-ci.yml.
 
-name: SolGuard CLI v1.3.0 Clean-Room CI (Rust + @solguard/verify TS SDK)
+name: SolGuard CLI v1.4.0 Clean-Room CI (Rust 62-Rule Interprocedural + @solguard/verify TS SDK)
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   rust-and-ts-verify:
-    name: Offline Rust 56-Rule Suite, 140B Dogfood Scan & @solguard/verify SDK
+    name: Offline Rust 62-Rule Interprocedural Suite, 140B Dogfood & @solguard/verify SDK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,9 +41,27 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --workspace --offline
-          cargo build --release --bin solguard-v13-cli --offline
-          ./target/release/solguard-v13-cli --version
-          ./target/release/solguard-v13-cli --self-test
+          cargo build --release --bin solguard-v14-cli --offline
+          ./target/release/solguard-v14-cli --version
+          ./target/release/solguard-v14-cli --self-test
+
+      - name: Verify multi-file interprocedural vulnerable vs safe validated-wrapper fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./target/release/solguard-v14-cli \
+            --scan-dir fixtures/interprocedural/safe_validated_wrapper_vault \
+            --fail-on high
+          set +e
+          ./target/release/solguard-v14-cli \
+            --scan-dir fixtures/interprocedural/vulnerable_cross_file_vault \
+            --fail-on critical
+          VULN_RC=$?
+          set -e
+          if [ "${VULN_RC}" -ne 1 ]; then
+            echo "ERROR: expected vulnerable multi-file fixture to fail critical gate (rc=1), got ${VULN_RC}" >&2
+            exit 2
+          fi
 
       - name: Dogfood scan crates/solguard-attest & emit SARIF + 140B attestation
         shell: bash
@@ -51,7 +69,7 @@ jobs:
           set -euo pipefail
           OUT_DIR="${RUNNER_TEMP:-/tmp}/solguard-dogfood"
           mkdir -p "${OUT_DIR}"
-          ./target/release/solguard-v13-cli \
+          ./target/release/solguard-v14-cli \
             --scan-dir crates/solguard-attest \
             --exclude-tests \
             --sarif-out "${OUT_DIR}/dogfood.sarif.json" \
@@ -67,9 +85,9 @@ jobs:
           node --check packages/solguard-verify-ts/src/index.mjs
           node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-      - name: Run fail-closed v1.3 release verification harness
+      - name: Run fail-closed v1.4 release verification harness
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONDONTWRITEBYTECODE=1
-          python3 -O -B -W error scripts/verify_v13_release.py
+          python3 -O -B -W error scripts/verify_v14_release.py

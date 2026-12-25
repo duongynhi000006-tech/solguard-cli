@@ -8,6 +8,9 @@ use crate::account_lifecycle_analyzer::{analyze_account_lifecycle, ACCOUNT_LIFEC
 use crate::anchor_alt_analyzer::{analyze_anchor_alt_and_hooks, ANCHOR_ALT_RULES};
 use crate::cpi_privilege_analyzer::{analyze_cpi_privilege, CPI_RULES};
 use crate::flash_loan_analyzer::{analyze_flash_loan_introspection, FLASH_LOAN_RULES};
+use crate::interprocedural_cpi_taint_analyzer::{
+    analyze_interprocedural_workspace, V14_INTERPROCEDURAL_RULES,
+};
 use crate::modern_solana_exploit_analyzer::{analyze_modern_solana_exploits, MODERN_SOLANA_EXPLOIT_RULES};
 use crate::pda_oracle_analyzer::{analyze_pda_and_oracle, PDA_AND_ORACLE_RULES};
 use crate::perp_clmm_gov_analyzer::{analyze_perp_clmm_and_governance, PERP_CLMM_GOV_RULES};
@@ -23,12 +26,14 @@ use crate::v13_pinocchio_ecosystem_analyzer::{
 use crate::vault_rounding_analyzer::{analyze_vault_rounding, VAULT_ROUNDING_RULES};
 use crate::{sha256_bytes, to_hex_lower, BPS_DENOM};
 
-pub const SOLGUARD_V13_TOOL_NAME: &str = "SolGuard-CLI";
-pub const SOLGUARD_V13_SEMVER: &str = "1.3.0";
-pub const SOLGUARD_V12_TOOL_NAME: &str = SOLGUARD_V13_TOOL_NAME;
-pub const SOLGUARD_V12_SEMVER: &str = SOLGUARD_V13_SEMVER;
-pub const SOLGUARD_V11_TOOL_NAME: &str = SOLGUARD_V13_TOOL_NAME;
-pub const SOLGUARD_V11_SEMVER: &str = SOLGUARD_V13_SEMVER;
+pub const SOLGUARD_V14_TOOL_NAME: &str = "SolGuard-CLI";
+pub const SOLGUARD_V14_SEMVER: &str = "1.4.0";
+pub const SOLGUARD_V13_TOOL_NAME: &str = SOLGUARD_V14_TOOL_NAME;
+pub const SOLGUARD_V13_SEMVER: &str = SOLGUARD_V14_SEMVER;
+pub const SOLGUARD_V12_TOOL_NAME: &str = SOLGUARD_V14_TOOL_NAME;
+pub const SOLGUARD_V12_SEMVER: &str = SOLGUARD_V14_SEMVER;
+pub const SOLGUARD_V11_TOOL_NAME: &str = SOLGUARD_V14_TOOL_NAME;
+pub const SOLGUARD_V11_SEMVER: &str = SOLGUARD_V14_SEMVER;
 pub const SARIF_SCHEMA_URI: &str = "https://json.schemastore.org/sarif-2.1.0.json";
 pub const SARIF_VERSION: &str = "2.1.0";
 
@@ -61,22 +66,38 @@ pub fn all_v13_rules() -> Vec<RuleDescriptor> {
     rules
 }
 
-/// Runs all 13 SolGuard v1.3.0 Solana static security analyzers (`56` rules) over a Rust/Anchor/Pinocchio file.
+pub fn all_v14_rules() -> Vec<RuleDescriptor> {
+    let mut rules = Vec::with_capacity(62);
+    rules.extend(all_v13_rules());
+    rules.extend_from_slice(V14_INTERPROCEDURAL_RULES);
+    rules
+}
+
+/// Runs Suites 1..13 (`56` intraprocedural rules) over an already-parsed Rust/Anchor/Pinocchio file.
+pub fn analyze_parsed_single_file(parsed: &ParsedSource) -> Vec<Finding> {
+    let mut findings = Vec::new();
+    findings.extend(analyze_cpi_privilege(parsed));
+    findings.extend(analyze_token2022(parsed));
+    findings.extend(analyze_pda_and_oracle(parsed));
+    findings.extend(analyze_flash_loan_introspection(parsed));
+    findings.extend(analyze_vault_rounding(parsed));
+    findings.extend(analyze_account_lifecycle(parsed));
+    findings.extend(analyze_anchor_alt_and_hooks(parsed));
+    findings.extend(analyze_perp_clmm_and_governance(parsed));
+    findings.extend(analyze_reward_callback_and_bridge(parsed));
+    findings.extend(analyze_modern_solana_exploits(parsed));
+    findings.extend(analyze_sealevel_accounts(parsed));
+    findings.extend(analyze_v13_pinocchio_and_ecosystem(parsed));
+    findings
+}
+
+/// Runs all 14 SolGuard v1.4.0 Solana static security analyzers (`62` rules, including
+/// multi-function interprocedural call-graph & CPI taint propagation) over a Rust/Anchor/Pinocchio file.
 pub fn analyze_solana_source(file_uri: &str, source: &str) -> Vec<Finding> {
     let parsed = ParsedSource::parse(file_uri, source);
-    let mut findings = Vec::new();
-    findings.extend(analyze_cpi_privilege(&parsed));
-    findings.extend(analyze_token2022(&parsed));
-    findings.extend(analyze_pda_and_oracle(&parsed));
-    findings.extend(analyze_flash_loan_introspection(&parsed));
-    findings.extend(analyze_vault_rounding(&parsed));
-    findings.extend(analyze_account_lifecycle(&parsed));
-    findings.extend(analyze_anchor_alt_and_hooks(&parsed));
-    findings.extend(analyze_perp_clmm_and_governance(&parsed));
-    findings.extend(analyze_reward_callback_and_bridge(&parsed));
-    findings.extend(analyze_modern_solana_exploits(&parsed));
-    findings.extend(analyze_sealevel_accounts(&parsed));
-    findings.extend(analyze_v13_pinocchio_and_ecosystem(&parsed));
+    let mut findings = analyze_parsed_single_file(&parsed);
+    let interproc = analyze_interprocedural_workspace(&[parsed]);
+    findings.extend(interproc.findings);
     findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -117,7 +138,7 @@ pub fn json_escape(input: &str) -> String {
 
 /// Emits a deterministic, Pure-ASCII OASIS SARIF v2.1.0 JSON document for `findings`.
 pub fn render_sarif_v2_1_0(findings: &[Finding]) -> String {
-    let rules = all_v13_rules();
+    let rules = all_v14_rules();
     let mut s = String::with_capacity(40_960);
     s.push_str("{\n");
     s.push_str(&format!("  \"$schema\": \"{}\",\n", SARIF_SCHEMA_URI));
@@ -1902,6 +1923,329 @@ pub fn migrate_program_config_safe(programdata: &AccountInfo, admin: &AccountInf
 }
 ",
         },
+        // ---------------- 6 Interprocedural Vulnerable Fixtures (Suite 14: SG-V14-001..006) ----------------
+        CorpusFixture {
+            id: "V49_interproc_unchecked_cpi_program_taint",
+            uri: "corpus/vulnerable/v49_interproc_unchecked_cpi_program_taint.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V14-001"],
+            source: "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct RouteSwap<'info> {
+    pub authority: Signer<'info>,
+    /// CHECK: forwarded unchecked into helper CPI sink
+    pub dex_program: UncheckedAccount<'info>,
+}
+pub fn execute_route(ctx: Context<RouteSwap>, amount: u64) -> Result<()> {
+    let callee = ctx.accounts.dex_program.to_account_info();
+    dispatch_swap_cpi(callee, amount)
+}
+pub fn dispatch_swap_cpi(target_prog: AccountInfo, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(target_prog, SwapIx {});
+    swap_ix(cpi_ctx, amount)
+}
+",
+        },
+        CorpusFixture {
+            id: "V50_interproc_missing_signer_to_privileged_sink",
+            uri: "corpus/vulnerable/v50_interproc_missing_signer_to_privileged_sink.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V14-002"],
+            source: "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct UpdateVaultAdmin<'info> {
+    pub fee_payer: Signer<'info>,
+    /// CHECK: missing Signer on privileged manager forwarded to config writer
+    pub governance_manager: UncheckedAccount<'info>,
+    #[account(mut)]
+    pub vault_cfg: Account<'info, VaultCfg>,
+}
+pub fn change_vault_admin(ctx: Context<UpdateVaultAdmin>, next_admin: Pubkey) -> Result<()> {
+    apply_admin_rotation(&ctx.accounts.governance_manager, &mut ctx.accounts.vault_cfg, next_admin)
+}
+pub fn apply_admin_rotation(auth: &AccountInfo, cfg: &mut Account<VaultCfg>, next_admin: Pubkey) -> Result<()> {
+    let _ = auth.key();
+    cfg.admin = next_admin;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "V51_interproc_remaining_accounts_taint_to_cpi",
+            uri: "corpus/vulnerable/v51_interproc_remaining_accounts_taint_to_cpi.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V14-003"],
+            source: "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct RelayRoute<'info> {
+    pub authority: Signer<'info>,
+    pub router_program: Program<'info, Router>,
+}
+pub fn relay_multi_hop(ctx: Context<RelayRoute>, ix: &Instruction) -> Result<()> {
+    forward_extra_cpi(ix, ctx.remaining_accounts)
+}
+pub fn forward_extra_cpi(ix: &Instruction, extra: &[AccountInfo]) -> Result<()> {
+    if ix.program_id != EXPECTED_PROGRAM_ID { return Err(ErrCode::BadProg.into()); }
+    invoke(ix, extra)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "V52_interproc_post_cpi_stale_account_read",
+            uri: "corpus/vulnerable/v52_interproc_post_cpi_stale_account_read.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V14-004"],
+            source: "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct DepositViaHelper<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault_ata: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+}
+pub fn deposit_via_helper(ctx: Context<DepositViaHelper>, amount: u64) -> Result<u64> {
+    let before = ctx.accounts.vault_ata.amount;
+    run_spl_transfer(ctx.accounts.token_program.to_account_info(), &ctx.accounts.vault_ata, amount)?;
+    let after = ctx.accounts.vault_ata.amount;
+    Ok(after.saturating_sub(before))
+}
+pub fn run_spl_transfer(tok: AccountInfo, vault_ata: &Account<TokenAccount>, amount: u64) -> Result<()> {
+    let _ = vault_ata;
+    let cpi_ctx = CpiContext::new(tok, Transfer {});
+    transfer(cpi_ctx, amount)
+}
+",
+        },
+        CorpusFixture {
+            id: "V53_interproc_pinocchio_split_mut_borrow_aliasing",
+            uri: "corpus/vulnerable/v53_interproc_pinocchio_split_mut_borrow_aliasing.rs",
+            framework: "pinocchio",
+            expected_rules: &["SG-V14-005"],
+            source: "\
+use pinocchio::account_info::AccountInfo;
+pub fn settle_pair(accounts: &[AccountInfo]) -> Result<(), u32> {
+    let src = &accounts[0];
+    let dst = &accounts[1];
+    let mut s = src.try_borrow_mut_data().map_err(|_| 1u32)?;
+    s[0] = 7;
+    write_peer_slot(dst, s[0])
+}
+pub fn write_peer_slot(peer: &AccountInfo, val: u8) -> Result<(), u32> {
+    let mut d = peer.try_borrow_mut_data().map_err(|_| 2u32)?;
+    d[0] = val;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "V54_interproc_t22_unchecked_mint_taint_to_transfer",
+            uri: "corpus/vulnerable/v54_interproc_t22_unchecked_mint_taint_to_transfer.rs",
+            framework: "anchor_token2022",
+            expected_rules: &["SG-V14-006"],
+            source: "\
+use anchor_lang::prelude::*;
+use anchor_spl::token_interface::{self, Mint, TokenInterface};
+#[derive(Accounts)]
+pub struct SwapT22ViaHelper<'info> {
+    pub authority: Signer<'info>,
+    pub mint: InterfaceAccount<'info, Mint>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+pub fn swap_t22_entry(ctx: Context<SwapT22ViaHelper>, amount: u64) -> Result<()> {
+    let _reentrancy_locked = true;
+    dispatch_t22_transfer(&ctx.accounts.mint, &ctx.accounts.token_program, amount)
+}
+pub fn dispatch_t22_transfer(mint: &InterfaceAccount<Mint>, tok: &Interface<TokenInterface>, amount: u64) -> Result<()> {
+    let _ = (mint, tok);
+    token_interface::transfer_checked(cpi_ctx, amount, 6)?;
+    Ok(())
+}
+",
+        },
+        // ---------------- 6 Interprocedural Validated-Wrapper Clean Fixtures (0 FP Required) ----------------
+        CorpusFixture {
+            id: "C37_clean_interproc_validated_cpi_program_wrapper",
+            uri: "corpus/clean/c37_clean_interproc_validated_cpi_program_wrapper.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct SafeRouteSwap<'info> {
+    pub authority: Signer<'info>,
+    /// CHECK: verified by assert_allowed_router before dispatch
+    pub dex_program: UncheckedAccount<'info>,
+}
+pub fn assert_allowed_router(prog: &AccountInfo) -> Result<()> {
+    require_keys_eq!(prog.key(), ALLOWED_CPI_PROGRAM);
+    Ok(())
+}
+pub fn execute_route_safe(ctx: Context<SafeRouteSwap>, amount: u64) -> Result<()> {
+    let callee = ctx.accounts.dex_program.to_account_info();
+    assert_allowed_router(&callee)?;
+    dispatch_swap_cpi(callee, amount)
+}
+pub fn dispatch_swap_cpi(target_prog: AccountInfo, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(target_prog, SwapIx {});
+    swap_ix(cpi_ctx, amount)
+}
+",
+        },
+        CorpusFixture {
+            id: "C38_clean_interproc_validated_signer_wrapper",
+            uri: "corpus/clean/c38_clean_interproc_validated_signer_wrapper.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct SafeVaultAdmin<'info> {
+    pub fee_payer: Signer<'info>,
+    /// CHECK: verified by assert_admin_signer helper before rotation
+    pub governance_manager: UncheckedAccount<'info>,
+    #[account(mut)]
+    pub vault_cfg: Account<'info, VaultCfg>,
+}
+pub fn assert_admin_signer(auth: &AccountInfo) -> Result<()> {
+    require!(auth.is_signer, ErrCode::Unauthorized);
+    Ok(())
+}
+pub fn change_vault_admin_safe(ctx: Context<SafeVaultAdmin>, next_admin: Pubkey) -> Result<()> {
+    assert_admin_signer(&ctx.accounts.governance_manager)?;
+    apply_admin_rotation(&ctx.accounts.governance_manager, &mut ctx.accounts.vault_cfg, next_admin)
+}
+pub fn apply_admin_rotation(auth: &AccountInfo, cfg: &mut Account<VaultCfg>, next_admin: Pubkey) -> Result<()> {
+    let _ = auth.key();
+    cfg.admin = next_admin;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "C39_clean_interproc_validated_remaining_accounts_wrapper",
+            uri: "corpus/clean/c39_clean_interproc_validated_remaining_accounts_wrapper.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct SafeRelayRoute<'info> {
+    pub authority: Signer<'info>,
+    pub router_program: Program<'info, Router>,
+}
+pub fn verify_remaining_pools(extra: &[AccountInfo]) -> Result<()> {
+    for acc in extra {
+        require!(acc.owner == &EXPECTED_POOL_OWNER, ErrCode::BadOwner);
+    }
+    Ok(())
+}
+pub fn relay_multi_hop_safe(ctx: Context<SafeRelayRoute>, ix: &Instruction) -> Result<()> {
+    verify_remaining_pools(ctx.remaining_accounts)?;
+    forward_extra_cpi(ix, ctx.remaining_accounts)
+}
+pub fn forward_extra_cpi(ix: &Instruction, extra: &[AccountInfo]) -> Result<()> {
+    if ix.program_id != EXPECTED_PROGRAM_ID { return Err(ErrCode::BadProg.into()); }
+    invoke(ix, extra)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "C40_clean_interproc_post_cpi_reloaded_wrapper",
+            uri: "corpus/clean/c40_clean_interproc_post_cpi_reloaded_wrapper.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct SafeDepositViaHelper<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault_ata: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+}
+pub fn deposit_via_helper_safe(ctx: Context<SafeDepositViaHelper>, amount: u64) -> Result<u64> {
+    let before = ctx.accounts.vault_ata.amount;
+    run_spl_transfer_reloaded(ctx.accounts.token_program.to_account_info(), &mut ctx.accounts.vault_ata, amount)?;
+    let after = ctx.accounts.vault_ata.amount;
+    Ok(after.saturating_sub(before))
+}
+pub fn run_spl_transfer_reloaded(tok: AccountInfo, vault_ata: &mut Account<TokenAccount>, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(tok, Transfer {});
+    transfer(cpi_ctx, amount)?;
+    vault_ata.reload()?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "C41_clean_interproc_pinocchio_distinct_accounts_wrapper",
+            uri: "corpus/clean/c41_clean_interproc_pinocchio_distinct_accounts_wrapper.rs",
+            framework: "pinocchio",
+            expected_rules: &[],
+            source: "\
+use pinocchio::account_info::AccountInfo;
+pub fn assert_distinct_accounts(a: &AccountInfo, b: &AccountInfo) -> Result<(), u32> {
+    if a.key() == b.key() { return Err(1); }
+    Ok(())
+}
+pub fn settle_pair_safe(accounts: &[AccountInfo]) -> Result<(), u32> {
+    let src = &accounts[0];
+    let dst = &accounts[1];
+    assert_distinct_accounts(src, dst)?;
+    let mut s = src.try_borrow_mut_data().map_err(|_| 1u32)?;
+    s[0] = 7;
+    write_peer_slot(dst, s[0])
+}
+pub fn write_peer_slot(peer: &AccountInfo, val: u8) -> Result<(), u32> {
+    let mut d = peer.try_borrow_mut_data().map_err(|_| 2u32)?;
+    d[0] = val;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "C42_clean_interproc_t22_validated_mint_wrapper",
+            uri: "corpus/clean/c42_clean_interproc_t22_validated_mint_wrapper.rs",
+            framework: "anchor_token2022",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+use anchor_spl::token_interface::{self, Mint, TokenInterface};
+use spl_token_2022::extension::{
+    mint_close_authority::MintCloseAuthority,
+    permanent_delegate::PermanentDelegate,
+    transfer_hook::TransferHook,
+};
+#[derive(Accounts)]
+pub struct SafeSwapT22ViaHelper<'info> {
+    pub authority: Signer<'info>,
+    pub mint: InterfaceAccount<'info, Mint>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+pub fn assert_safe_t22_mint(mint: &InterfaceAccount<Mint>) -> Result<()> {
+    let _ = mint;
+    require!(ext.get_extension::<TransferHook>().is_err(), ErrCode::HookRejected);
+    require!(ext.get_extension::<PermanentDelegate>().is_err(), ErrCode::DelegateRejected);
+    require!(ext.get_extension::<MintCloseAuthority>().is_err(), ErrCode::CloseRejected);
+    Ok(())
+}
+pub fn swap_t22_entry_safe(ctx: Context<SafeSwapT22ViaHelper>, amount: u64) -> Result<()> {
+    assert_safe_t22_mint(&ctx.accounts.mint)?;
+    dispatch_t22_transfer(&ctx.accounts.mint, &ctx.accounts.token_program, amount)
+}
+pub fn dispatch_t22_transfer(mint: &InterfaceAccount<Mint>, tok: &Interface<TokenInterface>, amount: u64) -> Result<()> {
+    let _ = (mint, tok);
+    token_interface::transfer_checked(cpi_ctx, amount, 6)?;
+    Ok(())
+}
+",
+        },
     ]
 }
 
@@ -2014,7 +2358,7 @@ pub fn run_corpus_benchmark() -> CorpusBenchmarkReport {
         total_fixtures: corpus.len(),
         vulnerable_fixtures,
         clean_fixtures,
-        total_rules_catalog: all_v13_rules().len(),
+        total_rules_catalog: all_v14_rules().len(),
         true_positives: tp,
         false_positives: fp,
         false_negatives: fn_cnt,
@@ -2035,7 +2379,7 @@ pub fn run_corpus_benchmark() -> CorpusBenchmarkReport {
 pub fn render_benchmark_json(report: &CorpusBenchmarkReport) -> String {
     let mut s = String::with_capacity(20_480);
     s.push_str("{\n");
-    s.push_str("  \"schema_version\": \"colosseum-eternal.solguard-v13-static-security-benchmark.v1.3.0\",\n");
+    s.push_str("  \"schema_version\": \"colosseum-eternal.solguard-v14-static-security-benchmark.v1.4.0\",\n");
     s.push_str(&format!("  \"tool_name\": \"{}\",\n", SOLGUARD_V11_TOOL_NAME));
     s.push_str(&format!("  \"tool_version\": \"{}\",\n", SOLGUARD_V11_SEMVER));
     s.push_str(&format!(
@@ -2178,7 +2522,7 @@ pub fn render_benchmark_markdown(report: &CorpusBenchmarkReport) -> String {
         SOLGUARD_V11_TOOL_NAME, SOLGUARD_V11_SEMVER
     ));
     s.push_str(&format!(
-        "- Rules Catalog: `{}` rules across `13` analyzer suites\n",
+        "- Rules Catalog: `{}` rules across `14` analyzer suites\n",
         report.total_rules_catalog
     ));
     s.push_str(&format!(
@@ -2270,15 +2614,15 @@ mod tests {
     }
 
     #[test]
-    fn test_bench_02_84_fixture_corpus_100pct_precision_recall_and_zero_clean_fp() {
+    fn test_bench_02_96_fixture_corpus_100pct_precision_recall_and_zero_clean_fp() {
         let rep = run_corpus_benchmark();
-        assert_eq!(rep.total_fixtures, 84);
-        assert_eq!(rep.vulnerable_fixtures, 48);
-        assert_eq!(rep.clean_fixtures, 36);
-        assert_eq!(rep.true_positives, 48, "evaluations: {:?}", rep.evaluations);
+        assert_eq!(rep.total_fixtures, 96);
+        assert_eq!(rep.vulnerable_fixtures, 54);
+        assert_eq!(rep.clean_fixtures, 42);
+        assert_eq!(rep.true_positives, 54, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.false_positives, 0, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.false_negatives, 0, "evaluations: {:?}", rep.evaluations);
-        assert_eq!(rep.true_negatives, 36, "evaluations: {:?}", rep.evaluations);
+        assert_eq!(rep.true_negatives, 42, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.clean_corpus_false_positives, 0);
         assert_eq!(rep.precision_bps, 10_000);
         assert_eq!(rep.recall_bps, 10_000);
@@ -2362,14 +2706,14 @@ pub fn toxic_combo(ctx: Context<MultiBug>, price_update: &PriceUpdateV2, feed_id
     }
 
     #[test]
-    fn test_bench_08_benchmark_json_has_all_84_fixtures_and_zero_false_positives() {
+    fn test_bench_08_benchmark_json_has_all_96_fixtures_and_zero_false_positives() {
         let rep = run_corpus_benchmark();
         let j = render_benchmark_json(&rep);
         assert!(j.is_ascii());
         assert!(!j.contains('\r'));
-        assert!(j.contains("\"total_fixtures\": 84"));
-        assert!(j.contains("\"vulnerable_fixtures\": 48"));
-        assert!(j.contains("\"clean_fixtures\": 36"));
+        assert!(j.contains("\"total_fixtures\": 96"));
+        assert!(j.contains("\"vulnerable_fixtures\": 54"));
+        assert!(j.contains("\"clean_fixtures\": 42"));
         assert!(j.contains("\"clean_corpus_false_positives\": 0"));
         assert!(j.contains("\"precision_bps\": 10000"));
         assert!(j.contains("\"recall_bps\": 10000"));
@@ -2428,7 +2772,7 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
     }
 
     #[test]
-    fn test_bench_11_v10_clean_corpus_24_fixtures_produce_zero_findings() {
+    fn test_bench_11_v14_clean_corpus_42_fixtures_produce_zero_findings() {
         let corpus = built_in_security_corpus();
         let clean_cnt = corpus
             .iter()
@@ -2438,22 +2782,22 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
                 assert!(res.is_empty(), "Unexpected FP on {}: {:?}", f.id, res);
             })
             .count();
-        assert_eq!(clean_cnt, 36);
+        assert_eq!(clean_cnt, 42);
     }
 
     #[test]
-    fn test_bench_12_v13_sarif_findings_count_matches_48_distinct_corpus_rules() {
+    fn test_bench_12_v14_sarif_findings_count_matches_54_distinct_corpus_rules() {
         let rep = run_corpus_benchmark();
-        assert_eq!(rep.total_findings, 48);
-        assert_eq!(rep.total_rules_catalog, 56);
+        assert_eq!(rep.total_findings, 54);
+        assert_eq!(rep.total_rules_catalog, 62);
         let mut seen: Vec<&str> = rep.all_findings.iter().map(|f| f.rule_id).collect();
         seen.sort();
         seen.dedup();
-        assert_eq!(seen.len(), 48);
+        assert_eq!(seen.len(), 54);
     }
 
     #[test]
-    fn test_bench_13_v10_benchmark_markdown_emitter_deterministic_ascii_and_complete() {
+    fn test_bench_13_v14_benchmark_markdown_emitter_deterministic_ascii_and_complete() {
         let rep = run_corpus_benchmark();
         let md1 = render_benchmark_markdown(&rep);
         let md2 = render_benchmark_markdown(&rep);
@@ -2461,13 +2805,15 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
         assert!(md1.is_ascii());
         assert!(!md1.contains('\r'));
         assert!(md1.contains("# SolGuard V11 Static Security Corpus Benchmark Report"));
-        assert!(md1.contains("`56` rules across `13` analyzer suites"));
-        assert!(md1.contains("`84` contracts (`48` vulnerable, `36` hardened clean)"));
-        assert!(md1.contains("`TP=48`, `FP=0`, `FN=0`, `TN=36`, `clean_corpus_fp=0`"));
+        assert!(md1.contains("`62` rules across `14` analyzer suites"));
+        assert!(md1.contains("`96` contracts (`54` vulnerable, `42` hardened clean)"));
+        assert!(md1.contains("`TP=54`, `FP=0`, `FN=0`, `TN=42`, `clean_corpus_fp=0`"));
         assert!(md1.contains(&rep.sarif_sha256));
         assert!(md1.contains(&rep.corpus_benchmark_sha256));
         assert!(md1.contains("V36_cross_chain_bridge_vaa_replay_unchecked"));
         assert!(md1.contains("C24_clean_cross_chain_bridge_emitter_and_replay_receipt"));
+        assert!(md1.contains("V49_interproc_unchecked_cpi_program_taint"));
+        assert!(md1.contains("C42_clean_interproc_t22_validated_mint_wrapper"));
     }
 
     #[test]
@@ -2545,6 +2891,10 @@ pub fn v8_combo_handler(ctx: Context<V8Combo>, amount: u64) -> Result<()> {
             "SG-V13-001", "SG-V13-002", "SG-V13-003", "SG-V13-004",
             "SG-V13-005", "SG-V13-006", "SG-V13-007", "SG-V13-008",
         ];
+        let v14_ids = [
+            "SG-V14-001", "SG-V14-002", "SG-V14-003",
+            "SG-V14-004", "SG-V14-005", "SG-V14-006",
+        ];
         let mut checked = 0usize;
         for fx in corpus.iter().filter(|f| {
             !f.expected_rules.is_empty()
@@ -2553,6 +2903,7 @@ pub fn v8_combo_handler(ctx: Context<V8Combo>, amount: u64) -> Result<()> {
                 && !v10_ids.contains(&f.expected_rules[0])
                 && !v11_ids.contains(&f.expected_rules[0])
                 && !v13_ids.contains(&f.expected_rules[0])
+                && !v14_ids.contains(&f.expected_rules[0])
         }) {
             checked += 1;
             let found = analyze_solana_source(fx.uri, fx.source);
@@ -2619,13 +2970,18 @@ pub fn set_protocol_fee(ctx: Context<A>, fee: u16) -> Result<()> {
             "SG-V13-001", "SG-V13-002", "SG-V13-003", "SG-V13-004",
             "SG-V13-005", "SG-V13-006", "SG-V13-007", "SG-V13-008",
         ];
+        let v14_ids = [
+            "SG-V14-001", "SG-V14-002", "SG-V14-003",
+            "SG-V14-004", "SG-V14-005", "SG-V14-006",
+        ];
         let mut checked = 0usize;
         for fx in corpus.iter().filter(|f| {
             f.expected_rules.is_empty()
                 || (!v9_ids.contains(&f.expected_rules[0])
                     && !v10_ids.contains(&f.expected_rules[0])
                     && !v11_ids.contains(&f.expected_rules[0])
-                    && !v13_ids.contains(&f.expected_rules[0]))
+                    && !v13_ids.contains(&f.expected_rules[0])
+                    && !v14_ids.contains(&f.expected_rules[0]))
         }) {
             if fx.id.starts_with("C17")
                 || fx.id.starts_with("C18")
@@ -2647,6 +3003,12 @@ pub fn set_protocol_fee(ctx: Context<A>, fee: u16) -> Result<()> {
                 || fx.id.starts_with("C34")
                 || fx.id.starts_with("C35")
                 || fx.id.starts_with("C36")
+                || fx.id.starts_with("C37")
+                || fx.id.starts_with("C38")
+                || fx.id.starts_with("C39")
+                || fx.id.starts_with("C40")
+                || fx.id.starts_with("C41")
+                || fx.id.starts_with("C42")
             {
                 continue;
             }
@@ -2660,13 +3022,14 @@ pub fn set_protocol_fee(ctx: Context<A>, fee: u16) -> Result<()> {
     }
 
     #[test]
-    fn test_bench_21_v13_sarif_driver_metadata_and_schema_pinned() {
+    fn test_bench_21_v14_sarif_driver_metadata_and_schema_pinned() {
         let rep = run_corpus_benchmark();
         let sarif = render_sarif_v2_1_0(&rep.all_findings);
         assert!(sarif.contains("\"name\": \"SolGuard-CLI\""));
-        assert!(sarif.contains("\"version\": \"1.3.0\""));
-        assert!(sarif.contains("\"semanticVersion\": \"1.3.0\""));
+        assert!(sarif.contains("\"version\": \"1.4.0\""));
+        assert!(sarif.contains("\"semanticVersion\": \"1.4.0\""));
         assert_eq!(all_v13_rules().len(), 56);
+        assert_eq!(all_v14_rules().len(), 62);
     }
 
     #[test]
@@ -2720,12 +3083,17 @@ pub fn redeem_vaa(ctx: Context<B>, vaa_amount: u64) -> Result<()> {
             "SG-V13-001", "SG-V13-002", "SG-V13-003", "SG-V13-004",
             "SG-V13-005", "SG-V13-006", "SG-V13-007", "SG-V13-008",
         ];
+        let v14_ids = [
+            "SG-V14-001", "SG-V14-002", "SG-V14-003",
+            "SG-V14-004", "SG-V14-005", "SG-V14-006",
+        ];
         let mut checked = 0usize;
         for fx in corpus.iter().filter(|f| {
             f.expected_rules.is_empty()
                 || (!v10_ids.contains(&f.expected_rules[0])
                     && !v11_ids.contains(&f.expected_rules[0])
-                    && !v13_ids.contains(&f.expected_rules[0]))
+                    && !v13_ids.contains(&f.expected_rules[0])
+                    && !v14_ids.contains(&f.expected_rules[0]))
         }) {
             if fx.id.starts_with("C21")
                 || fx.id.starts_with("C22")
@@ -2743,6 +3111,12 @@ pub fn redeem_vaa(ctx: Context<B>, vaa_amount: u64) -> Result<()> {
                 || fx.id.starts_with("C34")
                 || fx.id.starts_with("C35")
                 || fx.id.starts_with("C36")
+                || fx.id.starts_with("C37")
+                || fx.id.starts_with("C38")
+                || fx.id.starts_with("C39")
+                || fx.id.starts_with("C40")
+                || fx.id.starts_with("C41")
+                || fx.id.starts_with("C42")
             {
                 continue;
             }
@@ -2756,16 +3130,18 @@ pub fn redeem_vaa(ctx: Context<B>, vaa_amount: u64) -> Result<()> {
     }
 
     #[test]
-    fn test_bench_25_v13_benchmark_json_schema_v1_3_0_and_56_rules() {
+    fn test_bench_25_v14_benchmark_json_schema_v1_4_0_and_62_rules() {
         let rep = run_corpus_benchmark();
         let j = render_benchmark_json(&rep);
-        assert!(j.contains("\"schema_version\": \"colosseum-eternal.solguard-v13-static-security-benchmark.v1.3.0\""));
-        assert!(j.contains("\"tool_version\": \"1.3.0\""));
-        assert!(j.contains("\"total_rules_catalog\": 56"));
+        assert!(j.contains("\"schema_version\": \"colosseum-eternal.solguard-v14-static-security-benchmark.v1.4.0\""));
+        assert!(j.contains("\"tool_version\": \"1.4.0\""));
+        assert!(j.contains("\"total_rules_catalog\": 62"));
         assert!(j.contains("V33_stake_reward_accrual_unscaled_precision_drain"));
         assert!(j.contains("V36_cross_chain_bridge_vaa_replay_unchecked"));
         assert!(j.contains("V41_pinocchio_borrow_mut_aliasing"));
         assert!(j.contains("V48_bpf_loader_upgradeable_missing_authority_check"));
+        assert!(j.contains("V49_interproc_unchecked_cpi_program_taint"));
+        assert!(j.contains("V54_interproc_t22_unchecked_mint_taint_to_transfer"));
     }
 
     #[test]
@@ -2818,10 +3194,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
             "SG-V13-001", "SG-V13-002", "SG-V13-003", "SG-V13-004",
             "SG-V13-005", "SG-V13-006", "SG-V13-007", "SG-V13-008",
         ];
+        let v14_ids = [
+            "SG-V14-001", "SG-V14-002", "SG-V14-003",
+            "SG-V14-004", "SG-V14-005", "SG-V14-006",
+        ];
         let mut checked = 0usize;
         for fx in corpus.iter().filter(|f| {
             f.expected_rules.is_empty()
-                || (!v11_ids.contains(&f.expected_rules[0]) && !v13_ids.contains(&f.expected_rules[0]))
+                || (!v11_ids.contains(&f.expected_rules[0])
+                    && !v13_ids.contains(&f.expected_rules[0])
+                    && !v14_ids.contains(&f.expected_rules[0]))
         }) {
             if fx.id.starts_with("C25")
                 || fx.id.starts_with("C26")
@@ -2835,6 +3217,12 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C34")
                 || fx.id.starts_with("C35")
                 || fx.id.starts_with("C36")
+                || fx.id.starts_with("C37")
+                || fx.id.starts_with("C38")
+                || fx.id.starts_with("C39")
+                || fx.id.starts_with("C40")
+                || fx.id.starts_with("C41")
+                || fx.id.starts_with("C42")
             {
                 continue;
             }
@@ -2910,6 +3298,18 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C34")
                 || fx.id.starts_with("C35")
                 || fx.id.starts_with("C36")
+                || fx.id.starts_with("V49")
+                || fx.id.starts_with("V50")
+                || fx.id.starts_with("V51")
+                || fx.id.starts_with("V52")
+                || fx.id.starts_with("V53")
+                || fx.id.starts_with("V54")
+                || fx.id.starts_with("C37")
+                || fx.id.starts_with("C38")
+                || fx.id.starts_with("C39")
+                || fx.id.starts_with("C40")
+                || fx.id.starts_with("C41")
+                || fx.id.starts_with("C42")
             {
                 continue;
             }
@@ -2925,6 +3325,92 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
             }
         }
         assert_eq!(checked, 68);
+    }
+
+    #[test]
+    fn test_bench_33_v14_all_62_rules_unique_and_14_categories() {
+        let rules = all_v14_rules();
+        assert_eq!(rules.len(), 62);
+        let mut ids: Vec<&str> = rules.iter().map(|r| r.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), 62);
+        let sarif = render_sarif_v2_1_0(&[]);
+        assert!(sarif.contains("INTERPROCEDURAL_CPI_TAINT"));
+        for r in rules {
+            assert!(sarif.contains(&format!("\"id\": \"{}\"", r.id)));
+        }
+    }
+
+    #[test]
+    fn test_bench_34_v14_suite14_zero_cross_contamination_on_all_84_inherited_v13_fixtures() {
+        let corpus = built_in_security_corpus();
+        let v14_ids = [
+            "SG-V14-001", "SG-V14-002", "SG-V14-003",
+            "SG-V14-004", "SG-V14-005", "SG-V14-006",
+        ];
+        let mut checked = 0usize;
+        for fx in corpus.iter() {
+            if fx.id.starts_with("V49")
+                || fx.id.starts_with("V50")
+                || fx.id.starts_with("V51")
+                || fx.id.starts_with("V52")
+                || fx.id.starts_with("V53")
+                || fx.id.starts_with("V54")
+                || fx.id.starts_with("C37")
+                || fx.id.starts_with("C38")
+                || fx.id.starts_with("C39")
+                || fx.id.starts_with("C40")
+                || fx.id.starts_with("C41")
+                || fx.id.starts_with("C42")
+            {
+                continue;
+            }
+            checked += 1;
+            let found = analyze_solana_source(fx.uri, fx.source);
+            for f in found {
+                assert!(
+                    !v14_ids.contains(&f.rule_id),
+                    "V14 cross-contamination on {}: {}",
+                    fx.id,
+                    f.rule_id
+                );
+            }
+        }
+        assert_eq!(checked, 84);
+    }
+
+    #[test]
+    fn test_bench_35_v14_preserved_84_of_84_v13_corpus_100pct_precision_recall() {
+        let corpus = built_in_security_corpus();
+        let mut inherited_count = 0usize;
+        for fx in corpus.iter() {
+            if fx.id.starts_with("V49")
+                || fx.id.starts_with("V50")
+                || fx.id.starts_with("V51")
+                || fx.id.starts_with("V52")
+                || fx.id.starts_with("V53")
+                || fx.id.starts_with("V54")
+                || fx.id.starts_with("C37")
+                || fx.id.starts_with("C38")
+                || fx.id.starts_with("C39")
+                || fx.id.starts_with("C40")
+                || fx.id.starts_with("C41")
+                || fx.id.starts_with("C42")
+            {
+                continue;
+            }
+            inherited_count += 1;
+            let found = analyze_solana_source(fx.uri, fx.source);
+            let mut det: Vec<String> = found.iter().map(|f| f.rule_id.to_string()).collect();
+            det.sort();
+            det.dedup();
+            let mut exp: Vec<String> = fx.expected_rules.iter().map(|s| s.to_string()).collect();
+            exp.sort();
+            exp.dedup();
+            assert_eq!(det, exp, "Inherited v1.3 fixture {} regressed", fx.id);
+        }
+        assert_eq!(inherited_count, 84);
     }
 }
 

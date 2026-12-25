@@ -50,6 +50,7 @@ pub enum AnalyzerCategory {
     ModernSolanaExploit2026,
     SealevelAccountSafety,
     PinocchioAndEcosystem2026,
+    InterproceduralCpiTaint,
 }
 
 impl AnalyzerCategory {
@@ -68,6 +69,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::ModernSolanaExploit2026 => "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
             AnalyzerCategory::SealevelAccountSafety => "SEALEVEL_ACCOUNT_SAFETY",
             AnalyzerCategory::PinocchioAndEcosystem2026 => "PINOCCHIO_AND_ECOSYSTEM_2026",
+            AnalyzerCategory::InterproceduralCpiTaint => "INTERPROCEDURAL_CPI_TAINT",
         }
     }
 }

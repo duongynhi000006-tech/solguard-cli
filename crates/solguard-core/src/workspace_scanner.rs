@@ -5,8 +5,11 @@
 //!
 //! Zero external crates, zero `unsafe`, deterministic sorted POSIX path traversal.
 
-use crate::sarif_benchmark::{all_v13_rules, analyze_solana_source, json_escape, render_sarif_v2_1_0};
-use crate::solana_ir::{Finding, Severity};
+use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
+use crate::sarif_benchmark::{
+    all_v14_rules, analyze_parsed_single_file, json_escape, render_sarif_v2_1_0,
+};
+use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -173,6 +176,10 @@ pub struct WorkspaceScanReport {
     pub sarif_json: String,
     pub sarif_sha256_bytes: [u8; 32],
     pub sarif_sha256_hex: String,
+    pub interprocedural_functions_indexed: usize,
+    pub interprocedural_call_edges: usize,
+    pub interprocedural_cross_file_edges: usize,
+    pub interprocedural_findings_count: usize,
 }
 
 impl WorkspaceScanReport {
@@ -184,7 +191,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v13_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v14_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -243,9 +250,9 @@ pub fn scan_workspace_dir(
     let files_discovered = discovered.len();
     let mut files_excluded = 0usize;
     let mut files_scanned = 0usize;
-    let mut files_with_findings = 0usize;
     let mut total_loc = 0usize;
     let mut total_bytes = 0usize;
+    let mut parsed_files: Vec<ParsedSource> = Vec::new();
     let mut all_findings: Vec<Finding> = Vec::new();
 
     for (rel_posix, abs_path) in discovered {
@@ -260,12 +267,19 @@ pub fn scan_workspace_dir(
         files_scanned += 1;
         total_bytes += src.len();
         total_loc += src.lines().count();
-        let file_findings = analyze_solana_source(&rel_posix, &src);
-        if !file_findings.is_empty() {
-            files_with_findings += 1;
-            all_findings.extend(file_findings);
-        }
+        let parsed = ParsedSource::parse(&rel_posix, &src);
+        let file_findings = analyze_parsed_single_file(&parsed);
+        all_findings.extend(file_findings);
+        parsed_files.push(parsed);
     }
+
+    // Suite 14: Whole-workspace interprocedural call-graph & cross-function CPI/signer/account taint pass
+    let interproc = analyze_interprocedural_workspace(&parsed_files);
+    let interprocedural_functions_indexed = interproc.functions_indexed;
+    let interprocedural_call_edges = interproc.call_edges_resolved;
+    let interprocedural_cross_file_edges = interproc.cross_file_edges_resolved;
+    let interprocedural_findings_count = interproc.findings.len();
+    all_findings.extend(interproc.findings);
 
     all_findings.sort_by(|a, b| {
         a.file_uri
@@ -275,13 +289,22 @@ pub fn scan_workspace_dir(
             .then(a.rule_id.cmp(b.rule_id))
             .then(a.symbol.cmp(&b.symbol))
     });
+    all_findings.dedup_by(|a, b| {
+        a.file_uri == b.file_uri
+            && a.line == b.line
+            && a.rule_id == b.rule_id
+            && a.symbol == b.symbol
+    });
 
+    let mut files_with_findings_set: std::collections::BTreeSet<String> =
+        std::collections::BTreeSet::new();
     let mut critical_count = 0usize;
     let mut high_count = 0usize;
     let mut medium_count = 0usize;
     let mut low_count = 0usize;
     let mut by_rule: BTreeMap<String, usize> = BTreeMap::new();
     for f in &all_findings {
+        files_with_findings_set.insert(f.file_uri.clone());
         match f.severity {
             Severity::Critical => critical_count += 1,
             Severity::High => high_count += 1,
@@ -290,6 +313,7 @@ pub fn scan_workspace_dir(
         }
         *by_rule.entry(f.rule_id.to_string()).or_insert(0) += 1;
     }
+    let files_with_findings = files_with_findings_set.len();
 
     let sarif_json = render_sarif_v2_1_0(&all_findings);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
@@ -313,6 +337,10 @@ pub fn scan_workspace_dir(
         sarif_json,
         sarif_sha256_bytes,
         sarif_sha256_hex,
+        interprocedural_functions_indexed,
+        interprocedural_call_edges,
+        interprocedural_cross_file_edges,
+        interprocedural_findings_count,
     })
 }
 
@@ -320,8 +348,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"1.3.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v13_rules().len()));
+    s.push_str("  \"version\": \"1.4.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v14_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -332,6 +360,13 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     ));
     s.push_str(&format!("  \"total_loc\": {},\n", rep.total_loc));
     s.push_str(&format!("  \"total_bytes\": {},\n", rep.total_bytes));
+    s.push_str(&format!(
+        "  \"interprocedural\": {{ \"functions_indexed\": {}, \"call_edges\": {}, \"cross_file_edges\": {}, \"findings\": {} }},\n",
+        rep.interprocedural_functions_indexed,
+        rep.interprocedural_call_edges,
+        rep.interprocedural_cross_file_edges,
+        rep.interprocedural_findings_count
+    ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
         "  \"by_severity\": {{ \"CRITICAL\": {}, \"HIGH\": {}, \"MEDIUM\": {}, \"LOW\": {} }},\n",
@@ -372,7 +407,14 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v1.3.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v1.4.0 -- Workspace Security Report\n\n");
+    s.push_str(&format!(
+        "- **Interprocedural Call Graph**: `{}` functions indexed, `{}` call edges (`{}` cross-file), `{}` Suite 14 findings\n",
+        rep.interprocedural_functions_indexed,
+        rep.interprocedural_call_edges,
+        rep.interprocedural_cross_file_edges,
+        rep.interprocedural_findings_count
+    ));
     s.push_str(&format!(
         "- **Files Scanned**: `{}` (Discovered: `{}`, Excluded: `{}`, `exclude_tests={}`)\n",
         rep.files_scanned, rep.files_discovered, rep.files_excluded, rep.exclude_tests
@@ -501,5 +543,108 @@ pub struct LogMsg<'info> { authority: AccountInfo<'info> }
         assert_eq!(att.sarif_sha256, rep_prod.sarif_sha256_bytes);
 
         let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_ws_04_cross_file_interprocedural_vuln_and_validated_wrapper_clean() {
+        let base = std::env::temp_dir().join(format!("sg_v14_ws_interproc_{}", std::process::id()));
+        let vuln_dir = base.join("vuln");
+        let safe_dir = base.join("safe");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(vuln_dir.join("programs/app/src/instructions")).unwrap();
+        fs::create_dir_all(vuln_dir.join("programs/app/src/helpers")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/app/src/instructions")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/app/src/helpers")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/app/src/guards")).unwrap();
+
+        fs::write(
+            vuln_dir.join("programs/app/src/instructions/swap.rs"),
+            r#"use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct SwapIxCtx<'info> {
+    pub authority: Signer<'info>,
+    /// CHECK: arbitrary unvalidated CPI callee
+    pub dex_program: UncheckedAccount<'info>,
+}
+pub fn execute_swap(ctx: Context<SwapIxCtx>, amount: u64) -> Result<()> {
+    let prog = ctx.accounts.dex_program.to_account_info();
+    cpi_dispatch::invoke_dex(prog, amount)
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            vuln_dir.join("programs/app/src/helpers/cpi_dispatch.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(target_prog, SwapIx {});
+    swap(cpi_ctx, amount)
+}
+"#,
+        )
+        .unwrap();
+
+        let cfg = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep_v = scan_workspace_dir(&vuln_dir, &cfg).unwrap();
+        assert_eq!(rep_v.by_rule.get("SG-V14-001").copied().unwrap_or(0), 1);
+        assert!(rep_v.interprocedural_cross_file_edges >= 1);
+        assert_eq!(rep_v.interprocedural_findings_count, 1);
+        let att_v = rep_v
+            .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
+            .unwrap();
+        assert_eq!(att_v.rule_count, 62);
+        assert!(!att_v.clean_critical_gate_passed());
+
+        // Safe cross-file wrapper with dedicated guards/validators.rs
+        fs::write(
+            safe_dir.join("programs/app/src/guards/validators.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn assert_dex_program(prog: &AccountInfo) -> Result<()> {
+    require_keys_eq!(prog.key(), ALLOWED_CPI_PROGRAM);
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            safe_dir.join("programs/app/src/instructions/swap.rs"),
+            r#"use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct SwapIxCtx<'info> {
+    pub authority: Signer<'info>,
+    /// CHECK: verified by guards/validators.rs
+    pub dex_program: UncheckedAccount<'info>,
+}
+pub fn execute_swap(ctx: Context<SwapIxCtx>, amount: u64) -> Result<()> {
+    let prog = ctx.accounts.dex_program.to_account_info();
+    validators::assert_dex_program(&prog)?;
+    cpi_dispatch::invoke_dex(prog, amount)
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            safe_dir.join("programs/app/src/helpers/cpi_dispatch.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(target_prog, SwapIx {});
+    swap(cpi_ctx, amount)
+}
+"#,
+        )
+        .unwrap();
+
+        let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
+        let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
+        assert_eq!(rep_s.findings.len(), 0, "unexpected FP: {:?}", rep_s.findings);
+        assert_eq!(rep_s.interprocedural_findings_count, 0);
+        assert!(rep_s.interprocedural_cross_file_edges >= 2);
+        let att_s = rep_s
+            .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
+            .unwrap();
+        assert_eq!(att_s.rule_count, 62);
+        assert!(att_s.clean_critical_gate_passed());
+
+        let _ = fs::remove_dir_all(&base);
     }
 }
