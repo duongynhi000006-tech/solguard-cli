@@ -1,0 +1,251 @@
+{
+  "tool": "solguard-v12-cli",
+  "version": "1.2.0",
+  "rules_count": 48,
+  "self_test": {
+    "ok": true,
+    "tool": "SolGuard-CLI",
+    "version": "1.2.0",
+    "rules": 48,
+    "fixtures": 68,
+    "tp": 40,
+    "fp": 0,
+    "fn": 0,
+    "tn": 28,
+    "precision_bps": 10000,
+    "recall_bps": 10000,
+    "sarif_sha256": "4b348afa4304d4411557fd335af2d7af530ac68cd1c1374de34d6ebc9ea07346",
+    "corpus_benchmark_sha256": "35456ba01a28bdb345d50646dbac124f771118a858a6473a4287f5286c91eb01"
+  },
+  "solguard_attest_self_scan": {
+    "findings_count": 0,
+    "wall_ms": 41.82
+  },
+  "sealevel_attacks": {
+    "commit": "24555d044802db4022112a94d6d70e74291a4b6d",
+    "files_scanned": 35,
+    "total_loc": 1134,
+    "wall_ms": 65.13,
+    "insecure_classes_caught": 11,
+    "insecure_classes_total": 11,
+    "recommended_false_positives": 0,
+    "secure_flagged": 1,
+    "sarif_valid_version": "2.1.0",
+    "sarif_rules_count": 48,
+    "sarif_results_count": 15,
+    "sarif_sha256": "42a310f1079382574435d9df5e8c62e7f7b278ee9c64116339644a54357e8550",
+    "attestation_140b": {
+      "layout_bytes": 140,
+      "discriminator": "SGATTEST",
+      "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+      "target_program": "1111111111111111111111111111111111111111111111111111111111111111",
+      "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+      "sarif_sha256": "42a310f1079382574435d9df5e8c62e7f7b278ee9c64116339644a54357e8550",
+      "rule_count": 48,
+      "critical_count": 11,
+      "high_count": 4,
+      "bump": 255,
+      "flags": 0,
+      "clean_critical_gate_passed": false,
+      "slot": 312450000,
+      "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6d42a310f1079382574435d9df5e8c62e7f7b278ee9c64116339644a54357e855030000b000400ff00d09b9f1200000000",
+      "state_sha256": "88088764000aa302a1d5e1f0ae99fd339bc6b6cbc1838d43a32211813e8ddb0c"
+    },
+    "matrix": [
+      {
+        "class": "0-signer-authorization",
+        "insecure": [
+          "SG-SLV-001"
+        ],
+        "secure": [],
+        "recommended": []
+      },
+      {
+        "class": "1-account-data-matching",
+        "insecure": [
+          "SG-SLV-002",
+          "SG-SLV-003"
+        ],
+        "secure": [
+          "SG-SLV-003"
+        ],
+        "recommended": []
+      },
+      {
+        "class": "2-owner-checks",
+        "insecure": [
+          "SG-SLV-003"
+        ],
+        "secure": [],
+        "recommended": []
+      },
+      {
+        "class": "3-type-cosplay",
+        "insecure": [
+          "SG-SLV-004"
+        ],
+        "secure": [],
+        "recommended": []
+      },
+      {
+        "class": "4-initialization",
+        "insecure": [
+          "SG-SLV-005"
+        ],
+        "secure": [],
+        "recommended": []
+      },
+      {
+        "class": "5-arbitrary-cpi",
+        "insecure": [
+          "SG-CPI-001"
+        ],
+        "secure": [],
+        "recommended": []
+      },
+      {
+        "class": "6-duplicate-mutable-accounts",
+        "insecure": [
+          "SG-SLV-006"
+        ],
+        "secure": [],
+        "recommended": []
+      },
+      {
+        "class": "7-bump-seed-canonicalization",
+        "insecure": [
+          "SG-PDA-001"
+        ],
+        "secure": [],
+        "recommended": []
+      },
+      {
+        "class": "8-pda-sharing",
+        "insecure": [
+          "SG-SLV-007"
+        ],
+        "secure": [],
+        "recommended": []
+      },
+      {
+        "class": "9-closing-accounts",
+        "insecure": [
+          "SG-MEM-002"
+        ],
+        "secure": [],
+        "recommended": [],
+        "insecure-still": [
+          "SG-MEM-002"
+        ],
+        "insecure-still-still": [
+          "SG-MEM-002"
+        ]
+      },
+      {
+        "class": "10-sysvar-address-checking",
+        "insecure": [
+          "SG-SLV-008"
+        ],
+        "secure": [],
+        "recommended": []
+      }
+    ]
+  },
+  "orca_whirlpools": {
+    "commit": "044d0828",
+    "raw_scan": {
+      "files_scanned": 383,
+      "total_findings": 747,
+      "by_severity": {
+        "CRITICAL": 235,
+        "HIGH": 512,
+        "MEDIUM": 0,
+        "LOW": 0
+      },
+      "wall_ms": 1152.51
+    },
+    "exclude_tests_scan": {
+      "files_scanned": 165,
+      "files_excluded": 218,
+      "total_findings": 54,
+      "by_severity": {
+        "CRITICAL": 27,
+        "HIGH": 27,
+        "MEDIUM": 0,
+        "LOW": 0
+      },
+      "by_rule": {
+        "SG-ALT-001": 11,
+        "SG-ANC-001": 2,
+        "SG-CPI-001": 7,
+        "SG-CPI-002": 1,
+        "SG-CPI-005": 6,
+        "SG-PDA-003": 4,
+        "SG-PRG-002": 1,
+        "SG-PRG-003": 11,
+        "SG-T22-001": 1,
+        "SG-T22-002": 8,
+        "SG-T22-003": 2
+      },
+      "wall_ms": 122.74,
+      "sarif_valid_version": "2.1.0",
+      "sarif_results_count": 54,
+      "sarif_sha256": "33c48b96ef34bc219cb4c4f90332e4102178f636dbf0a12ba0c6207a2ce5fff8",
+      "attestation_140b": {
+        "layout_bytes": 140,
+        "discriminator": "SGATTEST",
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222",
+        "commit_sha": "044d082800000000000000000000000000000000",
+        "sarif_sha256": "33c48b96ef34bc219cb4c4f90332e4102178f636dbf0a12ba0c6207a2ce5fff8",
+        "rule_count": 48,
+        "critical_count": 27,
+        "high_count": 27,
+        "bump": 255,
+        "flags": 0,
+        "clean_critical_gate_passed": false,
+        "slot": 312450100,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08280000000000000000000000000000000033c48b96ef34bc219cb4c4f90332e4102178f636dbf0a12ba0c6207a2ce5fff830001b001b00ff00349c9f1200000000",
+        "state_sha256": "568f3563c93155b88391f2deb50c0000e51a072a2c928fbea2dba7dc601b371a"
+      }
+    },
+    "noise_reduction_pct": 92.77
+  },
+  "token_2022": {
+    "commit": "23050008",
+    "raw_scan": {
+      "files_scanned": 215,
+      "total_findings": 29,
+      "by_severity": {
+        "CRITICAL": 23,
+        "HIGH": 6,
+        "MEDIUM": 0,
+        "LOW": 0
+      },
+      "wall_ms": 411.18
+    },
+    "exclude_tests_scan": {
+      "files_scanned": 165,
+      "files_excluded": 50,
+      "total_findings": 21,
+      "by_severity": {
+        "CRITICAL": 17,
+        "HIGH": 4,
+        "MEDIUM": 0,
+        "LOW": 0
+      },
+      "by_rule": {
+        "SG-CPI-001": 7,
+        "SG-CPI-002": 1,
+        "SG-CPI-005": 6,
+        "SG-PRG-004": 1,
+        "SG-T22-001": 2,
+        "SG-T22-003": 4
+      },
+      "wall_ms": 410.31,
+      "sarif_valid_version": "2.1.0",
+      "sarif_results_count": 21,
+      "sarif_sha256": "96078d6d483ebee1d80d775db1013e0a51262e162b901bc1c17cee6d01c81039"
+    }
+  }
+}

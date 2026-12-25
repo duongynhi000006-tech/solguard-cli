@@ -1,0 +1,7 @@
+/target
+**/*.rs.bk
+*.sarif.json
+*.attest.json
+.DS_Store
+*.swp
+*.swo

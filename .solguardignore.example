@@ -1,0 +1,12 @@
+# Example .solguardignore for Solana / Anchor workspaces
+# Lines starting with '#' are comments. Matches path segments, prefixes, or '*.ext' / '*_suffix.rs'.
+target/
+tests/
+benches/
+examples/
+fuzz/
+rust-sdk/
+legacy-sdk/
+ts-sdk/
+*_test.rs
+test_*.rs

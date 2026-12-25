@@ -1,0 +1,18 @@
+[package]
+name = "solguard-attest"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "SolGuard CLI v1.2.0 -- Deterministic 140-byte Solana SBF Scan-Attestation PDA Registry (Zero External Crates, #![forbid(unsafe_code)])"
+
+[lib]
+name = "solguard_attest"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[features]
+default = []
+# Enable when compiling for Solana BPF/SBF via `cargo build-sbf` with solana-program entrypoint glue.
+sbf-entrypoint = []
+
+[dependencies]

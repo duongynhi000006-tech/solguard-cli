@@ -1,0 +1,73 @@
+name: SolGuard CLI v1.2.0 -- Offline Rust CI & OASIS SARIF v2.1.0 Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+
+jobs:
+  solguard-ci-sarif:
+    name: Build, 199/199 Tests, Self-Test & SARIF v2.1.0 Self-Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Rust toolchain (zero external crates)
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Run full offline workspace test suite (199/199 PASS, -D warnings)
+        run: cargo test --workspace --offline
+
+      - name: Build zero-dependency release CLI binary (#![forbid(unsafe_code)])
+        run: cargo build --release --bin solguard-v12-cli --offline
+
+      - name: Verify CLI version, 48-rule catalog & 68-fixture 100% P/R self-test
+        run: |
+          ./target/release/solguard-v12-cli --version
+          RULE_COUNT=$(./target/release/solguard-v12-cli --rules | wc -l)
+          echo "Declared rules: ${RULE_COUNT}"
+          test "${RULE_COUNT}" -eq 48
+          ./target/release/solguard-v12-cli --self-test
+
+      - name: Dogfood self-scan on crates/solguard-attest -> OASIS SARIF v2.1.0 + 140B Attestation
+        # When integrating into your own Solana / Anchor repository, point --scan-dir
+        # at your on-chain program directory (e.g. --scan-dir ./programs --exclude-tests).
+        run: |
+          ./target/release/solguard-v12-cli \
+            --scan-dir crates/solguard-attest \
+            --exclude-tests \
+            --sarif-out solguard.sarif.json \
+            --attest-out solguard.attest.json \
+            --program-id 0000000000000000000000000000000000000000000000000000000000000000 \
+            --commit-sha "${GITHUB_SHA}" \
+            --fail-on critical
+
+      - name: Upload OASIS SARIF v2.1.0 results to GitHub Code Scanning
+        if: always() && hashFiles('solguard.sarif.json') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: solguard.sarif.json
+          category: solguard-cli-v12
+
+      - name: Archive deterministic 140-byte SBF attestation receipt
+        if: always() && hashFiles('solguard.attest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: solguard-v12-attestation-receipt
+          path: |
+            solguard.sarif.json
+            solguard.attest.json
+          retention-days: 30

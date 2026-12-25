@@ -1,0 +1,17 @@
+[package]
+name = "solguard-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "SolGuard CLI v1.2.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (48 Rules across 12 Suites, 11/11 Sealevel Attacks, Production Workspace Scanner, Unified OASIS SARIF v2.1.0 & 140-Byte SBF Attestation Generator)"
+
+[lib]
+name = "solguard_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "solguard-v12-cli"
+path = "src/bin/solguard_v12_cli.rs"
+
+[dependencies]
+solguard-attest = { path = "../solguard-attest" }
