@@ -1,0 +1,63 @@
+1
+00:00:00,080 --> 00:00:08,033
+SolGuard CLI v1.6.0 -- 72 Rules / 16 Suites | 0 External Crates | #![forbid(unsafe_code)] | 3.13s 6-Repo Prod
+
+2
+00:00:08,213 --> 00:00:15,800
+Problem: $1.4B+ Solana Exploits + Legacy Alert Fatigue -> Need Zero-Crate Speed & Zero-Fatigue PR Regression Gating
+
+3
+00:00:15,980 --> 00:00:26,400
+Live Terminal: cargo test --offline 269/269 PASS | 116/116 Self-Test (100% P/R) | @solguard/verify 5/5 (33/33)
+
+4
+00:00:26,580 --> 00:00:35,267
+Live solguard-v16-cli: Suite 16 (5/5 Caught, 0 FP) | --sarif-diff (legacy rc=0, regression rc=1, fixed rc=0) | Dogfood 0
+
+5
+00:00:35,447 --> 00:00:44,000
+Suite 16 (SG-V16-001..005): Pyth/Switchboard Oracle, Flash-Loan, CEI CPI, AMM Slippage & PDA Bump + --sarif-diff
+
+6
+00:00:44,180 --> 00:00:56,100
+300-DPI Fig 1: 6 Solana OSS Repos (1,049 Files, 402,710 LOC, 8 IDLs) | 410 + 2 = 412 Prod (-68.43%) in 3.13s
+
+7
+00:00:56,280 --> 00:01:06,033
+300-DPI Fig 2: Suite 16 Fixtures (5/5 vs 0 FP) | --sarif-diff PR Gate | 33/33 140B SGATTEST Cross-Version Parity
+
+8
+00:01:06,213 --> 00:01:16,667
+Live Strict-CSP Portal (0 CDN): Tab 1 Benchmark Table | 0 Marinade/Kamino/CLMM/T22 Suite 16 FP | Candid Audit Triage
+
+9
+00:01:16,847 --> 00:01:25,067
+Live Strict-CSP Portal: 11 / 11 Sealevel-Attacks Categories Caught | 0 / 11 False Positives on Recommended Patches
+
+10
+00:01:25,247 --> 00:01:34,067
+Live Tab 2 --sarif-diff PR Gate: Legacy Debt rc=0 PASS -> Suite 16 Regression rc=1 BLOCKED (3 CRIT) -> Fixed rc=0
+
+11
+00:01:34,247 --> 00:01:44,300
+Live Tab 2 Diff Lab (25 Classes, SG-V16-001 Oracle Guard) & Interactive 72-Rule Catalog (16 Suites)
+
+12
+00:01:44,480 --> 00:01:53,933
+Live Tab 2 Inspector: Native OASIS SARIF v2.1.0 <-> Deterministic LSP 3.17 IDE Diagnostics (drift-labs/protocol-v2)
+
+13
+00:01:54,113 --> 00:02:04,767
+Live Tab 3 @solguard/verify: 33 / 33 140B SGATTEST Vectors VALID | WebCrypto + FIPS 180-4 Bit-Exact (eac8b83b...)
+
+14
+00:02:04,947 --> 00:02:11,967
+Live Tab 3 Tamper Defense: StateSHA256Mismatch -> InvalidDiscriminator -> InvalidFlags BLOCKED (3/3 Fail-Closed)
+
+15
+00:02:12,147 --> 00:02:20,800
+Live Tab 4 Integration: Drop-In GitHub Action (base-sarif: PR Gate) + @solguard/verify SDK (minRuleCount: 72)
+
+16
+00:02:20,980 --> 00:02:29,900
+SolGuard CLI v1.6.0 (Apache-2.0) | devnet_program_deployed=FALSE | duongynhi000006-tech.github.io/solguard-cli/
