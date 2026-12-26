@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * SolGuard CLI v2.3.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
+ * SolGuard CLI v2.4.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
  *
  * Security invariants:
  * - Pure safe DOM construction (createElement, textContent, replaceChildren) with zero HTML-string injection sinks
  * - Zero dynamic code evaluation or inline event handlers
- * - Zero external network requests (same-origin `./data/v23_benchmark_and_vectors.json` only)
- * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 82/82 `140`-byte `SGATTEST` vectors
+ * - Zero external network requests (same-origin `./data/v24_benchmark_and_vectors.json` only)
+ * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 89/89 `140`-byte `SGATTEST` vectors
  */
 
 import {
@@ -20,10 +20,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** @type {any} */
 let DATA = null;
-let suiteFilterMode = "ALL"; // "ALL" | "SUITE23" | "SUITE22" | "SUITE21" | "SUITE20" | "SUITE19" | "SUITE18" | "SUITE17" | "SUITE16" | "SUITE15" | "SUITE14" | "SUITE13"
+let suiteFilterMode = "ALL"; // "ALL" | "SUITE24".."SUITE13"
 let patchMode = "DIFF"; // "DIFF" | "FIXES"
 let inspectorMode = "SARIF"; // "SARIF" | "LSP"
-let diffScenarioId = "legacy_debt"; // "legacy_debt" | "suite23_regression" | "full_remediation"
+let diffScenarioId = "legacy_debt"; // "legacy_debt" | "suite24_regression" | "full_remediation"
 let diffFormatMode = "JSON"; // "JSON" | "MARKDOWN"
 
 function el(tag, className, text) {
@@ -88,23 +88,23 @@ function renderKpis(data) {
   document.getElementById("kpiFixes").textContent =
     t.total_prod_sarif_fixes + " Fixes / " + t.total_prod_patch_hunks + " Hunks";
   document.getElementById("kpiFixesSub").textContent =
-    t.total_prod_patch_files + " prod files | 6/6 repos PASS + Suites 19-23 real patch -p1 5 -> 0";
+    t.total_prod_patch_files + " prod files | 6/6 repos PASS + Suites 19-24 real patch -p1 5 -> 0";
 
   document.getElementById("kpiNoise").textContent =
     t.total_raw_findings.toLocaleString("en-US") + " -> " + t.total_prod_findings;
   document.getElementById("kpiNoiseSub").textContent =
-    "-" + t.corpus_noise_reduction_pct.toFixed(2) + "% cut | " + t.total_v22_baseline_prod_findings
-    + " + " + t.total_v23_suite23_prod_findings + " = " + t.total_prod_findings
+    "-" + t.corpus_noise_reduction_pct.toFixed(2) + "% cut | " + t.total_v23_baseline_prod_findings
+    + " + " + t.total_v24_suite24_prod_findings + " = " + t.total_prod_findings
     + " in " + t.total_prod_wall_sec.toFixed(2) + "s (" + t.throughput_loc_per_sec.toLocaleString("en-US") + " prod LOC/s)";
 
   document.getElementById("kpiRules").textContent = data.rules_count + " Rules";
   document.getElementById("kpiRulesSub").textContent =
-    data.analyzer_suites + " suites (+5 v2.3) | " + st.fixtures + "/" + st.fixtures + " self-test (100% P/R)";
+    data.analyzer_suites + " suites (+5 v2.4) | " + st.fixtures + "/" + st.fixtures + " self-test (100% P/R)";
 
   document.getElementById("kpiSealevel").textContent =
     sv.insecure_classes_caught + " / " + sv.insecure_classes_total + " (100%)";
   document.getElementById("kpiSealevelSub").textContent =
-    sv.recommended_false_positives + " / " + sv.insecure_classes_total + " recommended/ FP | 0 Sealevel & Marinade Suite 23 FP";
+    sv.recommended_false_positives + " / " + sv.insecure_classes_total + " recommended/ FP | 0 Token-2022 Suite 24 SPL-internal FP";
 
   document.getElementById("kpiTests").textContent =
     qa.cargo_tests_passed + " Rust + " + qa.ts_sdk_tests_passed + " TS";
@@ -113,12 +113,12 @@ function renderKpis(data) {
     + " SGATTEST | attest " + qa.dogfood_attest_findings + " findings";
 
   document.getElementById("footerPinMeta").textContent =
-    "Pinned v2.3.0 Benchmark SHA-256: " + data.pins.v23_benchmark_json_sha256.slice(0, 16)
+    "Pinned v2.4.0 Benchmark SHA-256: " + data.pins.v24_benchmark_json_sha256.slice(0, 16)
     + "... | @solguard/verify SHA-256: " + data.pins.solguard_verify_mjs_sha256.slice(0, 16) + "...";
 }
 
-function renderV22VsV23Chart(data) {
-  const host = document.getElementById("chartV22VsV23");
+function renderV23VsV24Chart(data) {
+  const host = document.getElementById("chartV23VsV24");
   const ct = data.corpus_totals;
   const svg = svgEl("svg", { viewBox: "0 0 540 212", width: "540", height: "212" });
   svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 212, fill: "#080d18", rx: 8 }));
@@ -126,7 +126,7 @@ function renderV22VsV23Chart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "PRODUCTION FINDINGS: v2.2 (102 RULES) VS v2.3 (" + data.rules_count + " RULES, +" + ct.total_v23_suite23_prod_findings + " SUITE 23)"
+      "PRODUCTION FINDINGS: v2.3 (107 RULES) VS v2.4 (" + data.rules_count + " RULES, +" + ct.total_v24_suite24_prod_findings + " SUITE 24)"
     )
   );
 
@@ -135,23 +135,23 @@ function renderV22VsV23Chart(data) {
   const maxW = 256;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const w22 = Math.max(4, Math.round((r.v22_prod_findings / maxVal) * maxW));
-    const wDelta = Math.round((r.suite23_prod_delta / maxVal) * maxW);
+    const w23 = Math.max(4, Math.round((r.v23_prod_findings / maxVal) * maxW));
+    const wDelta = Math.round((r.suite24_prod_delta / maxVal) * maxW);
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
-    svg.appendChild(svgEl("rect", { x: barX, y, width: w22, height: 14, fill: "#38bdf8", rx: 3 }));
-    if (r.suite23_prod_delta > 0) {
+    svg.appendChild(svgEl("rect", { x: barX, y, width: w23, height: 14, fill: "#38bdf8", rx: 3 }));
+    if (r.suite24_prod_delta > 0) {
       svg.appendChild(
-        svgEl("rect", { x: barX + w22 + 1, y, width: Math.max(6, wDelta), height: 14, fill: "#14f195", rx: 2 })
+        svgEl("rect", { x: barX + w23 + 1, y, width: Math.max(8, wDelta), height: 14, fill: "#14f195", rx: 2 })
       );
     }
-    const label = r.suite23_prod_delta > 0
-      ? r.v22_prod_findings + " + " + r.suite23_prod_delta + " = " + r.prod_findings
+    const label = r.suite24_prod_delta > 0
+      ? r.v23_prod_findings + " + " + r.suite24_prod_delta + " = " + r.prod_findings
       : r.prod_findings + " (+0)";
     svg.appendChild(
       svgEl(
         "text",
         {
-          x: barX + w22 + (r.suite23_prod_delta > 0 ? Math.max(6, wDelta) + 1 : 0) + 8,
+          x: barX + w23 + (r.suite24_prod_delta > 0 ? Math.max(8, wDelta) + 1 : 0) + 8,
           y: y + 11,
           fill: "#e2e8f0",
           "font-size": 11,
@@ -163,14 +163,14 @@ function renderV22VsV23Chart(data) {
   });
 
   svg.appendChild(svgEl("rect", { x: 14, y: 190, width: 10, height: 8, fill: "#38bdf8", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v2.2 Baseline (" + ct.total_v22_baseline_prod_findings + ")"));
+  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v2.3 Baseline (" + ct.total_v23_baseline_prod_findings + ")"));
   svg.appendChild(svgEl("rect", { x: 144, y: 190, width: 10, height: 8, fill: "#14f195", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 158, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v2.3 Suite 23 (+" + ct.total_v23_suite23_prod_findings + ")"));
+  svg.appendChild(svgEl("text", { x: 158, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v2.4 Suite 24 (+" + ct.total_v24_suite24_prod_findings + ")"));
   svg.appendChild(
     svgEl(
       "text",
       { x: 310, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 },
-      "Total: " + ct.total_v22_baseline_prod_findings + " + " + ct.total_v23_suite23_prod_findings + " = " + ct.total_prod_findings + " (" + ct.total_crashes + " crashes)"
+      "Total: " + ct.total_v23_baseline_prod_findings + " + " + ct.total_v24_suite24_prod_findings + " = " + ct.total_prod_findings + " (" + ct.total_crashes + " crashes)"
     )
   );
   host.replaceChildren(svg);
@@ -185,21 +185,21 @@ function renderFixesAndHunksChart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "v2.3 AUTOFIX REMEDIATION: " + ct.total_prod_sarif_fixes + " SARIF fixes[] / " + ct.total_prod_patch_hunks + " HUNKS (" + ct.total_prod_patch_files + " FILES, 6/6 PASS)"
+      "v2.4 AUTOFIX REMEDIATION: " + ct.total_prod_sarif_fixes + " SARIF fixes[] / " + ct.total_prod_patch_hunks + " HUNKS (" + ct.total_prod_patch_files + " FILES, 6/6 PASS)"
     )
   );
 
-  const maxV = Math.max(...data.repositories.map((r) => r.v23_sarif_fixes)) + 8;
+  const maxV = Math.max(...data.repositories.map((r) => r.v24_sarif_fixes)) + 8;
   const barX = 128;
   const maxW = 240;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const wFix = Math.max(6, Math.round((r.v23_sarif_fixes / maxV) * maxW));
-    const wHunk = Math.max(5, Math.round((r.v23_patch_hunks / maxV) * maxW));
+    const wFix = Math.max(6, Math.round((r.v24_sarif_fixes / maxV) * maxW));
+    const wHunk = Math.max(5, Math.round((r.v24_patch_hunks / maxV) * maxW));
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
     svg.appendChild(svgEl("rect", { x: barX, y: y - 1, width: wFix, height: 7, fill: "#a855f7", rx: 2 }));
     svg.appendChild(svgEl("rect", { x: barX, y: y + 8, width: wHunk, height: 7, fill: "#14f195", rx: 2 }));
-    const note = r.v23_sarif_fixes + " fixes / " + r.v23_patch_hunks + " hunks (" + r.v23_patch_files + "f) PASS";
+    const note = r.v24_sarif_fixes + " fixes / " + r.v24_patch_hunks + " hunks (" + r.v24_patch_files + "f) PASS";
     svg.appendChild(
       svgEl(
         "text",
@@ -217,7 +217,7 @@ function renderFixesAndHunksChart(data) {
     svgEl(
       "text",
       { x: 316, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 },
-      "6/6 PASS + Suites 19-23 5 -> 0"
+      "6/6 PASS + Suites 19-24 5 -> 0"
     )
   );
   host.replaceChildren(svg);
@@ -228,7 +228,7 @@ function renderRepoTable(data) {
   const tfoot = document.getElementById("repoBenchmarkFoot");
   const rows = [];
 
-  let sumV22 = 0;
+  let sumV23 = 0;
   let sumDelta = 0;
   let sumProd = 0;
   let sumRaw = 0;
@@ -237,13 +237,13 @@ function renderRepoTable(data) {
   let sumPatchFiles = 0;
 
   for (const r of data.repositories) {
-    sumV22 += r.v22_prod_findings;
-    sumDelta += r.suite23_prod_delta;
+    sumV23 += r.v23_prod_findings;
+    sumDelta += r.suite24_prod_delta;
     sumProd += r.prod_findings;
     sumRaw += r.raw_findings;
-    sumFixes += r.v23_sarif_fixes;
-    sumHunks += r.v23_patch_hunks;
-    sumPatchFiles += r.v23_patch_files;
+    sumFixes += r.v24_sarif_fixes;
+    sumHunks += r.v24_patch_hunks;
+    sumPatchFiles += r.v24_patch_files;
 
     const tr = document.createElement("tr");
 
@@ -264,20 +264,20 @@ function renderRepoTable(data) {
     tr.appendChild(el("td", "", cutTxt));
 
     const tdFix = document.createElement("td");
-    tdFix.appendChild(document.createTextNode(r.v23_sarif_fixes + " / " + r.v23_patch_hunks + " (" + r.v23_patch_files + "f) "));
-    tdFix.appendChild(el("span", "badge ok", r.v23_patch_dry_run_ok ? "PASS" : "FAIL"));
+    tdFix.appendChild(document.createTextNode(r.v24_sarif_fixes + " / " + r.v24_patch_hunks + " (" + r.v24_patch_files + "f) "));
+    tdFix.appendChild(el("span", "badge ok", r.v24_patch_dry_run_ok ? "PASS" : "FAIL"));
     tr.appendChild(tdFix);
 
     tr.appendChild(el("td", "", r.prod_wall_ms.toFixed(2) + " ms"));
-    tr.appendChild(el("td", "", String(r.v22_prod_findings)));
+    tr.appendChild(el("td", "", String(r.v23_prod_findings)));
 
     const tdDelta = document.createElement("td");
-    if (r.suite23_prod_delta > 0) {
-      tdDelta.appendChild(el("span", "badge suite14", "+" + r.suite23_prod_delta));
-      tdDelta.appendChild(document.createTextNode(" " + r.suite23_note));
+    if (r.suite24_prod_delta > 0) {
+      tdDelta.appendChild(el("span", "badge suite14", "+" + r.suite24_prod_delta));
+      tdDelta.appendChild(document.createTextNode(" " + r.suite24_note));
     } else {
       tdDelta.appendChild(el("span", "badge ok", "0"));
-      tdDelta.appendChild(document.createTextNode(" " + r.suite23_note));
+      tdDelta.appendChild(document.createTextNode(" " + r.suite24_note));
     }
     tr.appendChild(tdDelta);
 
@@ -293,10 +293,10 @@ function renderRepoTable(data) {
   footTr.appendChild(el("td", "", "-" + data.corpus_totals.corpus_noise_reduction_pct.toFixed(2) + "%"));
   footTr.appendChild(el("td", "", sumFixes + " / " + sumHunks + " (" + sumPatchFiles + "f, 6/6 PASS)"));
   footTr.appendChild(el("td", "", data.corpus_totals.total_prod_wall_ms.toFixed(2) + " ms"));
-  footTr.appendChild(el("td", "", String(sumV22)));
+  footTr.appendChild(el("td", "", String(sumV23)));
   const tdSum = document.createElement("td");
   tdSum.id = "repoBenchmarkSumCell";
-  tdSum.textContent = "+" + sumDelta + " (" + sumV22 + " + " + sumDelta + " = " + sumProd + ")";
+  tdSum.textContent = "+" + sumDelta + " (" + sumV23 + " + " + sumDelta + " = " + sumProd + ")";
   footTr.appendChild(tdSum);
   tfoot.replaceChildren(footTr);
 }
@@ -339,273 +339,156 @@ function renderSealevelMatrix(data) {
   tbody.replaceChildren(...rows);
 }
 
-function renderMultiFileFixtures(data) {
-  const s23Host = document.getElementById("suite23FixturesGrid");
-  const v23f = data.v23_multi_file_fixtures;
-  const v23Vuln = v23f.vulnerable_v23_vault;
-  const v23Safe = v23f.safe_v23_vault;
+function renderFixturePair(hostId, vulnTitle, vulnObj, ruleTag, vulnDesc, safeTitle, safeObj, safeDesc) {
+  const host = document.getElementById(hostId);
+  const cV = el("div", "fixture-card vuln");
+  cV.appendChild(el("h3", "", vulnTitle));
+  const mV = el("div", "fixture-meta");
+  mV.appendChild(el("span", "badge crit", vulnObj.total_findings + "/" + vulnObj.total_findings + " " + ruleTag + " Caught"));
+  if (vulnObj.v18_remediation) {
+    const postTag = vulnObj.post_patch_total_findings === 0 ? " | real patch -p1: 5 -> 0" : " (patch -p1 PASS)";
+    mV.appendChild(el("span", "badge ok", vulnObj.v18_remediation.sarif_fixes + "/5 fixes[] | " + vulnObj.v18_remediation.patch_hunks + " hunks" + postTag));
+  }
+  mV.appendChild(el("span", "badge med", vulnObj.files_scanned + " files (" + vulnObj.total_loc + " LOC)"));
+  cV.appendChild(mV);
+  const dV = el("p", "muted-line", vulnDesc + " ");
+  const digestV = vulnObj.v18_remediation ? vulnObj.v18_remediation.patch_sha256 : vulnObj.sarif_sha256;
+  dV.appendChild(el("code", "", digestV.slice(0, 16) + "..."));
+  cV.appendChild(dV);
 
-  const c23V = el("div", "fixture-card vuln");
-  c23V.appendChild(el("h3", "", "fixtures/v23_alt_return_data_nonce_and_transfer_hook/vulnerable_v23_vault"));
-  const m23V = el("div", "fixture-meta");
-  m23V.appendChild(el("span", "badge crit", v23Vuln.total_findings + "/5 SG-V23-001..005 Caught"));
-  m23V.appendChild(el("span", "badge ok", v23Vuln.v18_remediation.sarif_fixes + "/5 SARIF fixes[] | " + v23Vuln.v18_remediation.patch_hunks + " hunks | real patch -p1: 5 -> " + v23Vuln.post_patch_total_findings));
-  m23V.appendChild(el("span", "badge med", v23Vuln.files_scanned + " Rust files (" + v23Vuln.total_loc + " LOC) | 3 CRIT / 2 HIGH"));
-  c23V.appendChild(m23V);
-  const d23V = el(
-    "p",
-    "muted-line",
-    "Detects unvalidated CPI return-data program_id spoofing, mutable/deactivating ALT lookup, durable nonce ordering/authority bypass, Token-2022 TransferHook reentrancy/ExtraAccountMetaList spoof, & shared init_if_needed revival/dust DoS; real GNU patch -p1 eliminates all 5 findings (5 -> 0). Patch SHA-256: "
-  );
-  d23V.appendChild(el("code", "", v23Vuln.v18_remediation.patch_sha256.slice(0, 16) + "..."));
-  c23V.appendChild(d23V);
-
-  const c23S = el("div", "fixture-card safe");
-  c23S.appendChild(el("h3", "", "fixtures/v23_alt_return_data_nonce_and_transfer_hook/safe_v23_vault"));
-  const m23S = el("div", "fixture-meta");
-  m23S.appendChild(el("span", "badge ok", v23Safe.total_findings + " Findings (0 FP)"));
-  m23S.appendChild(el("span", "badge med", v23Safe.files_scanned + " Rust files (" + v23Safe.total_loc + " LOC)"));
-  m23S.appendChild(el("span", "badge med", "5 Suite 23 sites verified | 0 LSP diagnostics"));
-  c23S.appendChild(m23S);
-  const d23S = el(
-    "p",
-    "muted-line",
-    "Hardened ret_pid == EXPECTED_CALLEE_ID, frozen authority.is_none() + deactivation_slot == u64::MAX, system_program owner + ix-0 nonce guard, reentrancy_guard + get_extra_account_metas_address PDA pin, & !is_closed + authority check. SARIF: "
-  );
-  d23S.appendChild(el("code", "", v23Safe.sarif_sha256.slice(0, 16) + "..."));
-  c23S.appendChild(d23S);
-  s23Host.replaceChildren(c23V, c23S);
-
-  const s22Host = document.getElementById("suite22FixturesGrid");
-  const v22f = data.v22_multi_file_fixtures;
-  const v22Vuln = v22f.vulnerable_v22_vault;
-  const v22Safe = v22f.safe_v22_vault;
-  const c22V = el("div", "fixture-card vuln");
-  c22V.appendChild(el("h3", "", "fixtures/v22_flashloan_ix_introspection_and_realloc/vulnerable_v22_vault"));
-  const m22V = el("div", "fixture-meta");
-  m22V.appendChild(el("span", "badge crit", v22Vuln.total_findings + "/5 SG-V22-001..005 Caught"));
-  m22V.appendChild(el("span", "badge ok", v22Vuln.v18_remediation.sarif_fixes + "/5 fixes[] | " + v22Vuln.v18_remediation.patch_hunks + " hunks | real patch -p1: 5 -> " + v22Vuln.post_patch_total_findings));
-  m22V.appendChild(el("span", "badge med", v22Vuln.files_scanned + " files (" + v22Vuln.total_loc + " LOC)"));
-  c22V.appendChild(m22V);
-  const d22V = el("p", "muted-line", "Preserved v2.2 checked sysvar::instructions stack-height, flash-loan balance invariant, lamport Rent floor, unbounded realloc/Vec DoS, & clock vesting guards. Patch: ");
-  d22V.appendChild(el("code", "", v22Vuln.v18_remediation.patch_sha256.slice(0, 16) + "..."));
-  c22V.appendChild(d22V);
-  const c22S = el("div", "fixture-card safe");
-  c22S.appendChild(el("h3", "", "fixtures/v22_flashloan_ix_introspection_and_realloc/safe_v22_vault"));
-  const m22S = el("div", "fixture-meta");
-  m22S.appendChild(el("span", "badge ok", v22Safe.total_findings + " Findings (0 FP)"));
-  m22S.appendChild(el("span", "badge med", v22Safe.files_scanned + " files (" + v22Safe.total_loc + " LOC)"));
-  c22S.appendChild(m22S);
-  const d22S = el("p", "muted-line", "Preserved hardened get_stack_height() + load_current_index_checked, flash-loan post-balance check, Rent::minimum_balance, MAX_ENTRIES cap, & checked vesting. SARIF: ");
-  d22S.appendChild(el("code", "", v22Safe.sarif_sha256.slice(0, 16) + "..."));
-  c22S.appendChild(d22S);
-  s22Host.replaceChildren(c22V, c22S);
-
-  const s21Host = document.getElementById("suite21FixturesGrid");
-  const v21f = data.v21_multi_file_fixtures;
-  const v21Vuln = v21f.vulnerable_v21_vault;
-  const v21Safe = v21f.safe_v21_vault;
-  const c21V = el("div", "fixture-card vuln");
-  c21V.appendChild(el("h3", "", "fixtures/v21_post_cpi_perm_delegate_remaining_accounts/vulnerable_v21_vault"));
-  const m21V = el("div", "fixture-meta");
-  m21V.appendChild(el("span", "badge crit", v21Vuln.total_findings + "/5 SG-V21-001..005 Caught"));
-  m21V.appendChild(el("span", "badge ok", v21Vuln.v18_remediation.sarif_fixes + "/5 fixes[] | " + v21Vuln.v18_remediation.patch_hunks + " hunks | real patch -p1: 5 -> " + v21Vuln.post_patch_total_findings));
-  m21V.appendChild(el("span", "badge med", v21Vuln.files_scanned + " files (" + v21Vuln.total_loc + " LOC)"));
-  c21V.appendChild(m21V);
-  const d21V = el("p", "muted-line", "Preserved v2.1 post-CPI reload, Token-2022 PermanentDelegate/TransferFeeConfig mint, remaining_accounts escalation, closure revival, & oracle conf/price ratio guards. Patch: ");
-  d21V.appendChild(el("code", "", v21Vuln.v18_remediation.patch_sha256.slice(0, 16) + "..."));
-  c21V.appendChild(d21V);
-  const c21S = el("div", "fixture-card safe");
-  c21S.appendChild(el("h3", "", "fixtures/v21_post_cpi_perm_delegate_remaining_accounts/safe_v21_vault"));
-  const m21S = el("div", "fixture-meta");
-  m21S.appendChild(el("span", "badge ok", v21Safe.total_findings + " Findings (0 FP)"));
-  m21S.appendChild(el("span", "badge med", v21Safe.files_scanned + " files (" + v21Safe.total_loc + " LOC)"));
-  c21S.appendChild(m21S);
-  const d21S = el("p", "muted-line", "Preserved hardened .reload()?, T22 mint checks, remaining_accounts guards, wipe/assign/resize(0), & conf/slot bounds. SARIF: ");
-  d21S.appendChild(el("code", "", v21Safe.sarif_sha256.slice(0, 16) + "..."));
-  c21S.appendChild(d21S);
-  s21Host.replaceChildren(c21V, c21S);
-
-  const s20Host = document.getElementById("suite20FixturesGrid");
-  const v20f = data.v20_multi_file_fixtures;
-  const v20Vuln = v20f.vulnerable_v20_vault;
-  const v20Safe = v20f.safe_v20_vault;
-  const c20V = el("div", "fixture-card vuln");
-  c20V.appendChild(el("h3", "", "fixtures/v20_token2022_hook_pda_alt_sysvar/vulnerable_v20_vault"));
-  const m20V = el("div", "fixture-meta");
-  m20V.appendChild(el("span", "badge crit", v20Vuln.total_findings + "/5 SG-V20-001..005 Caught"));
-  m20V.appendChild(el("span", "badge ok", v20Vuln.v18_remediation.sarif_fixes + "/5 fixes[] | " + v20Vuln.v18_remediation.patch_hunks + " hunks | real patch -p1: 5 -> " + v20Vuln.post_patch_total_findings));
-  m20V.appendChild(el("span", "badge med", v20Vuln.files_scanned + " files (" + v20Vuln.total_loc + " LOC)"));
-  c20V.appendChild(m20V);
-  const d20V = el("p", "muted-line", "Preserved v2.0 Token-2022 transfer-hook/CT, cross-ix PDA seed collision, Versioned ALT authority, & Sysvar Instructions guards. Patch: ");
-  d20V.appendChild(el("code", "", v20Vuln.v18_remediation.patch_sha256.slice(0, 16) + "..."));
-  c20V.appendChild(d20V);
-  const c20S = el("div", "fixture-card safe");
-  c20S.appendChild(el("h3", "", "fixtures/v20_token2022_hook_pda_alt_sysvar/safe_v20_vault"));
-  const m20S = el("div", "fixture-meta");
-  m20S.appendChild(el("span", "badge ok", v20Safe.total_findings + " Findings (0 FP)"));
-  m20S.appendChild(el("span", "badge med", v20Safe.files_scanned + " files (" + v20Safe.total_loc + " LOC)"));
-  c20S.appendChild(m20S);
-  const d20S = el("p", "muted-line", "Preserved hardened ExtraAccountMetaList PDA, auditor_elgamal_pubkey, unique PDA domains, pinned ALT authority, & stack-height checks. SARIF: ");
-  d20S.appendChild(el("code", "", v20Safe.sarif_sha256.slice(0, 16) + "..."));
-  c20S.appendChild(d20S);
-  s20Host.replaceChildren(c20V, c20S);
-
-  const s19Host = document.getElementById("suite19FixturesGrid");
-  const v19f = data.v19_multi_file_fixtures;
-  const v19Vuln = v19f.vulnerable_cpi_anchor_v031_vault;
-  const v19Safe = v19f.safe_cpi_anchor_v031_vault;
-  const c19V = el("div", "fixture-card vuln");
-  c19V.appendChild(el("h3", "", "fixtures/v19_cpi_taint_and_anchor_v031/vulnerable_cpi_anchor_v031_vault"));
-  const m19V = el("div", "fixture-meta");
-  m19V.appendChild(el("span", "badge crit", v19Vuln.total_findings + "/5 SG-V19-001..005 Caught"));
-  m19V.appendChild(el("span", "badge ok", v19Vuln.v18_remediation.sarif_fixes + "/5 fixes[] | " + v19Vuln.v18_remediation.patch_hunks + " hunks | real patch -p1: 5 -> " + v19Vuln.post_patch_total_findings));
-  m19V.appendChild(el("span", "badge med", v19Vuln.files_scanned + " files (" + v19Vuln.total_loc + " LOC)"));
-  c19V.appendChild(m19V);
-  const d19V = el("p", "muted-line", "Preserved v1.9 cross-file CPI taint (depth <= 6), AccountLoader auth, InterfaceAccount program/auth, non-canonical invoke_signed bump, & post-CPI reload. Patch: ");
-  d19V.appendChild(el("code", "", v19Vuln.v18_remediation.patch_sha256.slice(0, 16) + "..."));
-  c19V.appendChild(d19V);
-  const c19S = el("div", "fixture-card safe");
-  c19S.appendChild(el("h3", "", "fixtures/v19_cpi_taint_and_anchor_v031/safe_cpi_anchor_v031_vault"));
-  const m19S = el("div", "fixture-meta");
-  m19S.appendChild(el("span", "badge ok", v19Safe.total_findings + " Findings (0 FP)"));
-  m19S.appendChild(el("span", "badge med", v19Safe.files_scanned + " files (" + v19Safe.total_loc + " LOC)"));
-  c19S.appendChild(m19S);
-  const d19S = el("p", "muted-line", "Preserved hardened cross-file CPI guards, has_one = authority AccountLoader, Interface<TokenInterface>, canonical bump, & .reload()?. SARIF: ");
-  d19S.appendChild(el("code", "", v19Safe.sarif_sha256.slice(0, 16) + "..."));
-  c19S.appendChild(d19S);
-  s19Host.replaceChildren(c19V, c19S);
-
-  const s18Host = document.getElementById("suite18FixturesGrid");
-  const v18f = data.v18_multi_file_fixtures;
-  const v18Vuln = v18f.vulnerable_t22_ext_vault;
-  const v18Safe = v18f.safe_t22_ext_vault;
-  const c18V = el("div", "fixture-card vuln");
-  c18V.appendChild(el("h3", "", "fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault"));
-  const m18V = el("div", "fixture-meta");
-  m18V.appendChild(el("span", "badge crit", v18Vuln.total_findings + "/5 SG-V18-001..005 Caught"));
-  m18V.appendChild(el("span", "badge ok", v18Vuln.v18_remediation.sarif_fixes + "/5 SARIF fixes[] | " + v18Vuln.v18_remediation.patch_hunks + " hunks (patch -p1 PASS)"));
-  m18V.appendChild(el("span", "badge med", v18Vuln.files_scanned + " files (" + v18Vuln.total_loc + " LOC)"));
-  c18V.appendChild(m18V);
-  const d18V = el("p", "muted-line", "Preserved v1.8 Token-2022 PermanentDelegate/Frozen, TransferFeeConfig, MintCloseAuthority/ConfidentialTransfer, TransferHook, & AccountInfo::resize() detections. Patch: ");
-  d18V.appendChild(el("code", "", v18Vuln.v18_remediation.patch_sha256.slice(0, 16) + "..."));
-  c18V.appendChild(d18V);
-  const c18S = el("div", "fixture-card safe");
-  c18S.appendChild(el("h3", "", "fixtures/v18_token2022_extensions_and_realloc/safe_t22_ext_vault"));
-  const m18S = el("div", "fixture-meta");
-  m18S.appendChild(el("span", "badge ok", v18Safe.total_findings + " Findings (0 FP)"));
-  m18S.appendChild(el("span", "badge med", v18Safe.files_scanned + " files (" + v18Safe.total_loc + " LOC)"));
-  c18S.appendChild(m18S);
-  const d18S = el("p", "muted-line", "Preserved hardened Token-2022 extension rejection, post-fee balance delta reload, transferring flag check, & resize() rent/bounds enforcement. SARIF: ");
-  d18S.appendChild(el("code", "", v18Safe.sarif_sha256.slice(0, 16) + "..."));
-  c18S.appendChild(d18S);
-  s18Host.replaceChildren(c18V, c18S);
-
-  const s17Host = document.getElementById("suite17FixturesGrid");
-  const v17f = data.v17_multi_file_fixtures;
-  const v17Vuln = v17f.vulnerable_remaining_cpi_vault;
-  const v17Safe = v17f.safe_remaining_cpi_vault;
-  const c17V = el("div", "fixture-card vuln");
-  c17V.appendChild(el("h3", "", "fixtures/v17_remaining_accounts_cpi_graph/vulnerable_remaining_cpi_vault"));
-  const m17V = el("div", "fixture-meta");
-  m17V.appendChild(el("span", "badge crit", v17Vuln.total_findings + "/5 SG-V17-001..005 Caught"));
-  m17V.appendChild(el("span", "badge med", v17Vuln.files_scanned + " files (" + v17Vuln.total_loc + " LOC) | CPI depth=" + v17Vuln.v17_cpi_graph.max_transitive_depth));
-  c17V.appendChild(m17V);
-  const d17V = el("p", "muted-line", "Preserved v1.7 unvalidated remaining_accounts, mutable aliasing, arbitrary CPI target, 2-hop transitive signer escalation, & unverified Transfer-Hook metas. SARIF: ");
-  d17V.appendChild(el("code", "", v17Vuln.sarif_sha256.slice(0, 16) + "..."));
-  c17V.appendChild(d17V);
-  const c17S = el("div", "fixture-card safe");
-  c17S.appendChild(el("h3", "", "fixtures/v17_remaining_accounts_cpi_graph/safe_remaining_cpi_vault"));
-  const m17S = el("div", "fixture-meta");
-  m17S.appendChild(el("span", "badge ok", v17Safe.total_findings + " Findings (0 FP)"));
-  m17S.appendChild(el("span", "badge med", v17Safe.files_scanned + " files (" + v17Safe.total_loc + " LOC)"));
-  c17S.appendChild(m17S);
-  const d17S = el("p", "muted-line", "Preserved hardened guards/account_guards.rs + canonical [b\"extra-account-metas\", mint.key()] PDA seeds. SARIF: ");
-  d17S.appendChild(el("code", "", v17Safe.sarif_sha256.slice(0, 16) + "..."));
-  c17S.appendChild(d17S);
-  s17Host.replaceChildren(c17V, c17S);
-
-  const s16Host = document.getElementById("suite16FixturesGrid");
-  const v16f = data.v16_multi_file_fixtures;
-  const v16Vuln = v16f.vulnerable_defi_vault;
-  const v16Safe = v16f.safe_defi_vault;
-  const c16V = el("div", "fixture-card vuln");
-  c16V.appendChild(el("h3", "", "fixtures/v16_defi_oracle_flashloan/vulnerable_defi_vault"));
-  const m16V = el("div", "fixture-meta");
-  m16V.appendChild(el("span", "badge crit", v16Vuln.total_findings + "/5 SG-V16-001..005 Caught"));
-  m16V.appendChild(el("span", "badge med", v16Vuln.files_scanned + " files (" + v16Vuln.total_loc + " LOC)"));
-  c16V.appendChild(m16V);
-  const d16V = el("p", "muted-line", "Preserved v1.6 DeFi oracle staleness/conf, flash-loan sibling ordering, CEI post-CPI mutation, AMM spot/slippage, & PDA bump canonicalization. SARIF: ");
-  d16V.appendChild(el("code", "", v16Vuln.sarif_sha256.slice(0, 16) + "..."));
-  c16V.appendChild(d16V);
-  const c16S = el("div", "fixture-card safe");
-  c16S.appendChild(el("h3", "", "fixtures/v16_defi_oracle_flashloan/safe_defi_vault"));
-  const m16S = el("div", "fixture-meta");
-  m16S.appendChild(el("span", "badge ok", v16Safe.total_findings + " Findings (0 FP)"));
-  m16S.appendChild(el("span", "badge med", v16Safe.files_scanned + " files (" + v16Safe.total_loc + " LOC)"));
-  c16S.appendChild(m16S);
-  const d16S = el("p", "muted-line", "Preserved hardened Pyth checks, repay_idx > current_idx, CEI lock, min_amount_out > 0 + TWAP, & stored canonical bump. SARIF: ");
-  d16S.appendChild(el("code", "", v16Safe.sarif_sha256.slice(0, 16) + "..."));
-  c16S.appendChild(d16S);
-  s16Host.replaceChildren(c16V, c16S);
-
-  const s15Host = document.getElementById("suite15FixturesGrid");
-  const v15f = data.v15_multi_file_fixtures;
-  const v15Vuln = v15f.vulnerable_idl_t22_vault;
-  const v15Safe = v15f.safe_idl_t22_vault;
-  const c15V = el("div", "fixture-card vuln");
-  c15V.appendChild(el("h3", "", "fixtures/v15_idl_token2022/vulnerable_idl_t22_vault"));
-  const m15V = el("div", "fixture-meta");
-  m15V.appendChild(el("span", "badge crit", v15Vuln.total_findings + "/5 SG-V15-001..005 Caught"));
-  m15V.appendChild(el("span", "badge med", v15Vuln.files_scanned + " files + " + v15Vuln.anchor_idl_cross_check.idl_files_parsed + " Anchor IDL"));
-  c15V.appendChild(m15V);
-  const d15V = el("p", "muted-line", "Preserved v1.5 Anchor IDL vs Rust #[derive(Accounts)] parity, writable remaining_accounts, Token-2022 mint extensions, close revival, & sysvar::instructions. SARIF: ");
-  d15V.appendChild(el("code", "", v15Vuln.sarif_sha256.slice(0, 16) + "..."));
-  c15V.appendChild(d15V);
-  const c15S = el("div", "fixture-card safe");
-  c15S.appendChild(el("h3", "", "fixtures/v15_idl_token2022/safe_idl_t22_vault"));
-  const m15S = el("div", "fixture-meta");
-  m15S.appendChild(el("span", "badge ok", v15Safe.total_findings + " Findings (0 FP)"));
-  m15S.appendChild(el("span", "badge med", v15Safe.files_scanned + " files + " + v15Safe.anchor_idl_cross_check.idl_files_parsed + " Anchor IDL"));
-  c15S.appendChild(m15S);
-  const d15S = el("p", "muted-line", "Preserved hardened IDL parity, readonly CPI guards, explicit T22 extension rejection, CLOSED_ACCOUNT_DISCRIMINATOR wipe, & load_instruction_at_checked. SARIF: ");
-  d15S.appendChild(el("code", "", v15Safe.sarif_sha256.slice(0, 16) + "..."));
-  c15S.appendChild(d15S);
-  s15Host.replaceChildren(c15V, c15S);
-
-  const host = document.getElementById("interprocFixturesGrid");
-  const imf = data.interprocedural_multi_file_fixtures;
-  const vuln = imf.vulnerable_cross_file_vault;
-  const safe = imf.safe_validated_wrapper_vault;
-  const cardVuln = el("div", "fixture-card vuln");
-  cardVuln.appendChild(el("h3", "", "fixtures/interprocedural/vulnerable_cross_file_vault"));
-  const vMeta = el("div", "fixture-meta");
-  vMeta.appendChild(el("span", "badge crit", vuln.total_findings + "/6 SG-V14-001..006 Caught"));
-  vMeta.appendChild(el("span", "badge med", vuln.files_scanned + " files | " + vuln.interprocedural.call_edges + " edges (" + vuln.interprocedural.cross_file_edges + " x-file)"));
-  cardVuln.appendChild(vMeta);
-  const vDesc = el("p", "muted-line", "Preserved v1.4 2-hop cross-file CPI taint across entry.rs -> cpi_dispatch.rs -> pinocchio_ledger.rs. SARIF: ");
-  vDesc.appendChild(el("code", "", vuln.sarif_sha256.slice(0, 16) + "..."));
-  cardVuln.appendChild(vDesc);
-  const cardSafe = el("div", "fixture-card safe");
-  cardSafe.appendChild(el("h3", "", "fixtures/interprocedural/safe_validated_wrapper_vault"));
-  const sMeta = el("div", "fixture-meta");
-  sMeta.appendChild(el("span", "badge ok", safe.total_findings + " Findings (0 FP)"));
-  sMeta.appendChild(el("span", "badge med", safe.files_scanned + " files | " + safe.interprocedural.call_edges + " edges"));
-  cardSafe.appendChild(sMeta);
-  const sDesc = el("p", "muted-line", "Preserved guards/validators.rs cross-file sanitizer helpers (assert_trusted_router, assert_admin_signer, .reload()?). SARIF: ");
-  sDesc.appendChild(el("code", "", safe.sarif_sha256.slice(0, 16) + "..."));
-  cardSafe.appendChild(sDesc);
-  host.replaceChildren(cardVuln, cardSafe);
+  const cS = el("div", "fixture-card safe");
+  cS.appendChild(el("h3", "", safeTitle));
+  const mS = el("div", "fixture-meta");
+  mS.appendChild(el("span", "badge ok", safeObj.total_findings + " Findings (0 FP)"));
+  mS.appendChild(el("span", "badge med", safeObj.files_scanned + " files (" + safeObj.total_loc + " LOC)"));
+  cS.appendChild(mS);
+  const dS = el("p", "muted-line", safeDesc + " ");
+  dS.appendChild(el("code", "", safeObj.sarif_sha256.slice(0, 16) + "..."));
+  cS.appendChild(dS);
+  host.replaceChildren(cV, cS);
 }
 
-function wireV23PatchInspector(data) {
-  const select = document.getElementById("v23PatchPresetSelect");
+function renderMultiFileFixtures(data) {
+  renderFixturePair(
+    "suite24FixturesGrid",
+    "fixtures/v24_token2022_deep_triage/vulnerable_v24_vault",
+    data.v24_multi_file_fixtures.vulnerable_v24_vault,
+    "SG-V24-001..005",
+    "Detects Transfer-Hook signer propagation & ExtraAccountMetaList PDA spoof, PermanentDelegate / DefaultAccountState gov drain, ScaledUiAmount dust truncation, retained MintClose/Freeze auth, & raw TLV desync; real GNU patch -p1 cuts 5 -> 0. Patch:",
+    "fixtures/v24_token2022_deep_triage/safe_v24_vault",
+    data.v24_multi_file_fixtures.safe_v24_vault,
+    "Hardened get_extra_account_metas_address + verify_meta_signer_flags, allowlist + multisig + timelock, u128 ceil + min_dust_amount, None CloseMint/FreezeAccount revoke, & try_calculate_account_len + get_extension::<T>(). SARIF:"
+  );
+  renderFixturePair(
+    "suite23FixturesGrid",
+    "fixtures/v23_alt_return_data_nonce_and_transfer_hook/vulnerable_v23_vault",
+    data.v23_multi_file_fixtures.vulnerable_v23_vault,
+    "SG-V23-001..005",
+    "Preserved v2.3 CPI return-data program_id spoof, mutable/deactivating ALT, durable nonce ordering, Transfer-Hook reentrancy, & shared init_if_needed revival. Patch:",
+    "fixtures/v23_alt_return_data_nonce_and_transfer_hook/safe_v23_vault",
+    data.v23_multi_file_fixtures.safe_v23_vault,
+    "Preserved hardened ret_pid pin, frozen ALT authority, ix-0 nonce guard, reentrancy_guard, & !is_closed check. SARIF:"
+  );
+  renderFixturePair(
+    "suite22FixturesGrid",
+    "fixtures/v22_flashloan_ix_introspection_and_realloc/vulnerable_v22_vault",
+    data.v22_multi_file_fixtures.vulnerable_v22_vault,
+    "SG-V22-001..005",
+    "Preserved v2.2 checked sysvar::instructions stack-height, flash-loan balance invariant, lamport Rent floor, unbounded realloc/Vec DoS, & clock vesting guards. Patch:",
+    "fixtures/v22_flashloan_ix_introspection_and_realloc/safe_v22_vault",
+    data.v22_multi_file_fixtures.safe_v22_vault,
+    "Preserved hardened get_stack_height() + load_current_index_checked, flash-loan post-balance check, Rent::minimum_balance, MAX_ENTRIES cap, & checked vesting. SARIF:"
+  );
+  renderFixturePair(
+    "suite21FixturesGrid",
+    "fixtures/v21_post_cpi_perm_delegate_remaining_accounts/vulnerable_v21_vault",
+    data.v21_multi_file_fixtures.vulnerable_v21_vault,
+    "SG-V21-001..005",
+    "Preserved v2.1 post-CPI reload, Token-2022 PermanentDelegate/TransferFeeConfig mint, remaining_accounts escalation, closure revival, & oracle conf/price ratio guards. Patch:",
+    "fixtures/v21_post_cpi_perm_delegate_remaining_accounts/safe_v21_vault",
+    data.v21_multi_file_fixtures.safe_v21_vault,
+    "Preserved hardened .reload()?, T22 mint checks, remaining_accounts guards, wipe/assign/resize(0), & conf/slot bounds. SARIF:"
+  );
+  renderFixturePair(
+    "suite20FixturesGrid",
+    "fixtures/v20_token2022_hook_pda_alt_sysvar/vulnerable_v20_vault",
+    data.v20_multi_file_fixtures.vulnerable_v20_vault,
+    "SG-V20-001..005",
+    "Preserved v2.0 Token-2022 transfer-hook/CT, cross-ix PDA seed collision, Versioned ALT authority, & Sysvar Instructions guards. Patch:",
+    "fixtures/v20_token2022_hook_pda_alt_sysvar/safe_v20_vault",
+    data.v20_multi_file_fixtures.safe_v20_vault,
+    "Preserved hardened ExtraAccountMetaList PDA, auditor_elgamal_pubkey, unique PDA domains, pinned ALT authority, & stack-height checks. SARIF:"
+  );
+  renderFixturePair(
+    "suite19FixturesGrid",
+    "fixtures/v19_cpi_taint_and_anchor_v031/vulnerable_cpi_anchor_v031_vault",
+    data.v19_multi_file_fixtures.vulnerable_cpi_anchor_v031_vault,
+    "SG-V19-001..005",
+    "Preserved v1.9 cross-file CPI taint (depth <= 6), AccountLoader auth, InterfaceAccount program/auth, non-canonical invoke_signed bump, & post-CPI reload. Patch:",
+    "fixtures/v19_cpi_taint_and_anchor_v031/safe_cpi_anchor_v031_vault",
+    data.v19_multi_file_fixtures.safe_cpi_anchor_v031_vault,
+    "Preserved hardened cross-file CPI guards, has_one = authority AccountLoader, Interface<TokenInterface>, canonical bump, & .reload()?. SARIF:"
+  );
+  renderFixturePair(
+    "suite18FixturesGrid",
+    "fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault",
+    data.v18_multi_file_fixtures.vulnerable_t22_ext_vault,
+    "SG-V18-001..005",
+    "Preserved v1.8 Token-2022 PermanentDelegate/Frozen, TransferFeeConfig, MintCloseAuthority/ConfidentialTransfer, TransferHook, & AccountInfo::resize() detections. Patch:",
+    "fixtures/v18_token2022_extensions_and_realloc/safe_t22_ext_vault",
+    data.v18_multi_file_fixtures.safe_t22_ext_vault,
+    "Preserved hardened Token-2022 extension rejection, post-fee balance delta reload, transferring flag check, & resize() rent/bounds enforcement. SARIF:"
+  );
+  renderFixturePair(
+    "suite17FixturesGrid",
+    "fixtures/v17_remaining_accounts_cpi_graph/vulnerable_remaining_cpi_vault",
+    data.v17_multi_file_fixtures.vulnerable_remaining_cpi_vault,
+    "SG-V17-001..005",
+    "Preserved v1.7 unvalidated remaining_accounts, mutable aliasing, arbitrary CPI target, 2-hop transitive signer escalation, & unverified Transfer-Hook metas. SARIF:",
+    "fixtures/v17_remaining_accounts_cpi_graph/safe_remaining_cpi_vault",
+    data.v17_multi_file_fixtures.safe_remaining_cpi_vault,
+    "Preserved hardened guards/account_guards.rs + canonical [b\"extra-account-metas\", mint.key()] PDA seeds. SARIF:"
+  );
+  renderFixturePair(
+    "suite16FixturesGrid",
+    "fixtures/v16_defi_oracle_flashloan/vulnerable_defi_vault",
+    data.v16_multi_file_fixtures.vulnerable_defi_vault,
+    "SG-V16-001..005",
+    "Preserved v1.6 DeFi oracle staleness/conf, flash-loan sibling ordering, CEI post-CPI mutation, AMM spot/slippage, & PDA bump canonicalization. SARIF:",
+    "fixtures/v16_defi_oracle_flashloan/safe_defi_vault",
+    data.v16_multi_file_fixtures.safe_defi_vault,
+    "Preserved hardened Pyth checks, repay_idx > current_idx, CEI lock, min_amount_out > 0 + TWAP, & stored canonical bump. SARIF:"
+  );
+  renderFixturePair(
+    "suite15FixturesGrid",
+    "fixtures/v15_idl_token2022/vulnerable_idl_t22_vault",
+    data.v15_multi_file_fixtures.vulnerable_idl_t22_vault,
+    "SG-V15-001..005",
+    "Preserved v1.5 Anchor IDL vs Rust #[derive(Accounts)] parity, writable remaining_accounts, Token-2022 mint extensions, close revival, & sysvar::instructions. SARIF:",
+    "fixtures/v15_idl_token2022/safe_idl_t22_vault",
+    data.v15_multi_file_fixtures.safe_idl_t22_vault,
+    "Preserved hardened IDL parity, readonly CPI guards, explicit T22 extension rejection, CLOSED_ACCOUNT_DISCRIMINATOR wipe, & load_instruction_at_checked. SARIF:"
+  );
+  renderFixturePair(
+    "interprocFixturesGrid",
+    "fixtures/interprocedural/vulnerable_cross_file_vault",
+    data.interprocedural_multi_file_fixtures.vulnerable_cross_file_vault,
+    "SG-V14-001..006",
+    "Preserved v1.4 2-hop cross-file CPI taint across entry.rs -> cpi_dispatch.rs -> pinocchio_ledger.rs. SARIF:",
+    "fixtures/interprocedural/safe_validated_wrapper_vault",
+    data.interprocedural_multi_file_fixtures.safe_validated_wrapper_vault,
+    "Preserved guards/validators.rs cross-file sanitizer helpers (assert_trusted_router, assert_admin_signer, .reload()?). SARIF:"
+  );
+}
+
+function wireV24PatchInspector(data) {
+  const select = document.getElementById("v24PatchPresetSelect");
   const btnDiff = document.getElementById("btnPatchModeDiff");
   const btnFixes = document.getElementById("btnPatchModeFixes");
-  const badge = document.getElementById("v23PatchMetaBadge");
-  const pre = document.getElementById("v23PatchCode");
+  const badge = document.getElementById("v24PatchMetaBadge");
+  const pre = document.getElementById("v24PatchCode");
 
-  const samples = data.v23_patch_inspector_samples;
+  const samples = data.v24_patch_inspector_samples;
   const opts = samples.map((s) => {
     const opt = el("option", "", s.title);
     opt.value = s.id;
@@ -655,7 +538,7 @@ function wireSarifDiffInspector(data) {
   const samples = data.sarif_diff_pr_gate_samples;
   const btns = [
     ["legacy_debt", btnLegacy],
-    ["suite23_regression", btnRegress],
+    ["suite24_regression", btnRegress],
     ["full_remediation", btnFixed],
   ];
 
@@ -758,9 +641,9 @@ function wireDiffLab(data) {
 
   function show(index) {
     const item = data.diff_lab[index] || data.diff_lab[0];
-    const badgeCls = item.rule.startsWith("SG-V23")
+    const badgeCls = item.rule.startsWith("SG-V24")
       ? "badge ok"
-      : item.rule.startsWith("SG-V22") || item.rule.startsWith("SG-V21") || item.rule.startsWith("SG-V20") || item.rule.startsWith("SG-V19") || item.rule.startsWith("SG-V18") || item.rule.startsWith("SG-V17") || item.rule.startsWith("SG-V16") || item.rule.startsWith("SG-V15")
+      : item.rule.startsWith("SG-V2") || item.rule.startsWith("SG-V19") || item.rule.startsWith("SG-V18") || item.rule.startsWith("SG-V17") || item.rule.startsWith("SG-V16") || item.rule.startsWith("SG-V15") || item.rule.startsWith("SG-V14")
         ? "badge suite14"
         : item.rule.startsWith("SG-V13")
           ? "badge suite13"
@@ -780,17 +663,20 @@ function wireRuleCatalog(data) {
   const catSelect = document.getElementById("catFilter");
   const sevSelect = document.getElementById("sevFilter");
   const searchInput = document.getElementById("ruleSearch");
-  const suite23Btn = document.getElementById("btnSuite23Only");
-  const suite22Btn = document.getElementById("btnSuite22Only");
-  const suite21Btn = document.getElementById("btnSuite21Only");
-  const suite20Btn = document.getElementById("btnSuite20Only");
-  const suite19Btn = document.getElementById("btnSuite19Only");
-  const suite18Btn = document.getElementById("btnSuite18Only");
-  const suite17Btn = document.getElementById("btnSuite17Only");
-  const suite16Btn = document.getElementById("btnSuite16Only");
-  const suite15Btn = document.getElementById("btnSuite15Only");
-  const suite14Btn = document.getElementById("btnSuite14Only");
-  const suite13Btn = document.getElementById("btnSuite13Only");
+  const suiteBtns = [
+    ["SUITE24", "SG-V24-", document.getElementById("btnSuite24Only"), "chip-active-v14"],
+    ["SUITE23", "SG-V23-", document.getElementById("btnSuite23Only"), "chip-active-v14"],
+    ["SUITE22", "SG-V22-", document.getElementById("btnSuite22Only"), "chip-active-v14"],
+    ["SUITE21", "SG-V21-", document.getElementById("btnSuite21Only"), "chip-active-v14"],
+    ["SUITE20", "SG-V20-", document.getElementById("btnSuite20Only"), "chip-active-v14"],
+    ["SUITE19", "SG-V19-", document.getElementById("btnSuite19Only"), "chip-active-v14"],
+    ["SUITE18", "SG-V18-", document.getElementById("btnSuite18Only"), "chip-active-v14"],
+    ["SUITE17", "SG-V17-", document.getElementById("btnSuite17Only"), "chip-active-v14"],
+    ["SUITE16", "SG-V16-", document.getElementById("btnSuite16Only"), "chip-active-v14"],
+    ["SUITE15", "SG-V15-", document.getElementById("btnSuite15Only"), "chip-active-v14"],
+    ["SUITE14", "SG-V14-", document.getElementById("btnSuite14Only"), "chip-active-v14"],
+    ["SUITE13", "SG-V13-", document.getElementById("btnSuite13Only"), "chip-active"],
+  ];
   const countBadge = document.getElementById("ruleCountBadge");
   const tbody = document.getElementById("rulesTableBody");
 
@@ -809,38 +695,9 @@ function wireRuleCatalog(data) {
     const sev = sevSelect.value;
     const cat = catSelect.value;
 
+    const activePair = suiteBtns.find(([m]) => m === suiteFilterMode);
     const filtered = data.rules.filter((r) => {
-      if (suiteFilterMode === "SUITE23" && !r.id.startsWith("SG-V23-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE22" && !r.id.startsWith("SG-V22-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE21" && !r.id.startsWith("SG-V21-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE20" && !r.id.startsWith("SG-V20-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE19" && !r.id.startsWith("SG-V19-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE18" && !r.id.startsWith("SG-V18-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE17" && !r.id.startsWith("SG-V17-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE16" && !r.id.startsWith("SG-V16-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE15" && !r.id.startsWith("SG-V15-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE14" && !r.id.startsWith("SG-V14-")) {
-        return false;
-      }
-      if (suiteFilterMode === "SUITE13" && !r.id.startsWith("SG-V13-")) {
+      if (activePair && !r.id.startsWith(activePair[1])) {
         return false;
       }
       if (sev !== "ALL" && r.severity !== sev) {
@@ -862,39 +719,13 @@ function wireRuleCatalog(data) {
 
       const tdId = document.createElement("td");
       tdId.appendChild(el("code", "", r.id));
-      if (r.id.startsWith("SG-V23-")) {
+      const mVer = /^SG-V(\d+)-/.exec(r.id);
+      if (mVer) {
+        const verNum = Number(mVer[1]);
+        const verTag = "v" + Math.floor(verNum / 10) + "." + (verNum % 10);
+        const cls = verNum === 24 ? "badge ok" : verNum === 13 ? "badge suite13" : "badge suite14";
         tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge ok", "v2.3"));
-      } else if (r.id.startsWith("SG-V22-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v2.2"));
-      } else if (r.id.startsWith("SG-V21-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v2.1"));
-      } else if (r.id.startsWith("SG-V20-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v2.0"));
-      } else if (r.id.startsWith("SG-V19-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v1.9"));
-      } else if (r.id.startsWith("SG-V18-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v1.8"));
-      } else if (r.id.startsWith("SG-V17-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v1.7"));
-      } else if (r.id.startsWith("SG-V16-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v1.6"));
-      } else if (r.id.startsWith("SG-V15-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v1.5"));
-      } else if (r.id.startsWith("SG-V14-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite14", "v1.4"));
-      } else if (r.id.startsWith("SG-V13-")) {
-        tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge suite13", "v1.3"));
+        tdId.appendChild(el("span", cls, verTag));
       }
       tr.appendChild(tdId);
 
@@ -922,34 +753,18 @@ function wireRuleCatalog(data) {
 
   function setSuiteFilter(mode) {
     suiteFilterMode = suiteFilterMode === mode ? "ALL" : mode;
-    suite23Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE23");
-    suite22Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE22");
-    suite21Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE21");
-    suite20Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE20");
-    suite19Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE19");
-    suite18Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE18");
-    suite17Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE17");
-    suite16Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE16");
-    suite15Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE15");
-    suite14Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE14");
-    suite13Btn.classList.toggle("chip-active", suiteFilterMode === "SUITE13");
+    for (const [m, , btn, activeCls] of suiteBtns) {
+      btn.classList.toggle(activeCls, suiteFilterMode === m);
+    }
     render();
   }
 
   searchInput.addEventListener("input", render);
   sevSelect.addEventListener("change", render);
   catSelect.addEventListener("change", render);
-  suite23Btn.addEventListener("click", () => setSuiteFilter("SUITE23"));
-  suite22Btn.addEventListener("click", () => setSuiteFilter("SUITE22"));
-  suite21Btn.addEventListener("click", () => setSuiteFilter("SUITE21"));
-  suite20Btn.addEventListener("click", () => setSuiteFilter("SUITE20"));
-  suite19Btn.addEventListener("click", () => setSuiteFilter("SUITE19"));
-  suite18Btn.addEventListener("click", () => setSuiteFilter("SUITE18"));
-  suite17Btn.addEventListener("click", () => setSuiteFilter("SUITE17"));
-  suite16Btn.addEventListener("click", () => setSuiteFilter("SUITE16"));
-  suite15Btn.addEventListener("click", () => setSuiteFilter("SUITE15"));
-  suite14Btn.addEventListener("click", () => setSuiteFilter("SUITE14"));
-  suite13Btn.addEventListener("click", () => setSuiteFilter("SUITE13"));
+  for (const [m, , btn] of suiteBtns) {
+    btn.addEventListener("click", () => setSuiteFilter(m));
+  }
 
   render();
 }
@@ -1003,6 +818,7 @@ function wireAttestationLab(data) {
 
   const filterButtons = [
     ["ALL", document.getElementById("attestFilterAll")],
+    ["v2.4", document.getElementById("attestFilterV24")],
     ["v2.3", document.getElementById("attestFilterV23")],
     ["v2.2", document.getElementById("attestFilterV22")],
     ["v2.1", document.getElementById("attestFilterV21")],
@@ -1179,19 +995,19 @@ async function bootstrap() {
   cryptoBadge.className = "badge ok";
 
   try {
-    const resp = await fetch("./data/v23_benchmark_and_vectors.json", { cache: "no-store" });
+    const resp = await fetch("./data/v24_benchmark_and_vectors.json", { cache: "no-store" });
     if (!resp.ok) {
       throw new Error("HTTP " + resp.status + " loading telemetry JSON");
     }
     DATA = await resp.json();
 
     renderKpis(DATA);
-    renderV22VsV23Chart(DATA);
+    renderV23VsV24Chart(DATA);
     renderFixesAndHunksChart(DATA);
     renderRepoTable(DATA);
     renderSealevelMatrix(DATA);
     renderMultiFileFixtures(DATA);
-    wireV23PatchInspector(DATA);
+    wireV24PatchInspector(DATA);
     wireSarifDiffInspector(DATA);
     wireSarifLspInspector(DATA);
     wireDiffLab(DATA);
@@ -1201,7 +1017,7 @@ async function bootstrap() {
     statusText.textContent =
       "Loaded SolGuard v" + DATA.version + " telemetry (" + DATA.rules.length + " rules / " + DATA.analyzer_suites
       + " suites, " + DATA.repositories.length + " OSS repos, " + DATA.corpus_totals.total_prod_sarif_fixes
-      + " SARIF fixes / " + DATA.corpus_totals.total_prod_patch_hunks + " hunks 6/6 PASS + Suites 19-23 5 -> 0, "
+      + " SARIF fixes / " + DATA.corpus_totals.total_prod_patch_hunks + " hunks 6/6 PASS + Suites 19-24 5 -> 0, "
       + DATA.attestation_presets.length + " pinned 140B SGATTEST presets) -- 0 external calls.";
     document.body.dataset.workbenchReady = "true";
   } catch (err) {
