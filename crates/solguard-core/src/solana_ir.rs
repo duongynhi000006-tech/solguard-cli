@@ -71,6 +71,7 @@ pub enum AnalyzerCategory {
     PinocchioAndEcosystem2026,
     InterproceduralCpiTaint,
     AnchorIdlAndToken2022Hardening,
+    DefiOracleFlashLoanReentrancy,
 }
 
 impl AnalyzerCategory {
@@ -91,6 +92,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::PinocchioAndEcosystem2026 => "PINOCCHIO_AND_ECOSYSTEM_2026",
             AnalyzerCategory::InterproceduralCpiTaint => "INTERPROCEDURAL_CPI_TAINT",
             AnalyzerCategory::AnchorIdlAndToken2022Hardening => "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
+            AnalyzerCategory::DefiOracleFlashLoanReentrancy => "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
         }
     }
 }

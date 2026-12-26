@@ -8,12 +8,14 @@ use crate::solana_ir::{AnalyzerCategory, Finding, RuleDescriptor};
 use crate::v15_idl_token2022_analyzer::{parse_json, JsonValue};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const SOLGUARD_V15_TOOL_NAME: &str = "SolGuard-CLI";
-pub const SOLGUARD_V15_SEMVER: &str = "1.5.0";
+pub const SOLGUARD_V16_TOOL_NAME: &str = "SolGuard-CLI";
+pub const SOLGUARD_V16_SEMVER: &str = "1.6.0";
+pub const SOLGUARD_V15_TOOL_NAME: &str = SOLGUARD_V16_TOOL_NAME;
+pub const SOLGUARD_V15_SEMVER: &str = SOLGUARD_V16_SEMVER;
 pub const SOLGUARD_INFO_URI: &str = "https://duongynhi000006-tech.github.io/solguard-cli/";
 pub const LSP_PROTOCOL_VERSION: &str = "lsp-3.17";
 
-/// Maps each `AnalyzerCategory` to its canonical SolGuard suite identifier (`Suite-01`..`Suite-15`).
+/// Maps each `AnalyzerCategory` to its canonical SolGuard suite identifier (`Suite-01`..`Suite-16`).
 pub fn suite_label(cat: AnalyzerCategory) -> &'static str {
     match cat {
         AnalyzerCategory::CpiPrivilege => "Suite-01:CPI-Privilege",
@@ -31,6 +33,7 @@ pub fn suite_label(cat: AnalyzerCategory) -> &'static str {
         AnalyzerCategory::PinocchioAndEcosystem2026 => "Suite-13:Pinocchio-Ecosystem",
         AnalyzerCategory::InterproceduralCpiTaint => "Suite-14:Interprocedural-Taint",
         AnalyzerCategory::AnchorIdlAndToken2022Hardening => "Suite-15:Anchor-IDL-Token2022",
+        AnalyzerCategory::DefiOracleFlashLoanReentrancy => "Suite-16:DeFi-Oracle-FlashLoan-Reentrancy",
     }
 }
 
@@ -597,49 +600,49 @@ pub fn validate_lsp_diagnostics_json(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v15_rules, run_corpus_benchmark};
+    use crate::sarif_benchmark::{all_v16_rules, run_corpus_benchmark};
 
     #[test]
     fn test_v15_exporter_01_full_corpus_sarif_v2_1_0_strict_schema_valid() {
         let rep = run_corpus_benchmark();
-        let rules = all_v15_rules();
+        let rules = all_v16_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &rep.all_findings);
         let (n_rules, n_results) =
-            validate_sarif_v2_1_0_json(&sarif, 67).expect("SARIF must satisfy strict schema");
-        assert_eq!(n_rules, 67);
+            validate_sarif_v2_1_0_json(&sarif, 72).expect("SARIF must satisfy strict schema");
+        assert_eq!(n_rules, 72);
         assert_eq!(n_results, rep.all_findings.len());
-        assert!(n_results >= 59);
+        assert!(n_results >= 64);
     }
 
     #[test]
     fn test_v15_exporter_02_full_corpus_lsp_317_strict_schema_valid() {
         let rep = run_corpus_benchmark();
-        let rules = all_v15_rules();
+        let rules = all_v16_rules();
         let lsp = render_lsp_diagnostics_json(&rules, &rep.all_findings);
         let (n_docs, n_diags) =
-            validate_lsp_diagnostics_json(&lsp, 67).expect("LSP JSON must satisfy strict schema");
-        assert!(n_docs >= 59);
+            validate_lsp_diagnostics_json(&lsp, 72).expect("LSP JSON must satisfy strict schema");
+        assert!(n_docs >= 64);
         assert_eq!(n_diags, rep.all_findings.len());
     }
 
     #[test]
     fn test_v15_exporter_03_negative_schema_tamper_rejected() {
         let rep = run_corpus_benchmark();
-        let rules = all_v15_rules();
+        let rules = all_v16_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &rep.all_findings);
 
         // Tamper 1: wrong ruleIndex binding
         let bad_idx = sarif.replacen("\"ruleIndex\": 0,", "\"ruleIndex\": 1,", 1);
-        assert!(validate_sarif_v2_1_0_json(&bad_idx, 67).is_err());
+        assert!(validate_sarif_v2_1_0_json(&bad_idx, 72).is_err());
 
         // Tamper 2: invalid SARIF version
         let bad_ver = sarif.replacen("\"version\": \"2.1.0\"", "\"version\": \"2.0.0\"", 1);
-        assert!(validate_sarif_v2_1_0_json(&bad_ver, 67).is_err());
+        assert!(validate_sarif_v2_1_0_json(&bad_ver, 72).is_err());
 
         // Tamper 3: invalid LSP severity
         let lsp = render_lsp_diagnostics_json(&rules, &rep.all_findings);
         let bad_sev = lsp.replacen("\"severity\": 1,", "\"severity\": 9,", 1);
-        assert!(validate_lsp_diagnostics_json(&bad_sev, 67).is_err());
+        assert!(validate_lsp_diagnostics_json(&bad_sev, 72).is_err());
 
         // Tamper 4: mismatched LSP diagnostics_count
         let bad_cnt = lsp.replacen(
@@ -647,27 +650,27 @@ mod tests {
             "\"diagnostics_count\": 999,",
             1,
         );
-        assert!(validate_lsp_diagnostics_json(&bad_cnt, 67).is_err());
+        assert!(validate_lsp_diagnostics_json(&bad_cnt, 72).is_err());
     }
 
     #[test]
     fn test_v15_exporter_04_empty_findings_sarif_and_lsp_valid() {
-        let rules = all_v15_rules();
+        let rules = all_v16_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &[]);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 67).expect("empty SARIF valid");
-        assert_eq!(r_cnt, 67);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 72).expect("empty SARIF valid");
+        assert_eq!(r_cnt, 72);
         assert_eq!(res_cnt, 0);
 
         let lsp = render_lsp_diagnostics_json(&rules, &[]);
-        let (d_cnt, diag_cnt) = validate_lsp_diagnostics_json(&lsp, 67).expect("empty LSP valid");
+        let (d_cnt, diag_cnt) = validate_lsp_diagnostics_json(&lsp, 72).expect("empty LSP valid");
         assert_eq!(d_cnt, 0);
         assert_eq!(diag_cnt, 0);
     }
 
     #[test]
-    fn test_v15_exporter_05_all_67_rules_have_valid_cwe_and_security_severity_in_sarif() {
-        let rules = all_v15_rules();
-        assert_eq!(rules.len(), 67);
+    fn test_v15_exporter_05_all_72_rules_have_valid_cwe_and_security_severity_in_sarif() {
+        let rules = all_v16_rules();
+        assert_eq!(rules.len(), 72);
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &[]);
         let root = parse_json(&sarif).expect("valid SARIF JSON");
         let sarif_rules = root
@@ -679,7 +682,7 @@ mod tests {
             .and_then(|d| d.get("rules"))
             .and_then(JsonValue::as_array)
             .expect("rules array");
-        assert_eq!(sarif_rules.len(), 67);
+        assert_eq!(sarif_rules.len(), 72);
         for r in sarif_rules {
             let props = r.get("properties").expect("properties");
             let cwe = props.get("cwe").and_then(JsonValue::as_str).expect("cwe");

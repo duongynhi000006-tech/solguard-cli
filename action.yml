@@ -1,5 +1,5 @@
-name: "SolGuard CLI v1.5.0 -- Solana Static Security Scanner, Anchor IDL & SARIF/LSP Gate"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (67 rules across 15 suites incl. Anchor IDL Cross-Verification, Token-2022 Extension Security, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks, GitHub Code Scanning SARIF v2.1.0, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v1.6.0 -- Solana Static Security Scanner, Suite 16 DeFi Guard & Native SARIF Diff PR Gate"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (72 rules across 16 suites incl. Suite 16 DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Token-2022 Extension Security, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Native SARIF v2.1.0 + Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -16,13 +16,21 @@ inputs:
     required: false
     default: "true"
   fail-on:
-    description: "Fail the CI step on severity threshold: 'critical', 'high', or 'none'"
+    description: "Fail the CI step on severity threshold: 'critical', 'high', or 'none' (plus 'medium', 'low', 'any' when base-sarif diff mode is active)"
     required: false
     default: "critical"
   sarif-output:
     description: "Output file path for unified OASIS SARIF v2.1.0 report"
     required: false
     default: "solguard.sarif.json"
+  base-sarif:
+    description: "Optional baseline OASIS SARIF v2.1.0 file path to enable semantic --sarif-diff PR regression gating (fails ONLY on newly introduced findings)"
+    required: false
+    default: ""
+  sarif-diff-output:
+    description: "Output file path for semantic SARIF diff JSON report when base-sarif is set"
+    required: false
+    default: "solguard.sarif-diff.json"
   lsp-output:
     description: "Optional output file path for LSP 3.17 IDE diagnostics JSON (empty to skip)"
     required: false
@@ -48,6 +56,9 @@ outputs:
   sarif-file:
     description: "Path to the generated OASIS SARIF v2.1.0 report"
     value: ${{ steps.solguard-scan.outputs.sarif-file }}
+  sarif-diff-file:
+    description: "Path to the generated semantic SARIF diff JSON report (empty when base-sarif is unset)"
+    value: ${{ steps.solguard-scan.outputs.sarif-diff-file }}
   lsp-file:
     description: "Path to the generated LSP 3.17 diagnostics JSON (empty when lsp-output is unset)"
     value: ${{ steps.solguard-scan.outputs.lsp-file }}
@@ -55,13 +66,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v15-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v16-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v1.5.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v1.6.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -79,9 +90,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v15-cli \
-          --offline
-        CLI_BIN="${TARGET_DIR}/release/solguard-v15-cli"
+          --bin solguard-v16-cli \
+          --offline \
+          --locked
+        CLI_BIN="${TARGET_DIR}/release/solguard-v16-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -91,7 +103,7 @@ runs:
           printf 'cli-bin=%s\n' "${CLI_BIN}" >> "${GITHUB_OUTPUT}"
         fi
 
-    - name: Scan Solana workspace and emit OASIS SARIF v2.1.0 + LSP JSON + 140B attestation
+    - name: Scan Solana workspace, run optional SARIF diff PR gate & emit SARIF + LSP + 140B attestation
       id: solguard-scan
       shell: bash
       env:
@@ -100,6 +112,8 @@ runs:
         INPUT_EXCLUDE_TESTS: ${{ inputs.exclude-tests }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_BASE_SARIF: ${{ inputs.base-sarif }}
+        INPUT_SARIF_DIFF_OUTPUT: ${{ inputs.sarif-diff-output }}
         INPUT_LSP_OUTPUT: ${{ inputs.lsp-output }}
         INPUT_EMIT_ATTESTATION: ${{ inputs.emit-attestation }}
         INPUT_ATTESTATION_OUTPUT: ${{ inputs.attestation-output }}
@@ -109,13 +123,23 @@ runs:
         set -euo pipefail
 
         # Fail-closed input validation (strict bash arrays, zero unquoted expansion)
-        case "${INPUT_FAIL_ON}" in
-          critical|high|none) ;;
-          *)
-            echo "ERROR: invalid fail-on '${INPUT_FAIL_ON}' (allowed: critical, high, none)" >&2
-            exit 2
-            ;;
-        esac
+        if [ -n "${INPUT_BASE_SARIF}" ]; then
+          case "${INPUT_FAIL_ON}" in
+            critical|high|medium|low|any|none) ;;
+            *)
+              echo "ERROR: invalid fail-on '${INPUT_FAIL_ON}' for sarif-diff mode" >&2
+              exit 2
+              ;;
+          esac
+        else
+          case "${INPUT_FAIL_ON}" in
+            critical|high|none) ;;
+            *)
+              echo "ERROR: invalid fail-on '${INPUT_FAIL_ON}' (allowed: critical, high, none)" >&2
+              exit 2
+              ;;
+          esac
+        fi
 
         case "${INPUT_EXCLUDE_TESTS}" in
           true|false) ;;
@@ -175,7 +199,20 @@ runs:
 
         validate_safe_rel_path "sarif-output" "${INPUT_SARIF_OUTPUT}"
 
-        ARGS=(--scan-dir "${INPUT_TARGET_PATH}" --format json --sarif-out "${INPUT_SARIF_OUTPUT}" --fail-on "${INPUT_FAIL_ON}")
+        SCAN_FAIL_ON="${INPUT_FAIL_ON}"
+        EMITTED_DIFF=""
+        if [ -n "${INPUT_BASE_SARIF}" ]; then
+          validate_safe_rel_path "base-sarif" "${INPUT_BASE_SARIF}"
+          if [ ! -f "${INPUT_BASE_SARIF}" ]; then
+            echo "ERROR: base-sarif file does not exist: ${INPUT_BASE_SARIF}" >&2
+            exit 2
+          fi
+          validate_safe_rel_path "sarif-diff-output" "${INPUT_SARIF_DIFF_OUTPUT}"
+          SCAN_FAIL_ON="none"
+          EMITTED_DIFF="${INPUT_SARIF_DIFF_OUTPUT}"
+        fi
+
+        ARGS=(--scan-dir "${INPUT_TARGET_PATH}" --format json --sarif-out "${INPUT_SARIF_OUTPUT}" --fail-on "${SCAN_FAIL_ON}")
         if [ "${INPUT_EXCLUDE_TESTS}" = "true" ]; then
           ARGS+=(--exclude-tests)
         fi
@@ -208,7 +245,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v15-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v16-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 
@@ -217,8 +254,17 @@ runs:
         SCAN_RC=$?
         set -e
 
+        if [ "${SCAN_RC}" -eq 0 ] && [ -n "${INPUT_BASE_SARIF}" ]; then
+          DIFF_ARGS=(--sarif-diff "${INPUT_BASE_SARIF}" "${INPUT_SARIF_OUTPUT}" --format json --out "${INPUT_SARIF_DIFF_OUTPUT}" --fail-on "${INPUT_FAIL_ON}")
+          set +e
+          "${CLI_BIN}" "${DIFF_ARGS[@]}"
+          SCAN_RC=$?
+          set -e
+        fi
+
         if [ -n "${GITHUB_OUTPUT:-}" ]; then
           printf 'sarif-file=%s\n' "${INPUT_SARIF_OUTPUT}" >> "${GITHUB_OUTPUT}"
+          printf 'sarif-diff-file=%s\n' "${EMITTED_DIFF}" >> "${GITHUB_OUTPUT}"
           printf 'lsp-file=%s\n' "${EMITTED_LSP}" >> "${GITHUB_OUTPUT}"
           printf 'attestation-file=%s\n' "${EMITTED_ATTEST}" >> "${GITHUB_OUTPUT}"
           printf 'exit-code=%s\n' "${SCAN_RC}" >> "${GITHUB_OUTPUT}"

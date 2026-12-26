@@ -1,43 +1,93 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v1.5.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner.
+//! SolGuard CLI v1.6.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner
+//! & Native OASIS SARIF v2.1.0 Semantic Diff PR Regression Gate.
 //!
 //! Commands:
-//!   solguard-v15-cli --version
-//!   solguard-v15-cli --rules
-//!   solguard-v15-cli --self-test
-//!   solguard-v15-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]
-//!   solguard-v15-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
+//!   solguard-v16-cli --version
+//!   solguard-v16-cli --rules
+//!   solguard-v16-cli --self-test
+//!   solguard-v16-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]
+//!   solguard-v16-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
 //!                    [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>]
 //!                    [--attest-out <path> --program-id <hex32> --commit-sha <hex20>
 //!                     [--authority <hex32>] [--bump <u8>] [--slot <u64>]]
 //!                    [--fail-on critical|high|none]
+//!   solguard-v16-cli --sarif-diff <base.sarif> <head.sarif>
+//!                    [--format json|markdown] [--out <path>]
+//!                    [--fail-on critical|high|medium|low|any|none]
 
 use solguard_attest::{parse_hex_fixed, to_hex_lower, ATTESTATION_ACCOUNT_LEN};
 use solguard_core::sarif_benchmark::{
-    all_v15_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
+    all_v16_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
     render_sarif_v2_1_0, run_corpus_benchmark,
 };
 use solguard_core::solana_ir::ParsedSource;
 use solguard_core::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
 use solguard_core::v15_sarif_lsp_exporter::render_lsp_diagnostics_json;
+use solguard_core::v16_sarif_diff_engine::{
+    compute_sarif_diff, render_sarif_diff_json, render_sarif_diff_markdown, DiffFailOn,
+};
 use solguard_core::workspace_scanner::{
     render_workspace_json, render_workspace_markdown, scan_workspace_dir, WorkspaceScanConfig,
 };
 use std::env;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process;
+
+const SENSITIVE_OUT_TOKENS: &[&str] = &[
+    "kaggle",
+    "token",
+    "secret",
+    "key",
+    "env",
+    "cred",
+    "passwd",
+];
+
+fn validate_safe_out_path(path: &Path) -> Result<(), String> {
+    let raw = path.to_string_lossy();
+    if raw.trim().is_empty() || raw.contains('\0') || raw.contains('\n') || raw.contains('\r') {
+        return Err("Invalid empty or control-character output path".to_string());
+    }
+    for comp in path.components() {
+        match comp {
+            Component::ParentDir => {
+                return Err(format!("Path traversal blocked in output path: {}", raw));
+            }
+            Component::Normal(seg) => {
+                let low = seg.to_string_lossy().to_ascii_lowercase();
+                for tok in SENSITIVE_OUT_TOKENS {
+                    if low.contains(tok) {
+                        return Err(format!(
+                            "Sensitive path segment '{}' blocked in output path: {}",
+                            tok, raw
+                        ));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if let Ok(meta) = fs::symlink_metadata(path) {
+        if meta.file_type().is_symlink() || meta.is_dir() {
+            return Err(format!("Refusing symlink or directory output target: {}", raw));
+        }
+    }
+    Ok(())
+}
 
 fn print_usage() {
     eprintln!(
-        "SolGuard CLI v1.5.0 (67 Solana Security Rules across 15 Suites incl. Anchor IDL Cross-Verification, Token-2022 Extension Hardening, Interprocedural CPI Taint, 11/11 Sealevel Attacks, Native SARIF v2.1.0, LSP 3.17 JSON, 140B SBF Attestation)\n\
+        "SolGuard CLI v1.6.0 (72 Solana Security Rules across 16 Suites incl. DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Token-2022 Extension Hardening, Interprocedural CPI Taint, 11/11 Sealevel Attacks, Native SARIF v2.1.0 + Semantic SARIF Diff PR Gate, LSP 3.17 JSON, 140B SBF Attestation)\n\
 Usage:\n\
-  solguard-v15-cli --version\n\
-  solguard-v15-cli --rules\n\
-  solguard-v15-cli --self-test\n\
-  solguard-v15-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]\n\
-  solguard-v15-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]"
+  solguard-v16-cli --version\n\
+  solguard-v16-cli --rules\n\
+  solguard-v16-cli --self-test\n\
+  solguard-v16-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]\n\
+  solguard-v16-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]\n\
+  solguard-v16-cli --sarif-diff <base.sarif> <head.sarif> [--format json|markdown] [--out <path>] [--fail-on critical|high|medium|low|any|none]"
     );
 }
 
@@ -50,10 +100,10 @@ fn main() {
 
     match args[1].as_str() {
         "--version" => {
-            println!("solguard-v15-cli 1.5.0 ({} rules)", all_v15_rules().len());
+            println!("solguard-v16-cli 1.6.0 ({} rules)", all_v16_rules().len());
         }
         "--rules" => {
-            for r in all_v15_rules() {
+            for r in all_v16_rules() {
                 println!(
                     "{}\t{}\t{}\t{}\t{}",
                     r.id,
@@ -83,8 +133,8 @@ fn main() {
                 process::exit(1);
             }
             println!(
-                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"1.5.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
-                all_v15_rules().len(),
+                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"1.6.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
+                all_v16_rules().len(),
                 rep.total_fixtures,
                 rep.true_positives,
                 rep.false_positives,
@@ -169,13 +219,121 @@ fn main() {
 
             match fmt.as_str() {
                 "sarif" => print!("{}", render_sarif_v2_1_0(&findings)),
-                "lsp-json" => print!("{}", render_lsp_diagnostics_json(&all_v15_rules(), &findings)),
+                "lsp-json" => print!("{}", render_lsp_diagnostics_json(&all_v16_rules(), &findings)),
                 "markdown" => print!("{}", render_findings_markdown(path, &findings)),
                 "json" => print!("{}", render_findings_json(path, &findings)),
                 other => {
                     eprintln!("Unsupported format: {}", other);
                     process::exit(2);
                 }
+            }
+        }
+        "--sarif-diff" => {
+            if args.len() < 4 {
+                eprintln!("Expected <base.sarif> <head.sarif> after --sarif-diff");
+                print_usage();
+                process::exit(2);
+            }
+            let base_path = PathBuf::from(&args[2]);
+            let head_path = PathBuf::from(&args[3]);
+            let mut fmt = "json".to_string();
+            let mut out_path: Option<PathBuf> = None;
+            let mut fail_on_str = "high".to_string();
+            let mut i = 4usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--format" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing value after --format");
+                            process::exit(2);
+                        }
+                        fmt = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--out" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --out");
+                            process::exit(2);
+                        }
+                        out_path = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    "--fail-on" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing threshold after --fail-on");
+                            process::exit(2);
+                        }
+                        fail_on_str = args[i + 1].clone();
+                        i += 2;
+                    }
+                    other => {
+                        eprintln!("Unknown flag for --sarif-diff: {}", other);
+                        print_usage();
+                        process::exit(2);
+                    }
+                }
+            }
+
+            let fail_on = match DiffFailOn::parse(&fail_on_str) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("{}", e);
+                    process::exit(2);
+                }
+            };
+            match fmt.as_str() {
+                "json" | "markdown" => {}
+                other => {
+                    eprintln!("Unsupported --sarif-diff format: {}", other);
+                    process::exit(2);
+                }
+            }
+            if let Some(ref op) = out_path {
+                if let Err(e) = validate_safe_out_path(op) {
+                    eprintln!("{}", e);
+                    process::exit(2);
+                }
+            }
+
+            let base_raw = match fs::read_to_string(&base_path) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("Failed to read base SARIF {}: {}", base_path.display(), e);
+                    process::exit(2);
+                }
+            };
+            let head_raw = match fs::read_to_string(&head_path) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("Failed to read head SARIF {}: {}", head_path.display(), e);
+                    process::exit(2);
+                }
+            };
+
+            let diff = match compute_sarif_diff(&base_raw, &head_raw, fail_on) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("SARIF diff error: {}", e);
+                    process::exit(2);
+                }
+            };
+
+            let rendered = if fmt == "markdown" {
+                render_sarif_diff_markdown(&diff)
+            } else {
+                render_sarif_diff_json(&diff)
+            };
+
+            if let Some(ref op) = out_path {
+                if let Err(e) = write_output_file(op, rendered.as_bytes()) {
+                    eprintln!("Failed writing SARIF diff to {}: {}", op.display(), e);
+                    process::exit(2);
+                }
+            }
+            print!("{}", rendered);
+
+            if !diff.gate_passed {
+                process::exit(1);
             }
         }
         "--scan-dir" => {
@@ -317,6 +475,16 @@ fn main() {
                 "none" | "critical" | "high" => {}
                 other => {
                     eprintln!("Unsupported --fail-on value: {}", other);
+                    process::exit(2);
+                }
+            }
+
+            for opt_p in [sarif_out.as_ref(), lsp_out.as_ref(), attest_out.as_ref()]
+                .into_iter()
+                .flatten()
+            {
+                if let Err(e) = validate_safe_out_path(opt_p) {
+                    eprintln!("{}", e);
                     process::exit(2);
                 }
             }

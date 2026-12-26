@@ -1,9 +1,9 @@
-# SolGuard CLI v1.5.0 Reference CI Workflow
+# SolGuard CLI v1.6.0 Reference CI Workflow
 # Stored under ci/solguard-ci.yml (not .github/workflows/) so fine-grained repository
 # tokens without workflow-write scope can mirror and audit the full release tree cleanly.
 # Maintainers enabling GitHub Actions may copy this file into .github/workflows/solguard-ci.yml.
 
-name: SolGuard CLI v1.5.0 Clean-Room CI (Rust 67-Rule Anchor IDL + SARIF/LSP + @solguard/verify TS SDK)
+name: SolGuard CLI v1.6.0 Clean-Room CI (Rust 72-Rule Suite 16 + SARIF Diff PR Gate + @solguard/verify TS SDK)
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   rust-and-ts-verify:
-    name: Offline Rust 67-Rule Suite 15 + SARIF/LSP, 140B Dogfood & @solguard/verify SDK
+    name: Offline Rust 72-Rule Suite 16 + SARIF Diff Gate, 140B Dogfood & @solguard/verify SDK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -40,24 +40,33 @@ jobs:
           RUSTFLAGS: "-D warnings"
         run: |
           set -euo pipefail
-          cargo test --workspace --offline
-          cargo build --release --bin solguard-v15-cli --offline
-          ./target/release/solguard-v15-cli --version
-          ./target/release/solguard-v15-cli --self-test
+          cargo test --offline --locked --workspace
+          cargo build --release --bin solguard-v16-cli --offline --locked
+          ./target/release/solguard-v16-cli --version
+          ./target/release/solguard-v16-cli --self-test
 
-      - name: Verify multi-file Suite 14 interprocedural & Suite 15 Anchor IDL/Token-2022 fixtures
+      - name: Verify multi-file Suite 14/15/16 fixtures & --sarif-diff PR regression gate
         shell: bash
         run: |
           set -euo pipefail
-          ./target/release/solguard-v15-cli \
+          DIFF_DIR="${RUNNER_TEMP:-/tmp}/solguard-sarif-diff"
+          mkdir -p "${DIFF_DIR}"
+          ./target/release/solguard-v16-cli \
             --scan-dir fixtures/interprocedural/safe_validated_wrapper_vault \
             --fail-on high
-          ./target/release/solguard-v15-cli \
+          ./target/release/solguard-v16-cli \
             --scan-dir fixtures/v15_idl_token2022/safe_idl_t22_vault \
             --fail-on high
-          for vdir in fixtures/interprocedural/vulnerable_cross_file_vault fixtures/v15_idl_token2022/vulnerable_idl_t22_vault; do
+          ./target/release/solguard-v16-cli \
+            --scan-dir fixtures/v16_defi_oracle_flashloan/safe_defi_vault \
+            --sarif-out "${DIFF_DIR}/safe_v16.sarif.json" \
+            --fail-on high
+          for vdir in \
+            fixtures/interprocedural/vulnerable_cross_file_vault \
+            fixtures/v15_idl_token2022/vulnerable_idl_t22_vault \
+            fixtures/v16_defi_oracle_flashloan/vulnerable_defi_vault; do
             set +e
-            ./target/release/solguard-v15-cli \
+            ./target/release/solguard-v16-cli \
               --scan-dir "${vdir}" \
               --fail-on critical
             VULN_RC=$?
@@ -67,6 +76,25 @@ jobs:
               exit 2
             fi
           done
+          ./target/release/solguard-v16-cli \
+            --scan-dir fixtures/v16_defi_oracle_flashloan/vulnerable_defi_vault \
+            --sarif-out "${DIFF_DIR}/vuln_v16.sarif.json" \
+            --fail-on none
+          # Identical legacy SARIF passes PR diff gate (rc=0)
+          ./target/release/solguard-v16-cli \
+            --sarif-diff "${DIFF_DIR}/vuln_v16.sarif.json" "${DIFF_DIR}/vuln_v16.sarif.json" \
+            --fail-on critical
+          # Newly introduced critical regressions fail PR diff gate (rc=1)
+          set +e
+          ./target/release/solguard-v16-cli \
+            --sarif-diff "${DIFF_DIR}/safe_v16.sarif.json" "${DIFF_DIR}/vuln_v16.sarif.json" \
+            --fail-on critical
+          DIFF_RC=$?
+          set -e
+          if [ "${DIFF_RC}" -ne 1 ]; then
+            echo "ERROR: expected --sarif-diff regression to return rc=1, got ${DIFF_RC}" >&2
+            exit 2
+          fi
 
       - name: Dogfood scan crates/solguard-attest & emit SARIF + LSP JSON + 140B attestation
         shell: bash
@@ -74,7 +102,7 @@ jobs:
           set -euo pipefail
           OUT_DIR="${RUNNER_TEMP:-/tmp}/solguard-dogfood"
           mkdir -p "${OUT_DIR}"
-          ./target/release/solguard-v15-cli \
+          ./target/release/solguard-v16-cli \
             --scan-dir crates/solguard-attest \
             --exclude-tests \
             --sarif-out "${OUT_DIR}/dogfood.sarif.json" \
@@ -91,9 +119,9 @@ jobs:
           node --check packages/solguard-verify-ts/src/index.mjs
           node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-      - name: Run fail-closed v1.5 release verification harness
+      - name: Run fail-closed v1.6 release verification harness
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONDONTWRITEBYTECODE=1
-          python3 -O -B -W error scripts/verify_v15_release.py
+          python3 -O -B -W error scripts/verify_v16_release.py

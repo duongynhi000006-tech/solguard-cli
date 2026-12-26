@@ -7,7 +7,7 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v15_rules, analyze_parsed_single_file, json_escape, render_sarif_v2_1_0,
+    all_v16_rules, analyze_parsed_single_file, json_escape, render_sarif_v2_1_0,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
@@ -199,7 +199,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v15_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v16_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -381,7 +381,7 @@ pub fn scan_workspace_dir(
     let sarif_json = render_sarif_v2_1_0(&all_findings);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
-    let lsp_json = render_lsp_diagnostics_json(&all_v15_rules(), &all_findings);
+    let lsp_json = render_lsp_diagnostics_json(&all_v16_rules(), &all_findings);
     let lsp_sha256_hex = to_hex_lower(&sha256_bytes(lsp_json.as_bytes()));
 
     Ok(WorkspaceScanReport {
@@ -419,8 +419,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"1.5.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v15_rules().len()));
+    s.push_str("  \"version\": \"1.6.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v16_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -489,7 +489,7 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v1.5.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v1.6.0 -- Workspace Security Report\n\n");
     s.push_str(&format!(
         "- **Interprocedural Call Graph**: `{}` functions indexed, `{}` call edges (`{}` cross-file), `{}` Suite 14 findings\n",
         rep.interprocedural_functions_indexed,
@@ -681,7 +681,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 67);
+        assert_eq!(att_v.rule_count, 72);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -731,7 +731,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 67);
+        assert_eq!(att_s.rule_count, 72);
         assert!(att_s.clean_critical_gate_passed());
 
         let _ = fs::remove_dir_all(&base);
@@ -786,12 +786,12 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_v.idl_findings_count, 1);
         assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 67)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 72)
                 .expect("workspace SARIF valid");
-        assert_eq!(r_cnt, 67);
+        assert_eq!(r_cnt, 72);
         assert_eq!(res_cnt, rep_v.findings.len());
         let (d_cnt, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 67)
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 72)
                 .expect("workspace LSP valid");
         assert_eq!(d_cnt, 1);
         assert_eq!(diag_cnt, rep_v.findings.len());
@@ -819,6 +819,68 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_s.idl_files_parsed, 1);
         assert_eq!(rep_s.idl_findings_count, 0);
         assert_eq!(rep_s.findings.len(), 0, "unexpected FP: {:?}", rep_s.findings);
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_ws_06_v16_suite16_workspace_scan_and_sarif_diff_pr_gate() {
+        let base = std::env::temp_dir().join(format!("sg_v16_ws_diff_{}", std::process::id()));
+        let base_dir = base.join("base_repo");
+        let head_dir = base.join("head_repo");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(base_dir.join("programs/defi/src")).unwrap();
+        fs::create_dir_all(head_dir.join("programs/defi/src")).unwrap();
+
+        let base_rs = r#"
+pub fn price_collateral_direct(oracle: &PythLazerFeed) -> Result<u64, u32> {
+    let raw = oracle.get_ema_price_unchecked().map_err(|_| 1u32)?;
+    Ok(raw.price as u64)
+}
+"#;
+        let head_rs = r#"
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct VaultCtx<'info> {
+    pub owner: Signer<'info>,
+    #[account(mut, has_one = owner)]
+    pub vault: Account<'info, UserVault>,
+    pub token_program: Program<'info, Token>,
+}
+pub fn price_collateral_direct(oracle: &PythLazerFeed) -> Result<u64, u32> {
+    let raw = oracle.get_ema_price_unchecked().map_err(|_| 1u32)?;
+    Ok(raw.price as u64)
+}
+pub fn withdraw_vault_bad_cei(ctx: Context<VaultCtx>, amount: u64) -> Result<()> {
+    let seeds = &[b"vault", ctx.accounts.owner.key.as_ref(), &[ctx.accounts.vault.bump]];
+    let cpi_ctx = CpiContext::new_with_signer(ctx.accounts.token_program.to_account_info(), Transfer {}, &[seeds]);
+    token::transfer(cpi_ctx, amount)?;
+    ctx.accounts.vault.total_deposits = ctx.accounts.vault.total_deposits.checked_sub(amount).unwrap();
+    Ok(())
+}
+"#;
+        fs::write(base_dir.join("programs/defi/src/lib.rs"), base_rs).unwrap();
+        fs::write(head_dir.join("programs/defi/src/lib.rs"), head_rs).unwrap();
+
+        let cfg_b = WorkspaceScanConfig::load_for_root(&base_dir, true, None).unwrap();
+        let rep_b = scan_workspace_dir(&base_dir, &cfg_b).unwrap();
+        let cfg_h = WorkspaceScanConfig::load_for_root(&head_dir, true, None).unwrap();
+        let rep_h = scan_workspace_dir(&head_dir, &cfg_h).unwrap();
+
+        assert_eq!(rep_b.by_rule.get("SG-V16-001").copied().unwrap_or(0), 1);
+        assert_eq!(rep_h.by_rule.get("SG-V16-001").copied().unwrap_or(0), 1);
+        assert_eq!(rep_h.by_rule.get("SG-V16-003").copied().unwrap_or(0), 1);
+
+        let diff = crate::v16_sarif_diff_engine::compute_sarif_diff(
+            &rep_b.sarif_json,
+            &rep_h.sarif_json,
+            crate::v16_sarif_diff_engine::DiffFailOn::Critical,
+        )
+        .expect("sarif diff succeeds");
+        assert_eq!(diff.unchanged_count, 1);
+        assert_eq!(diff.new_findings.len(), 1);
+        assert_eq!(diff.new_findings[0].rule_id, "SG-V16-003");
+        assert!(!diff.gate_passed);
 
         let _ = fs::remove_dir_all(&base);
     }
