@@ -7,7 +7,7 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v24_rules, analyze_parsed_single_file, json_escape,
+    all_v25_rules, analyze_parsed_single_file, json_escape,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
@@ -20,6 +20,7 @@ use crate::v21_post_cpi_reload_perm_delegate_and_remaining_accounts_analyzer::an
 use crate::v22_flashloan_ix_introspection_and_realloc_analyzer::analyze_v22_flashloan_ix_introspection_and_realloc_workspace;
 use crate::v23_alt_return_data_nonce_and_transfer_hook_analyzer::analyze_v23_alt_return_data_nonce_and_transfer_hook_workspace;
 use crate::v24_token2022_deep_triage_analyzer::analyze_v24_token2022_deep_triage_workspace;
+use crate::v25_bpf_alt_oracle_and_mev_analyzer::analyze_v25_bpf_alt_oracle_and_mev_workspace;
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -238,6 +239,12 @@ pub struct WorkspaceScanReport {
     pub v24_mint_authority_revoke_sites: usize,
     pub v24_tlv_desync_sites: usize,
     pub v24_findings_count: usize,
+    pub v25_bpf_v3_sites: usize,
+    pub v25_alt_index_sites: usize,
+    pub v25_oracle_expo_sites: usize,
+    pub v25_dex_jito_sites: usize,
+    pub v25_bytemuck_realloc_sites: usize,
+    pub v25_findings_count: usize,
     pub sarif_fixes_count: usize,
     pub patch_files_count: usize,
     pub patch_hunks_count: usize,
@@ -254,7 +261,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v24_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v25_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -470,6 +477,16 @@ pub fn scan_workspace_dir(
     let v24_findings_count = v24_rep.findings.len();
     all_findings.extend(v24_rep.findings);
 
+    // Suite 25 (SG-V25-001..005): Whole-workspace BPF Loader v3 ProgramData/CPI Executable, ALT Stale-Index Swap Bypass, Pyth/Switchboard Negative-Exponent/Confidence/Staleness, DEX Zero-Min-Out/Deadline/Jito MEV Tip & Bytemuck Zero-Copy PDA Realloc/Rent Top-Up
+    let v25_rep = analyze_v25_bpf_alt_oracle_and_mev_workspace(&parsed_files);
+    let v25_bpf_v3_sites = v25_rep.bpf_v3_sites;
+    let v25_alt_index_sites = v25_rep.alt_index_sites;
+    let v25_oracle_expo_sites = v25_rep.oracle_expo_sites;
+    let v25_dex_jito_sites = v25_rep.dex_jito_sites;
+    let v25_bytemuck_realloc_sites = v25_rep.bytemuck_realloc_sites;
+    let v25_findings_count = v25_rep.findings.len();
+    all_findings.extend(v25_rep.findings);
+
     all_findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -512,7 +529,7 @@ pub fn scan_workspace_dir(
     let sarif_fixes_count: usize = fixes_map.values().map(Vec::len).sum();
     let patch_rep = emit_unified_diff_patch(&sources_by_uri, &all_findings, &fixes_map);
 
-    let rules = all_v24_rules();
+    let rules = all_v25_rules();
     let sarif_json = render_sarif_v2_1_0_with_fixes(&rules, &all_findings, &fixes_map);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
@@ -589,6 +606,12 @@ pub fn scan_workspace_dir(
         v24_mint_authority_revoke_sites,
         v24_tlv_desync_sites,
         v24_findings_count,
+        v25_bpf_v3_sites,
+        v25_alt_index_sites,
+        v25_oracle_expo_sites,
+        v25_dex_jito_sites,
+        v25_bytemuck_realloc_sites,
+        v25_findings_count,
         sarif_fixes_count,
         patch_files_count: patch_rep.files_patched,
         patch_hunks_count: patch_rep.hunks_emitted,
@@ -601,8 +624,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"2.4.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v24_rules().len()));
+    s.push_str("  \"version\": \"2.5.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v25_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -697,6 +720,15 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
         rep.v24_tlv_desync_sites,
         rep.v24_findings_count
     ));
+    s.push_str(&format!(
+        "  \"v25_bpf_alt_oracle_mev\": {{ \"bpf_v3_sites\": {}, \"alt_index_sites\": {}, \"oracle_expo_sites\": {}, \"dex_jito_sites\": {}, \"bytemuck_realloc_sites\": {}, \"findings\": {} }},\n",
+        rep.v25_bpf_v3_sites,
+        rep.v25_alt_index_sites,
+        rep.v25_oracle_expo_sites,
+        rep.v25_dex_jito_sites,
+        rep.v25_bytemuck_realloc_sites,
+        rep.v25_findings_count
+    ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
         "  \"by_severity\": {{ \"CRITICAL\": {}, \"HIGH\": {}, \"MEDIUM\": {}, \"LOW\": {} }},\n",
@@ -741,7 +773,16 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v2.4.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v2.5.0 -- Workspace Security Report\n\n");
+    s.push_str(&format!(
+        "- **Suite 25 BPF Loader v3, ALT Stale-Index Swap, Oracle Neg-Expo/Conf/Staleness, DEX/Jito MEV Slippage & Bytemuck Zero-Copy Realloc**: `{}` bpf-v3 sites, `{}` alt-index sites, `{}` oracle-expo sites, `{}` dex-jito sites, `{}` bytemuck-realloc sites, `{}` Suite 25 findings\n",
+        rep.v25_bpf_v3_sites,
+        rep.v25_alt_index_sites,
+        rep.v25_oracle_expo_sites,
+        rep.v25_dex_jito_sites,
+        rep.v25_bytemuck_realloc_sites,
+        rep.v25_findings_count
+    ));
     s.push_str(&format!(
         "- **Suite 24 Token-2022 Deep Real-OSS Triage (Hook Signer-Prop/ExtraMeta PDA, PermDelegate/DefaultState Gov, Scaled/Interest Dust Math, Retained Close/Freeze Authority & Confidential TLV Order/Length)**: `{}` hook-meta sites, `{}` perm-delegate-gov sites, `{}` scaled-fee-dust sites, `{}` mint-auth-revoke sites, `{}` tlv-desync sites, `{}` Suite 24 findings\n",
         rep.v24_hook_meta_signer_sites,
@@ -1003,7 +1044,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 112);
+        assert_eq!(att_v.rule_count, 117);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -1053,7 +1094,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 112);
+        assert_eq!(att_s.rule_count, 117);
         assert!(att_s.clean_critical_gate_passed());
 
         let _ = fs::remove_dir_all(&base);
@@ -1108,12 +1149,12 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_v.idl_findings_count, 1);
         assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 117)
                 .expect("workspace SARIF valid");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, rep_v.findings.len());
         let (d_cnt, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 117)
                 .expect("workspace LSP valid");
         assert_eq!(d_cnt, 1);
         assert_eq!(diag_cnt, rep_v.findings.len());
@@ -1260,7 +1301,7 @@ pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, s
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 112);
+        assert_eq!(att_v.rule_count, 117);
         assert!(!att_v.clean_critical_gate_passed());
 
         fs::write(
@@ -1367,9 +1408,9 @@ pub fn expand_orderbook(book: &AccountInfo, new_len: usize) -> Result<()> {
         assert!(rep.patch_unified_diff.contains("--- a/programs/t22/src/lib.rs\n"));
         assert!(rep.patch_unified_diff.contains("+++ b/programs/t22/src/lib.rs\n"));
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 117)
                 .expect("v20 workspace SARIF with fixes[] valid");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, rep.findings.len());
 
         let _ = fs::remove_dir_all(&base);
@@ -1500,9 +1541,9 @@ pub fn mint_iface_stale_read(ctx: Context<MintIfaceStale>, amount: u64) -> Resul
         assert!(rep_v.sarif_fixes_count >= 5);
         assert_eq!(rep_v.patch_files_count, 2);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 117)
                 .expect("v20 workspace SARIF valid");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, rep_v.findings.len());
 
         // Safe hardened cross-file workspace -> 0 findings
@@ -1702,9 +1743,9 @@ pub fn authorize_via_prev_instruction(ix_sysvar: &AccountInfo) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 117)
                 .expect("valid v20 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -1849,9 +1890,9 @@ pub fn price_collateral_from_pull(msg: &PriceFeedMessage, amount: u64) -> Result
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 117)
                 .expect("valid v21 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -2001,9 +2042,9 @@ pub fn claim_vesting_tranche(ctx: Context<VestingCtx>) -> Result<u64> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 117)
                 .expect("valid v22 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -2152,9 +2193,9 @@ pub fn init_or_update_pool(ctx: Context<SharedPoolInit>, fee_bps: u16) -> Result
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 117)
                 .expect("valid v23 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -2286,9 +2327,9 @@ pub fn decode_ext_header(tlv_data: &[u8]) -> Result<u64> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 112)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 117)
                 .expect("valid v24 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -2348,6 +2389,124 @@ pub fn decode_ext_header(tlv_data: &[u8], acct: &PodStateWithExtensions<PodAccou
         let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
         assert_eq!(rep_s.findings.len(), 0, "unexpected FP on safe v24 workspace: {:?}", rep_s.findings);
         assert_eq!(rep_s.v24_findings_count, 0);
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_ws_v25_multi_file_suite25_workspace_scan_and_safe_zero_fp() {
+        let base = std::env::temp_dir().join(format!("solguard_v25_ws_test_{}", std::process::id()));
+        let vuln_dir = base.join("vuln");
+        let safe_dir = base.join("safe");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(vuln_dir.join("programs/v25_vault/src/instructions")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/v25_vault/src/instructions")).unwrap();
+
+        fs::write(
+            vuln_dir.join("programs/v25_vault/src/instructions/bpf_and_alt.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn upgrade_vault_program(target_program: &AccountInfo, loader_v3_data: &AccountInfo) -> Result<()> {
+    dispatch_upgradeable_cpi(target_program, loader_v3_data)?;
+    Ok(())
+}
+pub fn resolve_vault_alt_route(alt_table: &AltLookupTableSlice, alt_lookup_index: usize) -> Result<Pubkey> {
+    let resolved_key = resolve_alt_cpi_account(&alt_table.addresses[alt_lookup_index]);
+    Ok(resolved_key)
+}
+"#,
+        ).unwrap();
+        fs::write(
+            vuln_dir.join("programs/v25_vault/src/instructions/oracle_and_mev.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn quote_collateral_pyth(price: i64, conf: u64, expo: i32) -> Result<u64> {
+    let factor = 10u64.pow((-expo) as u32);
+    let _ = scale_oracle_price_exponent(price, conf, factor);
+    Ok((price as u64) / factor)
+}
+pub fn execute_liquidation_bundle(amount_in: u64, min_amount_out: u64, jito_tip_lamports: u64) -> Result<u64> {
+    let amount_out = execute_dex_swap_with_tip(amount_in, min_amount_out, jito_tip_lamports)?;
+    Ok(amount_out)
+}
+"#,
+        ).unwrap();
+        fs::write(
+            vuln_dir.join("programs/v25_vault/src/instructions/bytemuck_realloc.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn grow_orderbook_ring(pda: &AccountInfo, new_len: usize) -> Result<()> {
+    resize_zero_copy_pda(pda, new_len)?;
+    let _ring: &mut [u64] = bytemuck::cast_slice_mut(&mut pda.try_borrow_mut_data()?);
+    Ok(())
+}
+"#,
+        ).unwrap();
+
+        let cfg = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep = scan_workspace_dir(&vuln_dir, &cfg).unwrap();
+        assert_eq!(rep.v25_findings_count, 5, "findings={:?}", rep.findings);
+        assert_eq!(rep.findings.len(), 5, "unexpected non-v25 findings: {:?}", rep.findings);
+        assert_eq!(rep.sarif_fixes_count, 5);
+        assert_eq!(rep.patch_files_count, 3);
+        let (r_cnt, res_cnt) =
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 117)
+                .expect("valid v25 workspace SARIF with fixes[]");
+        assert_eq!(r_cnt, 117);
+        assert_eq!(res_cnt, 5);
+
+        fs::write(
+            safe_dir.join("programs/v25_vault/src/instructions/bpf_and_alt.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn upgrade_vault_program_safe(target_program: &AccountInfo, loader_v3_data: &AccountInfo, loader_v3_authority: Option<Pubkey>) -> Result<()> {
+    require!(target_program.executable && *loader_v3_data.owner == LOADER_V3_ID, ErrCode::BadProgram);
+    require!(loader_v3_authority.is_none(), ErrCode::MutableProgram);
+    dispatch_upgradeable_cpi(target_program, loader_v3_data)?;
+    Ok(())
+}
+pub fn resolve_vault_alt_route_safe(alt_meta: &LookupTableMeta, alt_table: &AltLookupTableSlice, alt_lookup_index: usize, clock: &Clock, expected_cpi_account: Pubkey) -> Result<Pubkey> {
+    require!(alt_meta.authority.is_none() && clock.slot > alt_meta.last_extended_slot && alt_meta.deactivation_slot == u64::MAX, ErrCode::StaleAlt);
+    let resolved_key = resolve_alt_cpi_account(&alt_table.addresses[alt_lookup_index]);
+    require_keys_eq!(resolved_key, expected_cpi_account);
+    Ok(resolved_key)
+}
+"#,
+        ).unwrap();
+        fs::write(
+            safe_dir.join("programs/v25_vault/src/instructions/oracle_and_mev.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn quote_collateral_pyth_safe(price: i64, conf: u64, expo: i32, publish_time: i64, clock: &Clock) -> Result<u64> {
+    require!(expo >= MIN_ORACLE_EXPO && expo <= 0, ErrCode::BadExpo);
+    require!((conf as u128).saturating_mul(10_000) <= (price.unsigned_abs() as u128).saturating_mul(MAX_CONF_BPS), ErrCode::WideConf);
+    require!(clock.unix_timestamp.saturating_sub(publish_time) <= MAX_ORACLE_AGE, ErrCode::StaleOracle);
+    let factor = 10u128.checked_pow((-expo) as u32).ok_or(ErrCode::Overflow)?;
+    let _ = scale_oracle_price_exponent(price, conf, factor);
+    Ok(((price as u128) / factor) as u64)
+}
+pub fn execute_liquidation_bundle_safe(amount_in: u64, min_amount_out: u64, deadline_ts: i64, jito_tip_lamports: u64, clock: &Clock) -> Result<u64> {
+    require!(min_amount_out > 0 && clock.unix_timestamp <= deadline_ts && jito_tip_lamports <= MAX_JITO_TIP_LAMPORTS, ErrCode::BadSwapParams);
+    let amount_out = execute_dex_swap_with_tip(amount_in, min_amount_out, jito_tip_lamports)?;
+    require!(amount_out >= min_amount_out, ErrCode::SlippageExceeded);
+    Ok(amount_out)
+}
+"#,
+        ).unwrap();
+        fs::write(
+            safe_dir.join("programs/v25_vault/src/instructions/bytemuck_realloc.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn grow_orderbook_ring_safe(pda: &AccountInfo, new_len: usize) -> Result<()> {
+    require!(new_len <= MAX_ZERO_COPY_BYTES && new_len % core::mem::size_of::<u64>() == 0, ErrCode::InvalidZeroCopyLen);
+    let min_rent = Rent::get()?.minimum_balance(new_len);
+    let rent_deficit = min_rent.saturating_sub(pda.lamports());
+    require!(pda.lamports().saturating_add(rent_deficit) >= min_rent, ErrCode::AccountNotRentExempt);
+    resize_zero_copy_pda(pda, new_len)?;
+    let _ring: &mut [u64] = bytemuck::cast_slice_mut(&mut pda.try_borrow_mut_data()?);
+    Ok(())
+}
+"#,
+        ).unwrap();
+
+        let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
+        let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
+        assert_eq!(rep_s.findings.len(), 0, "unexpected FP on safe v25 workspace: {:?}", rep_s.findings);
+        assert_eq!(rep_s.v25_findings_count, 0);
 
         let _ = fs::remove_dir_all(&base);
     }

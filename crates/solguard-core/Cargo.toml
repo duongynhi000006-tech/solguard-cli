@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v2.4.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (112 Rules across 24 Suites incl. Suite 24 Token-2022 Deep Real-OSS Triage: Transfer Hook Signer-Propagation & ExtraAccountMetaList PDA, PermanentDelegate/DefaultAccountState Governance Drain, TransferFee/InterestBearing/ScaledUiAmount Dust Truncation, Retained MintClose/Freeze Authority & Confidential Transfer TLV Length/Order Desync, Suite 23 CPI Return-Data Program-ID Spoof, Versioned-Tx ALT Mutable-Authority/Deactivation, Durable Nonce Advance Ordering/Authority, Token-2022 spl_transfer_hook_interface Reentrancy/ExtraAccountMetaList & Shared-PDA Anchor init_if_needed Revival/Dust DoS, Suite 22 Flash-Loan/Checked Sysvar/Lamport Rent/Realloc/Clock, Suite 21 Post-CPI Reload/T22/remaining_accounts/Closure/Oracle, Suite 20 T22 Transfer-Hook/CT/PDA/ALT/Sysvar + Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 19 Interprocedural CPI Taint & Anchor v0.30/v0.31 Safety, Suite 18 Token-2022 Extensions & Realloc, Suite 17 remaining_accounts & Multi-Hop CPI Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Pinocchio, 11/11 Sealevel Attacks; Native SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v2.5.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (117 Rules across 25 Suites incl. Suite 25 BPF Loader v3 ProgramData/CPI Executable, ALT Stale-Index Swap Bypass, Pyth/Switchboard Negative-Exponent/Confidence/Staleness, DEX Zero-Min-Out/Deadline/Jito MEV Tip & Bytemuck Zero-Copy PDA Realloc/Rent Top-Up, Suite 24 Token-2022 Deep Real-OSS Triage, Suite 23 CPI Return-Data/ALT/Durable Nonce/Transfer-Hook/init_if_needed, Suite 22 Flash-Loan/Checked Sysvar/Lamport Rent/Realloc/Clock, Suite 21 Post-CPI Reload/T22/remaining_accounts/Closure/Oracle, Suite 20 T22 Transfer-Hook/CT/PDA/ALT/Sysvar + Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 19 Interprocedural CPI Taint & Anchor v0.30/v0.31 Safety, Suite 18 Token-2022 Extensions & Realloc, Suite 17 remaining_accounts & Multi-Hop CPI Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Pinocchio, 11/11 Sealevel Attacks; Native SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v24-cli"
-path = "src/bin/solguard_v24_cli.rs"
+name = "solguard-v25-cli"
+path = "src/bin/solguard_v25_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }

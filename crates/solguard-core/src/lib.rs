@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v2.4.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v2.5.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 25 BPF Loader v3 Upgrade, ALT Poisoning, Oracle Staleness & Jito/MEV Slippage
+//! (`SG-V25-001..005`: BPF Loader v3 `ProgramData` Authority Retention & CPI Executable Pin,
+//! Address Lookup Table Stale-Index Account-Swap CPI Bypass, Pyth/Switchboard Negative-Exponent
+//! Overflow + Confidence-Interval Width & Staleness, DEX Swap/Liquidation `min_amount_out == 0` /
+//! Missing Deadline / Uncapped Jito Bundle Tip Sandwich, and Zero-Copy `bytemuck` PDA Realloc
+//! Truncation & Missing Rent-Exemption Top-Up) (`117` Rules / `25` Suites),
 //! Suite 24 Token-2022 Deep Real-OSS Triage (`SG-V24-001..005`: Transfer Hook Signer-Propagation &
 //! `ExtraAccountMetaList` PDA Pinning, `PermanentDelegate`/`DefaultAccountState` Governance Drain,
 //! TransferFee/`InterestBearingConfig`/`ScaledUiAmountConfig` Dust Rounding & BPS Overflow,
 //! Retained `MintCloseAuthority`/`FreezeAuthority` on Immutable Pools, and Confidential-Transfer
-//! TLV Length & Extension-Order Desync) (`112` Rules / `24` Suites),
+//! TLV Length & Extension-Order Desync),
 //! Suite 23 CPI Return-Data Program-ID Spoof, Versioned-Tx ALT Mutable-Authority/Deactivation,
 //! Durable Nonce Advance Ordering/Authority, Token-2022 `spl_transfer_hook_interface`
 //! Reentrancy/ExtraAccountMetaList & Shared-PDA Anchor `init_if_needed` Revival/Dust DoS,
@@ -58,6 +64,7 @@ pub mod v21_post_cpi_reload_perm_delegate_and_remaining_accounts_analyzer;
 pub mod v22_flashloan_ix_introspection_and_realloc_analyzer;
 pub mod v23_alt_return_data_nonce_and_transfer_hook_analyzer;
 pub mod v24_token2022_deep_triage_analyzer;
+pub mod v25_bpf_alt_oracle_and_mev_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

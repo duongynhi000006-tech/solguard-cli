@@ -1638,6 +1638,136 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V25-001" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(target_program.executable && *loader_v3_data.owner == LOADER_V3_ID, ProgramError::InvalidAccountData);\n{}    require!(loader_v3_authority.is_none(), ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(target_program.executable && *loader_v3_data.owner == LOADER_V3_ID, ProgramError::InvalidAccountData);\n{}require!(loader_v3_authority.is_none(), ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Verify `target_program.executable`, pin `LOADER_V3_ID` ProgramData owner, and enforce immutable `loader_v3_authority.is_none()` in `{}` (SG-V25-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V25-002" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(alt_meta.authority.is_none() && clock.slot > alt_meta.last_extended_slot && alt_meta.deactivation_slot == u64::MAX, ProgramError::InvalidAccountData);\n{}    require_keys_eq!(resolved_key, expected_cpi_account);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(alt_meta.authority.is_none() && clock.slot > alt_meta.last_extended_slot && alt_meta.deactivation_slot == u64::MAX, ProgramError::InvalidAccountData);\n{}\n{}require_keys_eq!(resolved_key, expected_cpi_account);",
+                    indent, orig_line, indent
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Verify frozen ALT authority, `last_extended_slot`/`deactivation_slot` freshness, and `expected_cpi_account` key equality in `{}` (SG-V25-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V25-003" => {
+            let patched_orig = orig_line
+                .replace("10u64.pow(", "10u64.checked_pow(")
+                .replace("10_u64.pow(", "10_u64.checked_pow(")
+                .replace("10u128.pow(", "10u128.checked_pow(")
+                .replace("10_u128.pow(", "10_u128.checked_pow(")
+                .replace("10i64.pow(", "10i64.checked_pow(")
+                .replace("10_i64.pow(", "10_i64.checked_pow(");
+            let patched_orig = if patched_orig != orig_line && patched_orig.trim_end().ends_with(");") {
+                format!(
+                    "{}.ok_or(ProgramError::ArithmeticOverflow)?;",
+                    &patched_orig.trim_end()[..patched_orig.trim_end().len() - 1]
+                )
+            } else {
+                patched_orig
+            };
+            let inserted = if patched_orig != orig_line {
+                format!(
+                    "{}require!(expo >= MIN_ORACLE_EXPO && expo <= 0, ProgramError::InvalidArgument);\n{}require!((conf as u128).saturating_mul(10_000) <= (price.unsigned_abs() as u128).saturating_mul(MAX_CONF_BPS), ProgramError::InvalidArgument);\n{}require!(clock.unix_timestamp.saturating_sub(publish_time) <= MAX_ORACLE_AGE, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, indent, patched_orig
+                )
+            } else {
+                format!(
+                    "{}require!(expo >= MIN_ORACLE_EXPO && expo <= 0, ProgramError::InvalidArgument);\n{}require!((conf as u128).saturating_mul(10_000) <= (price.unsigned_abs() as u128).saturating_mul(MAX_CONF_BPS), ProgramError::InvalidArgument);\n{}require!(clock.unix_timestamp.saturating_sub(publish_time) <= MAX_ORACLE_AGE, ProgramError::InvalidArgument);\n{}let _checked_scale = 10u128.checked_pow((-expo) as u32).ok_or(ProgramError::ArithmeticOverflow)?;\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `MIN_ORACLE_EXPO` with `checked_pow`, proportional `conf / price <= MAX_CONF_BPS`, and `MAX_ORACLE_AGE` staleness bound in `{}` (SG-V25-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V25-004" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(min_amount_out > 0 && clock.unix_timestamp <= deadline_ts && jito_tip_lamports <= MAX_JITO_TIP_LAMPORTS, ProgramError::InvalidArgument);\n{}    require!(amount_out >= min_amount_out, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(min_amount_out > 0 && clock.unix_timestamp <= deadline_ts && jito_tip_lamports <= MAX_JITO_TIP_LAMPORTS, ProgramError::InvalidArgument);\n{}\n{}require!(amount_out >= min_amount_out, ProgramError::InvalidArgument);",
+                    indent, orig_line, indent
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce positive `min_amount_out > 0`, `amount_out >= min_amount_out`, `deadline_ts` expiry, and `MAX_JITO_TIP_LAMPORTS` cap in `{}` (SG-V25-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V25-005" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(new_len <= MAX_ZERO_COPY_BYTES && new_len % core::mem::size_of::<u64>() == 0, ProgramError::InvalidAccountData);\n{}    let min_rent = Rent::get()?.minimum_balance(new_len);\n{}    let rent_deficit = min_rent.saturating_sub(pda.lamports());\n{}    require!(pda.lamports().saturating_add(rent_deficit) >= min_rent, ProgramError::AccountNotRentExempt);",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(new_len <= MAX_ZERO_COPY_BYTES && new_len % core::mem::size_of::<u64>() == 0, ProgramError::InvalidAccountData);\n{}let min_rent = Rent::get()?.minimum_balance(new_len);\n{}let rent_deficit = min_rent.saturating_sub(pda.lamports());\n{}require!(pda.lamports().saturating_add(rent_deficit) >= min_rent, ProgramError::AccountNotRentExempt);\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Validate `MAX_ZERO_COPY_BYTES` / `size_of::<T>()` alignment and enforce `Rent::get()?.minimum_balance(new_len)` top-up before zero-copy resize in `{}` (SG-V25-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -1942,7 +2072,7 @@ pub fn emit_unified_diff_patch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v24_rules, analyze_solana_source};
+    use crate::sarif_benchmark::{all_v25_rules, analyze_solana_source};
     use crate::v15_sarif_lsp_exporter::{
         render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
     };
@@ -2105,16 +2235,16 @@ pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount:
         let mut map = BTreeMap::new();
         map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
         let fixes_map = build_sarif_fixes_map(&map, &findings);
-        let rules = all_v24_rules();
+        let rules = all_v25_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
 
         assert!(sarif.contains("\"fixes\": ["));
         assert!(sarif.contains("\"artifactChanges\": ["));
         assert!(sarif.contains("\"deletedRegion\":"));
         assert!(sarif.contains("\"insertedContent\":"));
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 112)
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 117)
             .expect("SARIF with fixes[] must pass strict schema validator");
-        assert_eq!(r_cnt, 112);
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, findings.len());
     }
 
@@ -2290,10 +2420,10 @@ pub fn deposit_stale_read(ctx: Context<StaleReloadBad>, amount: u64) -> Result<u
             post_v19
         );
 
-        let rules = all_v24_rules();
+        let rules = all_v25_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &pre_v19, &fixes_map);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 112).expect("valid v24 SARIF");
-        assert_eq!(r_cnt, 112);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 117).expect("valid v25 SARIF");
+        assert_eq!(r_cnt, 117);
         assert_eq!(res_cnt, 5);
     }
 
@@ -2608,6 +2738,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V24-005",
                 "programs/v24/src/tlv.rs",
                 "use anchor_lang::prelude::*;\npub fn decode_ext_header(tlv_data: &[u8]) -> Result<u64> {\n    let raw = parse_confidential_tlv_slice(&tlv_data[165..197]);\n    Ok(u64::from_le_bytes(raw[..8].try_into().unwrap()))\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v25_fix_16_all_five_suite25_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V25-001",
+                "programs/v25/src/bpf_loader.rs",
+                "use anchor_lang::prelude::*;\npub fn upgrade_vault_program(target_program: &AccountInfo, loader_v3_data: &AccountInfo) -> Result<()> {\n    dispatch_upgradeable_cpi(target_program, loader_v3_data)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V25-002",
+                "programs/v25/src/alt_route.rs",
+                "use anchor_lang::prelude::*;\npub fn resolve_vault_alt_route(alt_table: &AltLookupTableSlice, alt_lookup_index: usize) -> Result<Pubkey> {\n    let resolved_key = resolve_alt_cpi_account(&alt_table.addresses[alt_lookup_index]);\n    Ok(resolved_key)\n}\n",
+            ),
+            (
+                "SG-V25-003",
+                "programs/v25/src/oracle_expo.rs",
+                "use anchor_lang::prelude::*;\npub fn quote_collateral_pyth(price: i64, conf: u64, expo: i32) -> Result<u64> {\n    let factor = 10u64.pow((-expo) as u32);\n    let _ = scale_oracle_price_exponent(price, conf, factor);\n    Ok((price as u64) / factor)\n}\n",
+            ),
+            (
+                "SG-V25-004",
+                "programs/v25/src/dex_jito.rs",
+                "use anchor_lang::prelude::*;\npub fn execute_liquidation_bundle(amount_in: u64, min_amount_out: u64, jito_tip_lamports: u64) -> Result<u64> {\n    let amount_out = execute_dex_swap_with_tip(amount_in, min_amount_out, jito_tip_lamports)?;\n    Ok(amount_out)\n}\n",
+            ),
+            (
+                "SG-V25-005",
+                "programs/v25/src/bytemuck_pda.rs",
+                "use anchor_lang::prelude::*;\npub fn grow_orderbook_ring(pda: &AccountInfo, new_len: usize) -> Result<()> {\n    resize_zero_copy_pda(pda, new_len)?;\n    let _ring: &mut [u64] = bytemuck::cast_slice_mut(&mut pda.try_borrow_mut_data()?);\n    Ok(())\n}\n",
             ),
         ];
 
