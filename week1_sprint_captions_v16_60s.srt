@@ -1,0 +1,35 @@
+1
+00:00:00,080 --> 00:00:06,667
+Colosseum Eternal Week-1 Sprint: SolGuard CLI v1.6.0 -- 72 Rules / 16 Suites | 0 External Crates | #![forbid(unsafe_code)]
+
+2
+00:00:06,847 --> 00:00:14,433
+Live Terminal: cargo test --offline 269/269 PASS | 116/116 Self-Test (100% P/R) | @solguard/verify 5/5 PASS (33/33)
+
+3
+00:00:14,613 --> 00:00:21,033
+Suite 16 (SG-V16-001..005): Pyth/Switchboard Oracle, Flash-Loan, CEI, AMM & PDA (5/5 Caught, 0 FP) + --sarif-diff
+
+4
+00:00:21,213 --> 00:00:29,300
+300-DPI Benchmark: 6 Repos (402,710 LOC) + 8 Drift IDLs | 410 + 2 = 412 Prod (-68.43%) in 3.13s | 0 Marinade/Kamino FP
+
+5
+00:00:29,480 --> 00:00:36,167
+Live Strict-CSP Workbench (0 CDN): 412 Prod Candidates | 0 Marinade/Kamino/CLMM/T22 Suite 16 FP | 11/11 Sealevel
+
+6
+00:00:36,347 --> 00:00:42,133
+Live Tab 2 --sarif-diff Gate: Legacy Debt rc=0 PASS -> Suite 16 Regression rc=1 BLOCKED -> Full Remediation rc=0 PASS
+
+7
+00:00:42,313 --> 00:00:48,600
+Live Browser @solguard/verify: 33 / 33 140B SGATTEST Vectors VALID (v1.6 72-Rule Dogfood Clean PASS)
+
+8
+00:00:48,780 --> 00:00:53,300
+Live Browser Tamper Gate: StateSHA256Mismatch -> InvalidDiscriminator -> InvalidFlags BLOCKED (3/3 Fail-Closed)
+
+9
+00:00:53,480 --> 00:00:59,900
+SolGuard CLI v1.6.0 (Apache-2.0) | devnet_program_deployed=FALSE | duongynhi000006-tech.github.io/solguard-cli/
