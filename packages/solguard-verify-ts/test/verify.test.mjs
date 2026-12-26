@@ -27,9 +27,9 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
-const V16_BENCH_PATH = path.join(REPO_ROOT, "benchmarks", "real_oss_6repo_benchmark_v16.json");
+const V17_BENCH_PATH = path.join(REPO_ROOT, "benchmarks", "real_oss_6repo_benchmark_v17.json");
 
-const v16Bench = JSON.parse(fs.readFileSync(V16_BENCH_PATH, "utf8"));
+const v17Bench = JSON.parse(fs.readFileSync(V17_BENCH_PATH, "utf8"));
 
 test("FIPS 180-4 pure-JS SHA-256 matches WebCrypto across standard vectors", async () => {
   const vectors = [
@@ -45,8 +45,8 @@ test("FIPS 180-4 pure-JS SHA-256 matches WebCrypto across standard vectors", asy
   }
 });
 
-test("100% bit-exact parity across all 26/26 historical v1.2 (48), v1.3 (56), v1.4 (62), and v1.5 (67) SGATTEST vectors", async () => {
-  const hist = v16Bench.historical_sgattest_reference_vectors;
+test("100% bit-exact parity across all 33/33 historical v1.2 (48), v1.3 (56), v1.4 (62), v1.5 (67), and v1.6 (72) SGATTEST vectors", async () => {
+  const hist = v17Bench.historical_sgattest_reference_vectors;
 
   const v12Entries = Object.entries(hist.v12_rule_count_48);
   assert.equal(v12Entries.length, 5);
@@ -100,11 +100,24 @@ test("100% bit-exact parity across all 26/26 historical v1.2 (48), v1.3 (56), v1
     assert.equal(res.record.ruleCount, 67);
     assert.equal(bytesToHex(encodeAttestation(res.record)), receipt.raw_140b_hex);
   }
+
+  const v16Entries = Object.entries(hist.v16_rule_count_72);
+  assert.equal(v16Entries.length, 7);
+  for (const [label, receipt] of v16Entries) {
+    const res = await verifyAttestationReceiptJson(receipt, {
+      minRuleCount: 72,
+      requireCleanGate: label === "solguard_attest_dogfood",
+    });
+    assert.equal(res.ok, true, `v1.6 ${label} failed verification`);
+    assert.equal(res.webCryptoVerified, true);
+    assert.equal(res.record.ruleCount, 72);
+    assert.equal(bytesToHex(encodeAttestation(res.record)), receipt.raw_140b_hex);
+  }
 });
 
-test("100% bit-exact parity across all 7/7 live v1.6 benchmark SGATTEST vectors (rule_count=72) + clean dogfood gate (33/33 total)", async () => {
-  const repos = v16Bench.repositories;
-  const v16Vectors = [
+test("100% bit-exact parity across all 7/7 live v1.7 benchmark SGATTEST vectors (rule_count=77) + clean dogfood gate (40/40 total)", async () => {
+  const repos = v17Bench.repositories;
+  const v17Vectors = [
     ["sealevel_attacks", repos.sealevel_attacks.attestation_140b],
     ["orca_whirlpools", repos.orca_whirlpools.exclude_tests_scan.attestation_140b],
     ["token_2022", repos.token_2022.exclude_tests_scan.attestation_140b],
@@ -112,20 +125,20 @@ test("100% bit-exact parity across all 7/7 live v1.6 benchmark SGATTEST vectors 
     ["kamino_klend", repos.kamino_klend.exclude_tests_scan.attestation_140b],
     ["marinade_liquid_staking", repos.marinade_liquid_staking.exclude_tests_scan.attestation_140b],
   ];
-  assert.equal(v16Vectors.length, 6);
+  assert.equal(v17Vectors.length, 6);
 
-  for (const [label, receipt] of v16Vectors) {
-    const res = await verifyAttestationReceiptJson(receipt, { minRuleCount: 72 });
-    assert.equal(res.ok, true, `${label} v1.6 verification failed`);
+  for (const [label, receipt] of v17Vectors) {
+    const res = await verifyAttestationReceiptJson(receipt, { minRuleCount: 77 });
+    assert.equal(res.ok, true, `${label} v1.7 verification failed`);
     assert.equal(res.webCryptoVerified, true);
-    assert.equal(res.record.ruleCount, 72);
+    assert.equal(res.record.ruleCount, 77);
     assert.equal(bytesToHex(encodeAttestation(res.record)), receipt.raw_140b_hex);
   }
 
-  // Clean critical gate dogfood vector on crates/solguard-attest (flags=0x01, 0 findings, 72 rules)
-  const dogReceipt = v16Bench.solguard_attest_dogfood_scan.attestation_140b;
+  // Clean critical gate dogfood vector on crates/solguard-attest (flags=0x01, 0 findings, 77 rules)
+  const dogReceipt = v17Bench.solguard_attest_dogfood_scan.attestation_140b;
   const dogRes = await verifyAttestationReceiptJson(dogReceipt, {
-    minRuleCount: 72,
+    minRuleCount: 77,
     requireCleanGate: true,
   });
   assert.equal(dogRes.record.criticalCount, 0);
@@ -136,7 +149,7 @@ test("100% bit-exact parity across all 7/7 live v1.6 benchmark SGATTEST vectors 
 });
 
 test("Negative tamper & structural corruption vectors are deterministically rejected", async () => {
-  const baseReceipt = v16Bench.repositories.sealevel_attacks.attestation_140b;
+  const baseReceipt = v17Bench.repositories.sealevel_attacks.attestation_140b;
   const validBytes = hexToBytes(baseReceipt.raw_140b_hex, ATTESTATION_ACCOUNT_LEN);
 
   // 1. Truncated (139 B) & oversized (141 B)
@@ -239,12 +252,12 @@ test("Negative tamper & structural corruption vectors are deterministically reje
   );
 });
 
-test("91-byte RecordAttestation SBF instruction codec roundtrip & negative guards (ruleCount=72)", () => {
+test("91-byte RecordAttestation SBF instruction codec roundtrip & negative guards (ruleCount=77)", () => {
   const ix = {
     targetProgram: "11".repeat(32),
     commitSha: "24555d044802db4022112a94d6d70e74291a4b6d",
     sarifSha256: "e2d89f32d2e626cb26c89c9455079430f229498233088c8b68c0142a4068cb90",
-    ruleCount: 72,
+    ruleCount: 77,
     criticalCount: 0,
     highCount: 2,
   };
@@ -255,7 +268,7 @@ test("91-byte RecordAttestation SBF instruction codec roundtrip & negative guard
   assert.equal(decoded.targetProgram, ix.targetProgram);
   assert.equal(decoded.commitSha, ix.commitSha);
   assert.equal(decoded.sarifSha256, ix.sarifSha256);
-  assert.equal(decoded.ruleCount, 72);
+  assert.equal(decoded.ruleCount, 77);
   assert.equal(decoded.criticalCount, 0);
   assert.equal(decoded.highCount, 2);
 

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v1.6.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
-//! Suite 16 DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verifier,
-//! Token-2022 Extension Hardening Suite, Interprocedural Call-Graph & Cross-Function CPI
-//! Taint Engine, Production Workspace Scanner, Native GitHub Code Scanning OASIS SARIF v2.1.0
-//! + Semantic SARIF Diff PR Regression Gate + LSP 3.17 Diagnostic Exporter, and 140-Byte SBF
-//! Attestation Bridge.
+//! SolGuard CLI v1.7.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 17 `remaining_accounts` Unchecked Owner/Signer/Writable & Multi-Hop Inter-Program
+//! CPI Privilege-Escalation Call-Graph Analyzer, Suite 16 DeFi Oracle/Flash-Loan/CEI/AMM/PDA
+//! Hardening, Anchor IDL Cross-Verifier, Token-2022 Extension Hardening Suite, Interprocedural
+//! Call-Graph & Cross-Function CPI Taint Engine, Production Workspace Scanner, Native GitHub
+//! Code Scanning OASIS SARIF v2.1.0 + Semantic SARIF Diff PR Regression Gate + LSP 3.17
+//! Diagnostic Exporter, and 140-Byte SBF Attestation Bridge.
 //!
 //! Zero external crates, zero `unsafe`, zero floating-point math, 100% deterministic SHA-256.
 
@@ -27,6 +28,7 @@ pub mod v15_idl_token2022_analyzer;
 pub mod v15_sarif_lsp_exporter;
 pub mod v16_defi_oracle_flashloan_analyzer;
 pub mod v16_sarif_diff_engine;
+pub mod v17_remaining_accounts_cpi_graph_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

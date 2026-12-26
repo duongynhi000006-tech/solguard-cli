@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v1.6.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner
-//! & Native OASIS SARIF v2.1.0 Semantic Diff PR Regression Gate.
+//! SolGuard CLI v1.7.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner
+//! (`77` Rules / `17` Suites) & Native OASIS SARIF v2.1.0 Semantic Diff PR Regression Gate.
 //!
 //! Commands:
-//!   solguard-v16-cli --version
-//!   solguard-v16-cli --rules
-//!   solguard-v16-cli --self-test
-//!   solguard-v16-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]
-//!   solguard-v16-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
+//!   solguard-v17-cli --version
+//!   solguard-v17-cli --rules
+//!   solguard-v17-cli --self-test
+//!   solguard-v17-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]
+//!   solguard-v17-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
 //!                    [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>]
 //!                    [--attest-out <path> --program-id <hex32> --commit-sha <hex20>
 //!                     [--authority <hex32>] [--bump <u8>] [--slot <u64>]]
 //!                    [--fail-on critical|high|none]
-//!   solguard-v16-cli --sarif-diff <base.sarif> <head.sarif>
+//!   solguard-v17-cli --sarif-diff <base.sarif> <head.sarif>
 //!                    [--format json|markdown] [--out <path>]
 //!                    [--fail-on critical|high|medium|low|any|none]
 
 use solguard_attest::{parse_hex_fixed, to_hex_lower, ATTESTATION_ACCOUNT_LEN};
 use solguard_core::sarif_benchmark::{
-    all_v16_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
+    all_v17_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
     render_sarif_v2_1_0, run_corpus_benchmark,
 };
 use solguard_core::solana_ir::ParsedSource;
@@ -80,14 +80,14 @@ fn validate_safe_out_path(path: &Path) -> Result<(), String> {
 
 fn print_usage() {
     eprintln!(
-        "SolGuard CLI v1.6.0 (72 Solana Security Rules across 16 Suites incl. DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Token-2022 Extension Hardening, Interprocedural CPI Taint, 11/11 Sealevel Attacks, Native SARIF v2.1.0 + Semantic SARIF Diff PR Gate, LSP 3.17 JSON, 140B SBF Attestation)\n\
+        "SolGuard CLI v1.7.0 (77 Solana Security Rules across 17 Suites incl. remaining_accounts Owner/Signer/Writable & Multi-Hop CPI Privilege-Escalation Call-Graph, Token-2022 Transfer-Hook ExtraAccountMetas, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, 11/11 Sealevel Attacks, Native SARIF v2.1.0 + Semantic SARIF Diff PR Gate, LSP 3.17 JSON, 140B SBF Attestation)\n\
 Usage:\n\
-  solguard-v16-cli --version\n\
-  solguard-v16-cli --rules\n\
-  solguard-v16-cli --self-test\n\
-  solguard-v16-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]\n\
-  solguard-v16-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]\n\
-  solguard-v16-cli --sarif-diff <base.sarif> <head.sarif> [--format json|markdown] [--out <path>] [--fail-on critical|high|medium|low|any|none]"
+  solguard-v17-cli --version\n\
+  solguard-v17-cli --rules\n\
+  solguard-v17-cli --self-test\n\
+  solguard-v17-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]\n\
+  solguard-v17-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]\n\
+  solguard-v17-cli --sarif-diff <base.sarif> <head.sarif> [--format json|markdown] [--out <path>] [--fail-on critical|high|medium|low|any|none]"
     );
 }
 
@@ -100,10 +100,10 @@ fn main() {
 
     match args[1].as_str() {
         "--version" => {
-            println!("solguard-v16-cli 1.6.0 ({} rules)", all_v16_rules().len());
+            println!("solguard-v17-cli 1.7.0 ({} rules)", all_v17_rules().len());
         }
         "--rules" => {
-            for r in all_v16_rules() {
+            for r in all_v17_rules() {
                 println!(
                     "{}\t{}\t{}\t{}\t{}",
                     r.id,
@@ -133,8 +133,8 @@ fn main() {
                 process::exit(1);
             }
             println!(
-                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"1.6.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
-                all_v16_rules().len(),
+                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"1.7.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
+                all_v17_rules().len(),
                 rep.total_fixtures,
                 rep.true_positives,
                 rep.false_positives,
@@ -219,7 +219,7 @@ fn main() {
 
             match fmt.as_str() {
                 "sarif" => print!("{}", render_sarif_v2_1_0(&findings)),
-                "lsp-json" => print!("{}", render_lsp_diagnostics_json(&all_v16_rules(), &findings)),
+                "lsp-json" => print!("{}", render_lsp_diagnostics_json(&all_v17_rules(), &findings)),
                 "markdown" => print!("{}", render_findings_markdown(path, &findings)),
                 "json" => print!("{}", render_findings_json(path, &findings)),
                 other => {

@@ -72,6 +72,7 @@ pub enum AnalyzerCategory {
     InterproceduralCpiTaint,
     AnchorIdlAndToken2022Hardening,
     DefiOracleFlashLoanReentrancy,
+    RemainingAccountsAndCpiGraph,
 }
 
 impl AnalyzerCategory {
@@ -93,6 +94,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::InterproceduralCpiTaint => "INTERPROCEDURAL_CPI_TAINT",
             AnalyzerCategory::AnchorIdlAndToken2022Hardening => "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
             AnalyzerCategory::DefiOracleFlashLoanReentrancy => "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
+            AnalyzerCategory::RemainingAccountsAndCpiGraph => "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
         }
     }
 }

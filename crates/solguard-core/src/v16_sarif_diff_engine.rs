@@ -16,9 +16,9 @@ use crate::v15_idl_token2022_analyzer::{parse_json, JsonValue};
 use crate::{sha256_bytes, to_hex_lower};
 use std::collections::BTreeMap;
 
-pub const SARIF_DIFF_SCHEMA_VERSION: &str = "solguard.sarif-diff.v1.6.0";
+pub const SARIF_DIFF_SCHEMA_VERSION: &str = "solguard.sarif-diff.v1.7.0";
 pub const SARIF_DIFF_TOOL_NAME: &str = "SolGuard-CLI";
-pub const SARIF_DIFF_TOOL_VERSION: &str = "1.6.0";
+pub const SARIF_DIFF_TOOL_VERSION: &str = "1.7.0";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DiffFailOn {
@@ -520,7 +520,7 @@ pub fn render_sarif_diff_json(rep: &SarifDiffReport) -> String {
 /// Renders a deterministic Pure-ASCII Markdown PR comment summary for SARIF diff results.
 pub fn render_sarif_diff_markdown(rep: &SarifDiffReport) -> String {
     let mut s = String::with_capacity(2048);
-    s.push_str("# SolGuard CLI v1.6.0 -- SARIF 2.1.0 PR Regression Gate\n\n");
+    s.push_str("# SolGuard CLI v1.7.0 -- SARIF 2.1.0 PR Regression Gate\n\n");
     s.push_str(&format!(
         "- Gate Verdict (`--fail-on {}`): **`{}`** (`{}` breaching new finding(s))\n",
         rep.fail_on.as_str(),

@@ -7,11 +7,12 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v16_rules, analyze_parsed_single_file, json_escape, render_sarif_v2_1_0,
+    all_v17_rules, analyze_parsed_single_file, json_escape, render_sarif_v2_1_0,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
 use crate::v15_sarif_lsp_exporter::render_lsp_diagnostics_json;
+use crate::v17_remaining_accounts_cpi_graph_analyzer::analyze_v17_remaining_accounts_cpi_graph_workspace;
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -188,6 +189,11 @@ pub struct WorkspaceScanReport {
     pub idl_instructions_checked: usize,
     pub idl_accounts_checked: usize,
     pub idl_findings_count: usize,
+    pub v17_cpi_graph_edges: usize,
+    pub v17_cross_file_cpi_edges: usize,
+    pub v17_max_transitive_depth: usize,
+    pub v17_remaining_accounts_handlers: usize,
+    pub v17_findings_count: usize,
 }
 
 impl WorkspaceScanReport {
@@ -199,7 +205,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v16_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v17_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -344,6 +350,15 @@ pub fn scan_workspace_dir(
     let idl_findings_count = idl_rep.findings.len();
     all_findings.extend(idl_rep.findings);
 
+    // Suite 17 (SG-V17-001..005): Whole-workspace remaining_accounts safety, multi-hop CPI privilege graph & T22 Transfer-Hook extra_account_metas
+    let v17_rep = analyze_v17_remaining_accounts_cpi_graph_workspace(&parsed_files);
+    let v17_cpi_graph_edges = v17_rep.cpi_call_edges;
+    let v17_cross_file_cpi_edges = v17_rep.cross_file_cpi_edges;
+    let v17_max_transitive_depth = v17_rep.max_transitive_depth;
+    let v17_remaining_accounts_handlers = v17_rep.remaining_accounts_handlers;
+    let v17_findings_count = v17_rep.findings.len();
+    all_findings.extend(v17_rep.findings);
+
     all_findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -381,7 +396,7 @@ pub fn scan_workspace_dir(
     let sarif_json = render_sarif_v2_1_0(&all_findings);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
-    let lsp_json = render_lsp_diagnostics_json(&all_v16_rules(), &all_findings);
+    let lsp_json = render_lsp_diagnostics_json(&all_v17_rules(), &all_findings);
     let lsp_sha256_hex = to_hex_lower(&sha256_bytes(lsp_json.as_bytes()));
 
     Ok(WorkspaceScanReport {
@@ -412,6 +427,11 @@ pub fn scan_workspace_dir(
         idl_instructions_checked,
         idl_accounts_checked,
         idl_findings_count,
+        v17_cpi_graph_edges,
+        v17_cross_file_cpi_edges,
+        v17_max_transitive_depth,
+        v17_remaining_accounts_handlers,
+        v17_findings_count,
     })
 }
 
@@ -419,8 +439,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"1.6.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v16_rules().len()));
+    s.push_str("  \"version\": \"1.7.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v17_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -444,6 +464,14 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
         rep.idl_instructions_checked,
         rep.idl_accounts_checked,
         rep.idl_findings_count
+    ));
+    s.push_str(&format!(
+        "  \"v17_cpi_graph\": {{ \"cpi_call_edges\": {}, \"cross_file_cpi_edges\": {}, \"max_transitive_depth\": {}, \"remaining_accounts_handlers\": {}, \"findings\": {} }},\n",
+        rep.v17_cpi_graph_edges,
+        rep.v17_cross_file_cpi_edges,
+        rep.v17_max_transitive_depth,
+        rep.v17_remaining_accounts_handlers,
+        rep.v17_findings_count
     ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
@@ -489,13 +517,21 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v1.6.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v1.7.0 -- Workspace Security Report\n\n");
     s.push_str(&format!(
         "- **Interprocedural Call Graph**: `{}` functions indexed, `{}` call edges (`{}` cross-file), `{}` Suite 14 findings\n",
         rep.interprocedural_functions_indexed,
         rep.interprocedural_call_edges,
         rep.interprocedural_cross_file_edges,
         rep.interprocedural_findings_count
+    ));
+    s.push_str(&format!(
+        "- **Suite 17 `remaining_accounts` & Multi-Hop CPI Graph**: `{}` edges (`{}` cross-file, max depth `{}`), `{}` `remaining_accounts` handlers, `{}` Suite 17 findings\n",
+        rep.v17_cpi_graph_edges,
+        rep.v17_cross_file_cpi_edges,
+        rep.v17_max_transitive_depth,
+        rep.v17_remaining_accounts_handlers,
+        rep.v17_findings_count
     ));
     s.push_str(&format!(
         "- **Anchor IDL Cross-Check**: `{}` IDL files parsed, `{}` instructions checked, `{}` accounts verified, `{}` drift findings\n",
@@ -681,7 +717,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 72);
+        assert_eq!(att_v.rule_count, 77);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -731,7 +767,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 72);
+        assert_eq!(att_s.rule_count, 77);
         assert!(att_s.clean_critical_gate_passed());
 
         let _ = fs::remove_dir_all(&base);
@@ -786,12 +822,12 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_v.idl_findings_count, 1);
         assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 72)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 77)
                 .expect("workspace SARIF valid");
-        assert_eq!(r_cnt, 72);
+        assert_eq!(r_cnt, 77);
         assert_eq!(res_cnt, rep_v.findings.len());
         let (d_cnt, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 72)
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 77)
                 .expect("workspace LSP valid");
         assert_eq!(d_cnt, 1);
         assert_eq!(diag_cnt, rep_v.findings.len());
@@ -880,6 +916,124 @@ pub fn withdraw_vault_bad_cei(ctx: Context<VaultCtx>, amount: u64) -> Result<()>
         assert_eq!(diff.unchanged_count, 1);
         assert_eq!(diff.new_findings.len(), 1);
         assert_eq!(diff.new_findings[0].rule_id, "SG-V16-003");
+        assert!(!diff.gate_passed);
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_ws_07_v17_multifile_remaining_accounts_and_multihop_cpi_graph() {
+        let base = std::env::temp_dir().join(format!("sg_v17_ws_cpi_{}", std::process::id()));
+        let vuln_dir = base.join("vuln");
+        let safe_dir = base.join("safe");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(vuln_dir.join("programs/router/src/instructions")).unwrap();
+        fs::create_dir_all(vuln_dir.join("programs/router/src/helpers")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/router/src/instructions")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/router/src/helpers")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/router/src/guards")).unwrap();
+
+        fs::write(
+            vuln_dir.join("programs/router/src/instructions/entry.rs"),
+            r#"use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct MultiHopVaultCtx<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault: Account<'info, VaultState>,
+    pub token_program: Program<'info, Token>,
+}
+pub fn execute_multihop_strategy(ctx: Context<MultiHopVaultCtx>, target_prog: AccountInfo) -> Result<()> {
+    let signer_seeds: &[&[u8]] = &[b"vault", ctx.accounts.authority.key.as_ref(), &[ctx.accounts.vault.bump]];
+    cpi_relay::relay_signed_hop(&ctx.accounts.authority.to_account_info(), target_prog, &[signer_seeds])
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            vuln_dir.join("programs/router/src/helpers/cpi_relay.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn relay_signed_hop(auth: &AccountInfo, target_prog: AccountInfo, signer_seeds: &[&[&[u8]]]) -> Result<()> {
+    execute_signed_downstream(auth, target_prog, signer_seeds)
+}
+pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, seeds: &[&[&[u8]]]) -> Result<()> {
+    require!(auth.is_signer, ErrCode::Unauthorized);
+    let cpi_ctx = CpiContext::new_with_signer(target_prog, DownstreamIx {}, seeds);
+    downstream_cpi(cpi_ctx)?;
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+
+        let cfg_v = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep_v = scan_workspace_dir(&vuln_dir, &cfg_v).unwrap();
+        assert_eq!(rep_v.by_rule.get("SG-V17-004").copied().unwrap_or(0), 1);
+        assert!(rep_v.v17_cross_file_cpi_edges >= 1);
+        assert!(rep_v.v17_max_transitive_depth >= 2);
+        let att_v = rep_v
+            .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
+            .unwrap();
+        assert_eq!(att_v.rule_count, 77);
+        assert!(!att_v.clean_critical_gate_passed());
+
+        fs::write(
+            safe_dir.join("programs/router/src/guards/account_guards.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn assert_pinned_downstream_target(target_prog: &AccountInfo) -> Result<()> {
+    require_keys_eq!(*target_prog.key, EXPECTED_PROGRAM_ID);
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            safe_dir.join("programs/router/src/instructions/entry.rs"),
+            r#"use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct MultiHopVaultCtx<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault: Account<'info, VaultState>,
+    pub token_program: Program<'info, Token>,
+}
+pub fn execute_multihop_strategy(ctx: Context<MultiHopVaultCtx>, target_prog: AccountInfo) -> Result<()> {
+    account_guards::assert_pinned_downstream_target(&target_prog)?;
+    let signer_seeds: &[&[u8]] = &[b"vault", ctx.accounts.authority.key.as_ref(), &[ctx.accounts.vault.bump]];
+    cpi_relay::relay_signed_hop(&ctx.accounts.authority.to_account_info(), target_prog, &[signer_seeds])
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            safe_dir.join("programs/router/src/helpers/cpi_relay.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn relay_signed_hop(auth: &AccountInfo, target_prog: AccountInfo, signer_seeds: &[&[&[u8]]]) -> Result<()> {
+    execute_signed_downstream(auth, target_prog, signer_seeds)
+}
+pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, seeds: &[&[&[u8]]]) -> Result<()> {
+    require!(auth.is_signer, ErrCode::Unauthorized);
+    let cpi_ctx = CpiContext::new_with_signer(target_prog, DownstreamIx {}, seeds);
+    downstream_cpi(cpi_ctx)?;
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+
+        let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
+        let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
+        assert_eq!(rep_s.findings.len(), 0, "unexpected FP: {:?}", rep_s.findings);
+        assert_eq!(rep_s.v17_findings_count, 0);
+
+        let diff = crate::v16_sarif_diff_engine::compute_sarif_diff(
+            &rep_s.sarif_json,
+            &rep_v.sarif_json,
+            crate::v16_sarif_diff_engine::DiffFailOn::Critical,
+        )
+        .expect("v17 sarif diff succeeds");
+        assert_eq!(diff.new_findings.len(), 1);
+        assert_eq!(diff.new_findings[0].rule_id, "SG-V17-004");
         assert!(!diff.gate_passed);
 
         let _ = fs::remove_dir_all(&base);
