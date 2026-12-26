@@ -7,7 +7,7 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v22_rules, analyze_parsed_single_file, json_escape,
+    all_v23_rules, analyze_parsed_single_file, json_escape,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
@@ -18,6 +18,7 @@ use crate::v19_cpi_taint_and_anchor_v031_analyzer::analyze_v19_cpi_taint_and_anc
 use crate::v20_token2022_transfer_hook_and_pda_collision_analyzer::analyze_v20_token2022_transfer_hook_and_pda_collision_workspace;
 use crate::v21_post_cpi_reload_perm_delegate_and_remaining_accounts_analyzer::analyze_v21_post_cpi_perm_delegate_remaining_workspace;
 use crate::v22_flashloan_ix_introspection_and_realloc_analyzer::analyze_v22_flashloan_ix_introspection_and_realloc_workspace;
+use crate::v23_alt_return_data_nonce_and_transfer_hook_analyzer::analyze_v23_alt_return_data_nonce_and_transfer_hook_workspace;
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -224,6 +225,12 @@ pub struct WorkspaceScanReport {
     pub v22_dynamic_realloc_vec_sites: usize,
     pub v22_clock_schedule_sites: usize,
     pub v22_findings_count: usize,
+    pub v23_return_data_sites: usize,
+    pub v23_alt_lookup_sites: usize,
+    pub v23_durable_nonce_sites: usize,
+    pub v23_transfer_hook_iface_sites: usize,
+    pub v23_shared_init_if_needed_sites: usize,
+    pub v23_findings_count: usize,
     pub sarif_fixes_count: usize,
     pub patch_files_count: usize,
     pub patch_hunks_count: usize,
@@ -240,7 +247,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v22_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v23_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -436,6 +443,16 @@ pub fn scan_workspace_dir(
     let v22_findings_count = v22_rep.findings.len();
     all_findings.extend(v22_rep.findings);
 
+    // Suite 23 (SG-V23-001..005): Whole-workspace CPI Return-Data Program-ID Spoof, Versioned-Tx ALT Mutable-Authority/Deactivation, Durable Nonce Ordering/Authority, T22 spl_transfer_hook_interface Reentrancy/Meta PDA & Shared-PDA init_if_needed Revival/Dust DoS
+    let v23_rep = analyze_v23_alt_return_data_nonce_and_transfer_hook_workspace(&parsed_files);
+    let v23_return_data_sites = v23_rep.return_data_sites;
+    let v23_alt_lookup_sites = v23_rep.alt_lookup_sites;
+    let v23_durable_nonce_sites = v23_rep.durable_nonce_sites;
+    let v23_transfer_hook_iface_sites = v23_rep.transfer_hook_iface_sites;
+    let v23_shared_init_if_needed_sites = v23_rep.shared_init_if_needed_sites;
+    let v23_findings_count = v23_rep.findings.len();
+    all_findings.extend(v23_rep.findings);
+
     all_findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -478,7 +495,7 @@ pub fn scan_workspace_dir(
     let sarif_fixes_count: usize = fixes_map.values().map(Vec::len).sum();
     let patch_rep = emit_unified_diff_patch(&sources_by_uri, &all_findings, &fixes_map);
 
-    let rules = all_v22_rules();
+    let rules = all_v23_rules();
     let sarif_json = render_sarif_v2_1_0_with_fixes(&rules, &all_findings, &fixes_map);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
@@ -543,6 +560,12 @@ pub fn scan_workspace_dir(
         v22_dynamic_realloc_vec_sites,
         v22_clock_schedule_sites,
         v22_findings_count,
+        v23_return_data_sites,
+        v23_alt_lookup_sites,
+        v23_durable_nonce_sites,
+        v23_transfer_hook_iface_sites,
+        v23_shared_init_if_needed_sites,
+        v23_findings_count,
         sarif_fixes_count,
         patch_files_count: patch_rep.files_patched,
         patch_hunks_count: patch_rep.hunks_emitted,
@@ -555,8 +578,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"2.2.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v22_rules().len()));
+    s.push_str("  \"version\": \"2.3.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v23_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -633,6 +656,15 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
         rep.v22_clock_schedule_sites,
         rep.v22_findings_count
     ));
+    s.push_str(&format!(
+        "  \"v23_alt_return_data_nonce_hook\": {{ \"return_data_sites\": {}, \"alt_lookup_sites\": {}, \"durable_nonce_sites\": {}, \"transfer_hook_iface_sites\": {}, \"shared_init_if_needed_sites\": {}, \"findings\": {} }},\n",
+        rep.v23_return_data_sites,
+        rep.v23_alt_lookup_sites,
+        rep.v23_durable_nonce_sites,
+        rep.v23_transfer_hook_iface_sites,
+        rep.v23_shared_init_if_needed_sites,
+        rep.v23_findings_count
+    ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
         "  \"by_severity\": {{ \"CRITICAL\": {}, \"HIGH\": {}, \"MEDIUM\": {}, \"LOW\": {} }},\n",
@@ -677,7 +709,16 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v2.2.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v2.3.0 -- Workspace Security Report\n\n");
+    s.push_str(&format!(
+        "- **Suite 23 CPI Return-Data, Versioned ALT, Durable Nonce, Transfer-Hook Interface & Shared `init_if_needed`**: `{}` return-data sites, `{}` ALT lookup sites, `{}` durable-nonce sites, `{}` transfer-hook-interface sites, `{}` shared-init-if-needed sites, `{}` Suite 23 findings\n",
+        rep.v23_return_data_sites,
+        rep.v23_alt_lookup_sites,
+        rep.v23_durable_nonce_sites,
+        rep.v23_transfer_hook_iface_sites,
+        rep.v23_shared_init_if_needed_sites,
+        rep.v23_findings_count
+    ));
     s.push_str(&format!(
         "- **Suite 22 Flash-Loan Vault Invariant, Checked Sysvar Introspection, Partial Lamport Rent, Unbounded Realloc/Vec & Clock Vesting**: `{}` checked-ix sites, `{}` flash-settlement sites, `{}` partial-lamport sites, `{}` dynamic-realloc/vec sites, `{}` clock-schedule sites, `{}` Suite 22 findings\n",
         rep.v22_checked_ix_loader_sites,
@@ -921,7 +962,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 102);
+        assert_eq!(att_v.rule_count, 107);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -971,7 +1012,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 102);
+        assert_eq!(att_s.rule_count, 107);
         assert!(att_s.clean_critical_gate_passed());
 
         let _ = fs::remove_dir_all(&base);
@@ -1026,12 +1067,12 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_v.idl_findings_count, 1);
         assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 102)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 107)
                 .expect("workspace SARIF valid");
-        assert_eq!(r_cnt, 102);
+        assert_eq!(r_cnt, 107);
         assert_eq!(res_cnt, rep_v.findings.len());
         let (d_cnt, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 102)
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 107)
                 .expect("workspace LSP valid");
         assert_eq!(d_cnt, 1);
         assert_eq!(diag_cnt, rep_v.findings.len());
@@ -1178,7 +1219,7 @@ pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, s
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 102);
+        assert_eq!(att_v.rule_count, 107);
         assert!(!att_v.clean_critical_gate_passed());
 
         fs::write(
@@ -1285,9 +1326,9 @@ pub fn expand_orderbook(book: &AccountInfo, new_len: usize) -> Result<()> {
         assert!(rep.patch_unified_diff.contains("--- a/programs/t22/src/lib.rs\n"));
         assert!(rep.patch_unified_diff.contains("+++ b/programs/t22/src/lib.rs\n"));
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 102)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 107)
                 .expect("v20 workspace SARIF with fixes[] valid");
-        assert_eq!(r_cnt, 102);
+        assert_eq!(r_cnt, 107);
         assert_eq!(res_cnt, rep.findings.len());
 
         let _ = fs::remove_dir_all(&base);
@@ -1418,9 +1459,9 @@ pub fn mint_iface_stale_read(ctx: Context<MintIfaceStale>, amount: u64) -> Resul
         assert!(rep_v.sarif_fixes_count >= 5);
         assert_eq!(rep_v.patch_files_count, 2);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 102)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 107)
                 .expect("v20 workspace SARIF valid");
-        assert_eq!(r_cnt, 102);
+        assert_eq!(r_cnt, 107);
         assert_eq!(res_cnt, rep_v.findings.len());
 
         // Safe hardened cross-file workspace -> 0 findings
@@ -1620,9 +1661,9 @@ pub fn authorize_via_prev_instruction(ix_sysvar: &AccountInfo) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 102)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 107)
                 .expect("valid v20 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 102);
+        assert_eq!(r_cnt, 107);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -1767,9 +1808,9 @@ pub fn price_collateral_from_pull(msg: &PriceFeedMessage, amount: u64) -> Result
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 102)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 107)
                 .expect("valid v21 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 102);
+        assert_eq!(r_cnt, 107);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -1919,9 +1960,9 @@ pub fn claim_vesting_tranche(ctx: Context<VestingCtx>) -> Result<u64> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 102)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 107)
                 .expect("valid v22 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 102);
+        assert_eq!(r_cnt, 107);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -1999,6 +2040,153 @@ pub fn claim_vesting_tranche(ctx: Context<VestingCtx>) -> Result<u64> {
         let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
         assert_eq!(rep_s.findings.len(), 0, "unexpected FP on safe v22 workspace: {:?}", rep_s.findings);
         assert_eq!(rep_s.v22_findings_count, 0);
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_ws_v23_multi_file_suite23_workspace_scan_and_safe_zero_fp() {
+        let base = std::env::temp_dir().join(format!("solguard_v23_ws_test_{}", std::process::id()));
+        let vuln_dir = base.join("vuln");
+        let safe_dir = base.join("safe");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(vuln_dir.join("programs/v23_vault/src/instructions")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/v23_vault/src/instructions")).unwrap();
+
+        fs::write(
+            vuln_dir.join("programs/v23_vault/src/instructions/return_data_and_alt.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn settle_quote_via_return_data(buf: &mut [u8; 32], ret_pid: &mut Pubkey) -> Result<u64> {
+    let len = sol_get_return_data(buf.as_mut_ptr(), 32, ret_pid);
+    require!(len >= 8, ErrCode::EmptyReturn);
+    Ok(u64::from_le_bytes(buf[..8].try_into().unwrap()))
+}
+pub fn resolve_alt_keys(lookup: &MessageAddressTableLookup, loaded: &LoadedAddresses) -> Result<usize> {
+    let _ = lookup.account_key;
+    Ok(loaded.writable.len() + loaded.readonly.len())
+}
+"#,
+        ).unwrap();
+        fs::write(
+            vuln_dir.join("programs/v23_vault/src/instructions/durable_nonce.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn execute_durable_nonce_tx(ctx: Context<NonceCtx>) -> Result<()> {
+    let ix = advance_nonce_account(ctx.accounts.nonce_account.key, ctx.accounts.nonce_authority.key);
+    let _ = ix;
+    Ok(())
+}
+"#,
+        ).unwrap();
+        fs::write(
+            vuln_dir.join("programs/v23_vault/src/instructions/transfer_hook_and_init.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn dispatch_hook_cpi<'info>(hook_program: &AccountInfo<'info>, accounts: &[AccountInfo<'info>], amount: u64) -> Result<()> {
+    let ix_data = TransferHookInstruction::Execute { amount }.pack();
+    execute_transfer_hook_cpi(hook_program.key, &ix_data, accounts)?;
+    Ok(())
+}
+#[derive(Accounts)]
+pub struct SharedPoolInit<'info> {
+    #[account(init_if_needed, payer = admin, space = 8 + 128, seeds = [b"global_pool"], bump)]
+    pub pool: Account<'info, GlobalPool>,
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    pub system_program: Program<'info, System>,
+}
+pub fn init_or_update_pool(ctx: Context<SharedPoolInit>, fee_bps: u16) -> Result<()> {
+    if !ctx.accounts.pool.is_initialized {
+        ctx.accounts.pool.is_initialized = true;
+        ctx.accounts.pool.authority = ctx.accounts.admin.key();
+    }
+    ctx.accounts.pool.fee_bps = fee_bps;
+    Ok(())
+}
+"#,
+        ).unwrap();
+
+        let cfg = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep = scan_workspace_dir(&vuln_dir, &cfg).unwrap();
+        assert_eq!(rep.v23_findings_count, 5, "findings={:?}", rep.findings);
+        assert_eq!(rep.findings.len(), 5, "unexpected non-v23 findings: {:?}", rep.findings);
+        assert_eq!(rep.sarif_fixes_count, 5);
+        assert_eq!(rep.patch_files_count, 3);
+        let (r_cnt, res_cnt) =
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 107)
+                .expect("valid v23 workspace SARIF with fixes[]");
+        assert_eq!(r_cnt, 107);
+        assert_eq!(res_cnt, 5);
+
+        fs::write(
+            safe_dir.join("programs/v23_vault/src/instructions/return_data_and_alt.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn settle_quote_via_return_data(buf: &mut [u8; 32], ret_pid: &mut Pubkey) -> Result<u64> {
+    let len = sol_get_return_data(buf.as_mut_ptr(), 32, ret_pid);
+    require_keys_eq!(*ret_pid, EXPECTED_CALLEE_ID, ErrCode::SpoofedReturnProgram);
+    require!(len >= 8, ErrCode::EmptyReturn);
+    Ok(u64::from_le_bytes(buf[..8].try_into().unwrap()))
+}
+pub fn resolve_alt_keys(table: &LookupTableMeta, lookup: &MessageAddressTableLookup, loaded: &LoadedAddresses, expected_alt_keys: &[Pubkey]) -> Result<usize> {
+    require!(table.authority.is_none(), ErrCode::MutableAltAuthority);
+    require!(table.deactivation_slot == u64::MAX, ErrCode::DeactivatingAlt);
+    require_keys_eq!(lookup.account_key, expected_alt_keys[0], ErrCode::UnexpectedAlt);
+    Ok(loaded.writable.len() + loaded.readonly.len())
+}
+"#,
+        ).unwrap();
+        fs::write(
+            safe_dir.join("programs/v23_vault/src/instructions/durable_nonce.rs"),
+            r#"use anchor_lang::prelude::*;
+use solana_program::sysvar::instructions::load_current_index_checked;
+pub fn execute_durable_nonce_tx(ctx: Context<NonceCtx>) -> Result<()> {
+    require_keys_eq!(*ctx.accounts.nonce_account.owner, system_program::ID, ErrCode::InvalidNonceOwner);
+    require!(ctx.accounts.nonce_authority.is_signer, ErrCode::MissingNonceSigner);
+    require_keys_eq!(nonce_data.authority, ctx.accounts.nonce_authority.key(), ErrCode::NonceAuthorityMismatch);
+    require!(load_current_index_checked(&ctx.accounts.instructions_sysvar)? == 0, ErrCode::NonceMustBeFirstIx);
+    let ix = advance_nonce_account(ctx.accounts.nonce_account.key, ctx.accounts.nonce_authority.key);
+    let _ = ix;
+    Ok(())
+}
+"#,
+        ).unwrap();
+        fs::write(
+            safe_dir.join("programs/v23_vault/src/instructions/transfer_hook_and_init.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn dispatch_hook_cpi<'info>(ctx: Context<HookExecCtx<'info>>, accounts: &[AccountInfo<'info>], amount: u64) -> Result<()> {
+    require!(!ctx.accounts.vault.reentrancy_guard, ErrCode::ReentrancyDetected);
+    ctx.accounts.vault.reentrancy_guard = true;
+    let expected_meta = get_extra_account_metas_address(&ctx.accounts.mint.key(), &ctx.accounts.hook_program.key());
+    require_keys_eq!(ctx.accounts.extra_metas.key(), expected_meta, ErrCode::SpoofedExtraMetaList);
+    let ix_data = TransferHookInstruction::Execute { amount }.pack();
+    execute_transfer_hook_cpi(ctx.accounts.hook_program.key, &ix_data, accounts)?;
+    ctx.accounts.vault.reentrancy_guard = false;
+    Ok(())
+}
+#[derive(Accounts)]
+pub struct SharedPoolInit<'info> {
+    #[account(init_if_needed, payer = admin, space = 8 + 128, seeds = [b"global_pool"], bump)]
+    pub pool: Account<'info, GlobalPool>,
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    pub system_program: Program<'info, System>,
+}
+pub fn init_or_update_pool(ctx: Context<SharedPoolInit>, fee_bps: u16) -> Result<()> {
+    require!(!ctx.accounts.pool.is_closed, ErrCode::RevivedClosedPool);
+    if !ctx.accounts.pool.is_initialized {
+        ctx.accounts.pool.is_initialized = true;
+        ctx.accounts.pool.authority = ctx.accounts.admin.key();
+    } else {
+        require_keys_eq!(ctx.accounts.pool.authority, ctx.accounts.admin.key(), ErrCode::UnauthorizedAdmin);
+    }
+    ctx.accounts.pool.fee_bps = fee_bps;
+    Ok(())
+}
+"#,
+        ).unwrap();
+
+        let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
+        let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
+        assert_eq!(rep_s.findings.len(), 0, "unexpected FP on safe v23 workspace: {:?}", rep_s.findings);
+        assert_eq!(rep_s.v23_findings_count, 0);
 
         let _ = fs::remove_dir_all(&base);
     }

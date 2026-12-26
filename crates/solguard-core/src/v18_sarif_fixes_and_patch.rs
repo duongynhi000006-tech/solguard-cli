@@ -1414,6 +1414,122 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V23-001" => {
+            let inserted = format!(
+                "{}\n{}require_keys_eq!(*ret_pid, expected_callee_id);",
+                orig_line, indent
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Verify returned CPI `program_id` against pinned `expected_callee_id` (`require_keys_eq!`) in `{}` (SG-V23-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V23-002" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(meta.authority.is_none() && meta.deactivation_slot == u64::MAX, ProgramError::InvalidAccountData);\n{}    require_keys_eq!(lookup.account_key, expected_alt_key);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(meta.authority.is_none() && meta.deactivation_slot == u64::MAX, ProgramError::InvalidAccountData);\n{}require_keys_eq!(lookup.account_key, expected_alt_key);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Verify frozen ALT immutability (`meta.authority.is_none()`), active slot (`deactivation_slot == u64::MAX`), and canonical `expected_alt_key` in `{}` (SG-V23-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V23-003" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require_keys_eq!(*nonce_account.owner, system_program::ID);\n{}    require!(nonce_authority.is_signer, ProgramError::MissingRequiredSignature);\n{}    require_keys_eq!(nonce_data.authority, *nonce_authority.key);\n{}    require!(load_current_index_checked(ix_sysvar)? == 0, ProgramError::InvalidInstructionData);",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*nonce_account.owner, system_program::ID);\n{}require!(nonce_authority.is_signer, ProgramError::MissingRequiredSignature);\n{}require_keys_eq!(nonce_data.authority, *nonce_authority.key);\n{}require!(load_current_index_checked(ix_sysvar)? == 0, ProgramError::InvalidInstructionData);\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `system_program::ID` owner, `nonce_authority.is_signer`, `nonce_data.authority` key pin, and instruction-0 ordering (`load_current_index_checked == 0`) in `{}` (SG-V23-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V23-004" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(!*reentrancy_guard, ProgramError::InvalidAccountData);\n{}    require_keys_eq!(*extra_metas.key, get_extra_account_metas_address(mint.key, hook_program.key));",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(!*reentrancy_guard, ProgramError::InvalidAccountData);\n{}require_keys_eq!(*extra_metas.key, get_extra_account_metas_address(mint.key, hook_program.key));\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `reentrancy_guard` lock and canonical `get_extra_account_metas_address` PDA verification before Token-2022 `TransferHook` CPI in `{}` (SG-V23-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V23-005" => {
+            let trimmed = orig_line.trim_start();
+            let inserted = if trimmed.starts_with("#[account(") {
+                if let Some(close_idx) = orig_line.rfind(")]") {
+                    format!(
+                        "{}, has_one = authority, constraint = !escrow.is_closed)]",
+                        &orig_line[..close_idx]
+                    )
+                } else {
+                    format!(
+                        "{}#[account(has_one = authority, constraint = !escrow.is_closed)]\n{}",
+                        indent, orig_line
+                    )
+                }
+            } else {
+                format!(
+                    "{}#[account(has_one = authority, constraint = !escrow.is_closed)]\n{}",
+                    indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Add `has_one = authority` and `!is_closed` revival/dust guard to shared Anchor `init_if_needed` account in `{}` (SG-V23-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -1718,7 +1834,7 @@ pub fn emit_unified_diff_patch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v22_rules, analyze_solana_source};
+    use crate::sarif_benchmark::{all_v23_rules, analyze_solana_source};
     use crate::v15_sarif_lsp_exporter::{
         render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
     };
@@ -1881,16 +1997,16 @@ pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount:
         let mut map = BTreeMap::new();
         map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
         let fixes_map = build_sarif_fixes_map(&map, &findings);
-        let rules = all_v22_rules();
+        let rules = all_v23_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
 
         assert!(sarif.contains("\"fixes\": ["));
         assert!(sarif.contains("\"artifactChanges\": ["));
         assert!(sarif.contains("\"deletedRegion\":"));
         assert!(sarif.contains("\"insertedContent\":"));
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 102)
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 107)
             .expect("SARIF with fixes[] must pass strict schema validator");
-        assert_eq!(r_cnt, 102);
+        assert_eq!(r_cnt, 107);
         assert_eq!(res_cnt, findings.len());
     }
 
@@ -2066,10 +2182,10 @@ pub fn deposit_stale_read(ctx: Context<StaleReloadBad>, amount: u64) -> Result<u
             post_v19
         );
 
-        let rules = all_v22_rules();
+        let rules = all_v23_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &pre_v19, &fixes_map);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 102).expect("valid v22 SARIF");
-        assert_eq!(r_cnt, 102);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 107).expect("valid v23 SARIF");
+        assert_eq!(r_cnt, 107);
         assert_eq!(res_cnt, 5);
     }
 
@@ -2290,6 +2406,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V22-005",
                 "programs/v22/src/vesting.rs",
                 "use anchor_lang::prelude::*;\npub fn claim_vesting_tranche(ctx: Context<VestingCtx>) -> Result<u64> {\n    let clock = Clock::get()?;\n    let now = clock.unix_timestamp;\n    let start_ts = ctx.accounts.schedule.start_ts;\n    let end_ts = ctx.accounts.schedule.end_ts;\n    let elapsed = (now - start_ts) as u64;\n    let duration = (end_ts - start_ts) as u64;\n    let vested = ctx.accounts.schedule.total_amount * elapsed / duration;\n    Ok(vested)\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v23_fix_14_all_five_suite23_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V23-001",
+                "programs/v23/src/return_data.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_quote_via_return_data(buf: &mut [u8; 32], ret_pid: &mut Pubkey) -> Result<u64> {\n    let len = sol_get_return_data(buf.as_mut_ptr(), 32, ret_pid);\n    require!(len >= 8, ErrCode::EmptyReturn);\n    Ok(u64::from_le_bytes(buf[..8].try_into().unwrap()))\n}\n",
+            ),
+            (
+                "SG-V23-002",
+                "programs/v23/src/alt_lookup.rs",
+                "use anchor_lang::prelude::*;\npub fn resolve_alt_keys(lookup: &MessageAddressTableLookup, loaded: &LoadedAddresses) -> Result<usize> {\n    let _ = lookup.account_key;\n    Ok(loaded.writable.len() + loaded.readonly.len())\n}\n",
+            ),
+            (
+                "SG-V23-003",
+                "programs/v23/src/durable_nonce.rs",
+                "use anchor_lang::prelude::*;\npub fn execute_durable_nonce_tx(ctx: Context<NonceCtx>) -> Result<()> {\n    let ix = advance_nonce_account(ctx.accounts.nonce_account.key, ctx.accounts.nonce_authority.key);\n    let _ = ix;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V23-004",
+                "programs/v23/src/transfer_hook_cpi.rs",
+                "use anchor_lang::prelude::*;\npub fn dispatch_hook_cpi<'info>(hook_program: &AccountInfo<'info>, accounts: &[AccountInfo<'info>], amount: u64) -> Result<()> {\n    let ix_data = TransferHookInstruction::Execute { amount }.pack();\n    execute_transfer_hook_cpi(hook_program.key, &ix_data, accounts)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V23-005",
+                "programs/v23/src/shared_init.rs",
+                "use anchor_lang::prelude::*;\n#[derive(Accounts)]\npub struct SharedPoolInit<'info> {\n    #[account(init_if_needed, payer = admin, space = 8 + 128, seeds = [b\"global_pool\"], bump)]\n    pub pool: Account<'info, GlobalPool>,\n    #[account(mut)]\n    pub admin: Signer<'info>,\n    pub system_program: Program<'info, System>,\n}\npub fn init_or_update_pool(ctx: Context<SharedPoolInit>, fee_bps: u16) -> Result<()> {\n    if !ctx.accounts.pool.is_initialized {\n        ctx.accounts.pool.is_initialized = true;\n        ctx.accounts.pool.authority = ctx.accounts.admin.key();\n    }\n    ctx.accounts.pool.fee_bps = fee_bps;\n    Ok(())\n}\n",
             ),
         ];
 

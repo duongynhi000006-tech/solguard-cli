@@ -78,6 +78,7 @@ pub enum AnalyzerCategory {
     Token2022TransferHookAndPdaCollision,
     PostCpiReloadPermDelegateAndRemainingAccounts,
     FlashLoanIxIntrospectionAndRealloc,
+    AltReturnDataNonceAndTransferHook,
 }
 
 impl AnalyzerCategory {
@@ -105,6 +106,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::Token2022TransferHookAndPdaCollision => "TOKEN_2022_TRANSFER_HOOK_AND_PDA_COLLISION",
             AnalyzerCategory::PostCpiReloadPermDelegateAndRemainingAccounts => "POST_CPI_RELOAD_PERM_DELEGATE_AND_REMAINING_ACCOUNTS",
             AnalyzerCategory::FlashLoanIxIntrospectionAndRealloc => "FLASH_LOAN_IX_INTROSPECTION_AND_REALLOC",
+            AnalyzerCategory::AltReturnDataNonceAndTransferHook => "ALT_RETURN_DATA_NONCE_AND_TRANSFER_HOOK",
         }
     }
 }
