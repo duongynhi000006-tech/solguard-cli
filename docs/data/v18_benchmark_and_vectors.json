@@ -1,0 +1,3585 @@
+{
+  "analyzer_suites": 18,
+  "attestation_presets": [
+    {
+      "id": "v18_orca_whirlpools",
+      "kind": "oss_repo",
+      "label": "[v1.8] orca-so/whirlpools @044d0828 (82 rules, 40C/31H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "critical_count": 40,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 31,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcd98e0e48b584612e652574582d6bd8067ec7b6bfea183c05a05d2d7c867a5fbeb520028001f00ff00349c9f1200000000",
+        "rule_count": 82,
+        "sarif_sha256": "98e0e48b584612e652574582d6bd8067ec7b6bfea183c05a05d2d7c867a5fbeb",
+        "slot": 312450100,
+        "state_sha256": "d8b8cbfb21e59d3d3c4d4c00a32073c2c9f918c3741bfd61011f544db5839338",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "release": "v1.8",
+      "short_label": "v1.8 Whirlpools"
+    },
+    {
+      "id": "v18_solguard_attest_dogfood",
+      "kind": "dogfood_clean",
+      "label": "[v1.8] crates/solguard-attest Dogfood Clean (82 rules, 0C/0H, flags=0x01 PASS)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": true,
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "critical_count": 0,
+        "discriminator": "SGATTEST",
+        "flags": 1,
+        "high_count": 0,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef0123456722d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87520000000000ff01c49d9f1200000000",
+        "rule_count": 82,
+        "sarif_sha256": "22d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87",
+        "slot": 312450500,
+        "state_sha256": "3fe9ebb3e9ebdc20d5599857f9c78506661d257952793da2e33096e52e10bb7b",
+        "target_program": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "release": "v1.8",
+      "short_label": "v1.8 solguard-attest (PASS)"
+    },
+    {
+      "id": "v18_sealevel_attacks",
+      "kind": "oss_repo",
+      "label": "[v1.8] coral-xyz/sealevel-attacks @24555d04 (82 rules, 11C/4H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 11,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6da9e1c83c915f2ffdb66f7bdc9854e16d400d2592e8253ab827dd059af8d58d8352000b000400ff00d09b9f1200000000",
+        "rule_count": 82,
+        "sarif_sha256": "a9e1c83c915f2ffdb66f7bdc9854e16d400d2592e8253ab827dd059af8d58d83",
+        "slot": 312450000,
+        "state_sha256": "b865338990f5a9af7d708f6c0bb61a85368f9346bac9e38e353e60d48ee784f4",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "release": "v1.8",
+      "short_label": "v1.8 Sealevel"
+    },
+    {
+      "id": "v18_token_2022",
+      "kind": "oss_repo",
+      "label": "[v1.8] solana-program/token-2022 @23050008 (82 rules, 19C/21H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 21,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa8e7b081a478e8580a00bb0be63e35cc65b01ea4e240a8d8866c5d899081cbf50e520013001500ff00669c9f1200000000",
+        "rule_count": 82,
+        "sarif_sha256": "e7b081a478e8580a00bb0be63e35cc65b01ea4e240a8d8866c5d899081cbf50e",
+        "slot": 312450150,
+        "state_sha256": "186fae9a3bc357f84709753f0d5a43e31eeebb40bdc9d7f0ba917242ffa56252",
+        "target_program": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "release": "v1.8",
+      "short_label": "v1.8 Token-2022"
+    },
+    {
+      "id": "v18_drift_protocol_v2",
+      "kind": "oss_repo",
+      "label": "[v1.8] drift-labs/protocol-v2 @13e8e9b8 (82 rules, 79C/71H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 79,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 71,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb6206c094cc98ea4d9242ad151cbca2199eb7b135522083993d69fac76d27b78d52004f004700ff00989c9f1200000000",
+        "rule_count": 82,
+        "sarif_sha256": "6206c094cc98ea4d9242ad151cbca2199eb7b135522083993d69fac76d27b78d",
+        "slot": 312450200,
+        "state_sha256": "e9d34fb8a0a8db88921ceb8c5f2ef5480c356242dfc82554a99602d040b49c3d",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "release": "v1.8",
+      "short_label": "v1.8 Drift v2"
+    },
+    {
+      "id": "v18_kamino_klend",
+      "kind": "oss_repo",
+      "label": "[v1.8] kamino-finance/klend @412225a7 (82 rules, 81C/40H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 81,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 40,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae595f98261cef3118c0d6cb7ccfebb04b53472db24b962199d6da8f5f586b5da3807520051002800ff00fc9c9f1200000000",
+        "rule_count": 82,
+        "sarif_sha256": "f98261cef3118c0d6cb7ccfebb04b53472db24b962199d6da8f5f586b5da3807",
+        "slot": 312450300,
+        "state_sha256": "d3d195543717c0edb606dff5c48aadcd75f19893b40733dd0a87bd61aa27ea35",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "release": "v1.8",
+      "short_label": "v1.8 Kamino klend"
+    },
+    {
+      "id": "v18_marinade_liquid_staking",
+      "kind": "oss_repo",
+      "label": "[v1.8] marinade-finance/liquid-staking-program @ee498aa5 (82 rules, 19C/9H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca29602c1e06cf02f95a842903d487cdfdc6bc32a94b63b14bf64cc20eaef5e5514520013000900ff00609d9f1200000000",
+        "rule_count": 82,
+        "sarif_sha256": "9602c1e06cf02f95a842903d487cdfdc6bc32a94b63b14bf64cc20eaef5e5514",
+        "slot": 312450400,
+        "state_sha256": "354865fc5be2af213c2c99a759ee97ae177991f2cbd2549aa69256012016337a",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "release": "v1.8",
+      "short_label": "v1.8 Marinade"
+    },
+    {
+      "id": "v17_orca_whirlpools",
+      "kind": "oss_repo",
+      "label": "[v1.7] orca-so/whirlpools @044d0828 (77 rules, 40C/27H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "critical_count": 40,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 27,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcdab59d843819b4126e86947752390e69f7705b662ae04b7bdc5fb717b9bc685cc4d0028001b00ff00349c9f1200000000",
+        "rule_count": 77,
+        "sarif_sha256": "ab59d843819b4126e86947752390e69f7705b662ae04b7bdc5fb717b9bc685cc",
+        "slot": 312450100,
+        "state_sha256": "50a9bc0ab9719982d7082a008050d81f59071780b8e57e1755b7cb2846c645aa",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "release": "v1.7",
+      "short_label": "v1.7 Whirlpools"
+    },
+    {
+      "id": "v17_solguard_attest_dogfood",
+      "kind": "dogfood_clean",
+      "label": "[v1.7] crates/solguard-attest Dogfood Clean (77 rules, 0C/0H, flags=0x01 PASS)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": true,
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "critical_count": 0,
+        "discriminator": "SGATTEST",
+        "flags": 1,
+        "high_count": 0,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef012345672db0b8065c39944fc7acf6eb5cc0fe73bd73af44f514a0b1407eee760f6e14b44d0000000000ff01c49d9f1200000000",
+        "rule_count": 77,
+        "sarif_sha256": "2db0b8065c39944fc7acf6eb5cc0fe73bd73af44f514a0b1407eee760f6e14b4",
+        "slot": 312450500,
+        "state_sha256": "0137e75bd5a51ddb4efc25e58c037d2aa151b242940e7730ab6f67027846bedb",
+        "target_program": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "release": "v1.7",
+      "short_label": "v1.7 solguard-attest (PASS)"
+    },
+    {
+      "id": "v17_sealevel_attacks",
+      "kind": "oss_repo",
+      "label": "[v1.7] coral-xyz/sealevel-attacks @24555d04 (77 rules, 11C/4H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 11,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6de4be0c68f4918cd084c5b7a0a2f3f816d85d6b553c5c03a12dfc0516108195ad4d000b000400ff00d09b9f1200000000",
+        "rule_count": 77,
+        "sarif_sha256": "e4be0c68f4918cd084c5b7a0a2f3f816d85d6b553c5c03a12dfc0516108195ad",
+        "slot": 312450000,
+        "state_sha256": "c36ad05cd15478439e19d859e7271514b5a883ddc35f57c4dacebce67d3af7a1",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "release": "v1.7",
+      "short_label": "v1.7 Sealevel"
+    },
+    {
+      "id": "v17_token_2022",
+      "kind": "oss_repo",
+      "label": "[v1.7] solana-program/token-2022 @23050008 (77 rules, 19C/21H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 21,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa8a015c761ff7f2f6b30e64d568b0e3ae8c5a85eb8cfe5d844dd9ec3fba67f205e4d0013001500ff00669c9f1200000000",
+        "rule_count": 77,
+        "sarif_sha256": "a015c761ff7f2f6b30e64d568b0e3ae8c5a85eb8cfe5d844dd9ec3fba67f205e",
+        "slot": 312450150,
+        "state_sha256": "3f2aa0c7975b53ba997deec860556f0ae24b3406e5dd36846b00cd7a426d71bb",
+        "target_program": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "release": "v1.7",
+      "short_label": "v1.7 Token-2022"
+    },
+    {
+      "id": "v17_drift_protocol_v2",
+      "kind": "oss_repo",
+      "label": "[v1.7] drift-labs/protocol-v2 @13e8e9b8 (77 rules, 73C/71H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 73,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 71,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb1816e7c420cc1dd8df5f2e7e1b2341e9c6e8a0c0952eafb0601aed41b497deee4d0049004700ff00989c9f1200000000",
+        "rule_count": 77,
+        "sarif_sha256": "1816e7c420cc1dd8df5f2e7e1b2341e9c6e8a0c0952eafb0601aed41b497deee",
+        "slot": 312450200,
+        "state_sha256": "016a2188959dd43e0241b19b27a03f1b60eb54dbf7c1bca31e39950d0e6f941d",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "release": "v1.7",
+      "short_label": "v1.7 Drift v2"
+    },
+    {
+      "id": "v17_kamino_klend",
+      "kind": "oss_repo",
+      "label": "[v1.7] kamino-finance/klend @412225a7 (77 rules, 81C/40H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 81,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 40,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae5959a673e4e501acbeff6c847db6d3d0452660045fdfa3889dff7faeab37e22f3864d0051002800ff00fc9c9f1200000000",
+        "rule_count": 77,
+        "sarif_sha256": "9a673e4e501acbeff6c847db6d3d0452660045fdfa3889dff7faeab37e22f386",
+        "slot": 312450300,
+        "state_sha256": "60222f3f65df980c5b4dfca2d8d5da8b811b3b44ba3aa81f3288634dcab5705d",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "release": "v1.7",
+      "short_label": "v1.7 Kamino klend"
+    },
+    {
+      "id": "v17_marinade_liquid_staking",
+      "kind": "oss_repo",
+      "label": "[v1.7] marinade-finance/liquid-staking-program @ee498aa5 (77 rules, 19C/9H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca2c8d775654a4075bc0e46a8cae3131ba3ea7931fb7730b37ccb8d1cec272257aa4d0013000900ff00609d9f1200000000",
+        "rule_count": 77,
+        "sarif_sha256": "c8d775654a4075bc0e46a8cae3131ba3ea7931fb7730b37ccb8d1cec272257aa",
+        "slot": 312450400,
+        "state_sha256": "10715d54e0f18fcd5c9184f23a33a03f52e3dbccfe505714829632e71b98e7bb",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "release": "v1.7",
+      "short_label": "v1.7 Marinade"
+    },
+    {
+      "id": "v16_orca_whirlpools",
+      "kind": "oss_repo",
+      "label": "[v1.6] orca-so/whirlpools @044d0828 (72 rules, 38C/27H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "critical_count": 38,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 27,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcd01ad2f366b313a23d7d5c9ad06c933e1da4de8623d456ac8ee1d0afaa63071c2480026001b00ff00349c9f1200000000",
+        "rule_count": 72,
+        "sarif_sha256": "01ad2f366b313a23d7d5c9ad06c933e1da4de8623d456ac8ee1d0afaa63071c2",
+        "slot": 312450100,
+        "state_sha256": "bcab84cdf30f7ecda42870d87e80559b84b75f55de4497d86f00b8cb30729794",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "release": "v1.6",
+      "short_label": "v1.6 Whirlpools"
+    },
+    {
+      "id": "v16_solguard_attest_dogfood",
+      "kind": "dogfood_clean",
+      "label": "[v1.6] crates/solguard-attest Dogfood Clean (72 rules, 0C/0H, flags=0x01 PASS)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": true,
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "critical_count": 0,
+        "discriminator": "SGATTEST",
+        "flags": 1,
+        "high_count": 0,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef01234567fd6d4686736174a02473eb162ad49ed8d42202eaa3cb5fb806f4209c73841091480000000000ff01c49d9f1200000000",
+        "rule_count": 72,
+        "sarif_sha256": "fd6d4686736174a02473eb162ad49ed8d42202eaa3cb5fb806f4209c73841091",
+        "slot": 312450500,
+        "state_sha256": "eac8b83bc6717805aba6e78d6acbe9c24942c6947e2fb4a77d92a7857c814df2",
+        "target_program": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "release": "v1.6",
+      "short_label": "v1.6 solguard-attest (PASS)"
+    },
+    {
+      "id": "v16_sealevel_attacks",
+      "kind": "oss_repo",
+      "label": "[v1.6] coral-xyz/sealevel-attacks @24555d04 (72 rules, 11C/4H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 11,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6de2d89f32d2e626cb1d6e6f4ebe33cdfd4d55f4b90dc4f7e835d90b91f0a6318948000b000400ff00d09b9f1200000000",
+        "rule_count": 72,
+        "sarif_sha256": "e2d89f32d2e626cb1d6e6f4ebe33cdfd4d55f4b90dc4f7e835d90b91f0a63189",
+        "slot": 312450000,
+        "state_sha256": "4de9e4031c8b4a93cd181644e49f7b5e5537b5c86fe2052a68932216e4c01018",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "release": "v1.6",
+      "short_label": "v1.6 Sealevel"
+    },
+    {
+      "id": "v16_token_2022",
+      "kind": "oss_repo",
+      "label": "[v1.6] solana-program/token-2022 @23050008 (72 rules, 19C/21H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 21,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa8719dab9379107a1ad21f06e78db95ead0adc3a523524b13d3b15160e0eca62e6480013001500ff00669c9f1200000000",
+        "rule_count": 72,
+        "sarif_sha256": "719dab9379107a1ad21f06e78db95ead0adc3a523524b13d3b15160e0eca62e6",
+        "slot": 312450150,
+        "state_sha256": "2dfac7473854e713e79c6e001c6f5008710250857b8184ad39bed23c7eab11f4",
+        "target_program": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "release": "v1.6",
+      "short_label": "v1.6 Token-2022"
+    },
+    {
+      "id": "v16_drift_protocol_v2",
+      "kind": "oss_repo",
+      "label": "[v1.6] drift-labs/protocol-v2 @13e8e9b8 (72 rules, 73C/70H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 73,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 70,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb67f10f6dcdf000df7b554cb9453f595f809244e31c2b9ddc061c0ef2582b1036480049004600ff00989c9f1200000000",
+        "rule_count": 72,
+        "sarif_sha256": "67f10f6dcdf000df7b554cb9453f595f809244e31c2b9ddc061c0ef2582b1036",
+        "slot": 312450200,
+        "state_sha256": "ce1e71f086047bbd4585ac0fec37fcd6960b876d19dbbc577978042fad7e825b",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "release": "v1.6",
+      "short_label": "v1.6 Drift v2"
+    },
+    {
+      "id": "v16_kamino_klend",
+      "kind": "oss_repo",
+      "label": "[v1.6] kamino-finance/klend @412225a7 (72 rules, 81C/40H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 81,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 40,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae595f792b71fbf4ed3b72752d1bd26833ca3bd4dfbfcac95dc08f0ba15236d832e18480051002800ff00fc9c9f1200000000",
+        "rule_count": 72,
+        "sarif_sha256": "f792b71fbf4ed3b72752d1bd26833ca3bd4dfbfcac95dc08f0ba15236d832e18",
+        "slot": 312450300,
+        "state_sha256": "934d40f2b85c20fb9541dec6c84374fa2d778610c83689c874e62abaf221ce98",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "release": "v1.6",
+      "short_label": "v1.6 Kamino klend"
+    },
+    {
+      "id": "v16_marinade_liquid_staking",
+      "kind": "oss_repo",
+      "label": "[v1.6] marinade-finance/liquid-staking-program @ee498aa5 (72 rules, 19C/9H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca20a6cce925c2eb178bfd274a9d5fc6312878321ab84f70403d72639b7b6c50e92480013000900ff00609d9f1200000000",
+        "rule_count": 72,
+        "sarif_sha256": "0a6cce925c2eb178bfd274a9d5fc6312878321ab84f70403d72639b7b6c50e92",
+        "slot": 312450400,
+        "state_sha256": "b5f6c02b2fd5ae2d31ec7db4651aa7e349c83f0f3d76c44fb856254da96c90ce",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "release": "v1.6",
+      "short_label": "v1.6 Marinade"
+    },
+    {
+      "id": "v15_orca_whirlpools",
+      "kind": "oss_repo",
+      "label": "[v1.5] orca-so/whirlpools @044d0828 (67 rules, 38C/27H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "critical_count": 38,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 27,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcd41a0f7ac76d62cf873b334eec8998007d496da6abb8494c253576b6e3241338e430026001b00ff00349c9f1200000000",
+        "rule_count": 67,
+        "sarif_sha256": "41a0f7ac76d62cf873b334eec8998007d496da6abb8494c253576b6e3241338e",
+        "slot": 312450100,
+        "state_sha256": "216393d7766029089f84f2ca0059faccf98a46326a42988647d41dbd53e7602f",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "release": "v1.5",
+      "short_label": "v1.5 Whirlpools"
+    },
+    {
+      "id": "v15_solguard_attest_dogfood",
+      "kind": "dogfood_clean",
+      "label": "[v1.5] crates/solguard-attest Dogfood Clean (67 rules, 0C/0H, flags=0x01 PASS)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": true,
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "critical_count": 0,
+        "discriminator": "SGATTEST",
+        "flags": 1,
+        "high_count": 0,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef01234567d4b9830db87a1ddd353b452f66bcc93eec2a588e88176d21973c44a0f14a664d430000000000ff01c49d9f1200000000",
+        "rule_count": 67,
+        "sarif_sha256": "d4b9830db87a1ddd353b452f66bcc93eec2a588e88176d21973c44a0f14a664d",
+        "slot": 312450500,
+        "state_sha256": "d47f2d0c1b49000e9c3b10b95b9d74345e82a6c4962d06f19a7694f51b16cfab",
+        "target_program": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "release": "v1.5",
+      "short_label": "v1.5 solguard-attest (PASS)"
+    },
+    {
+      "id": "v15_sealevel_attacks",
+      "kind": "oss_repo",
+      "label": "[v1.5] coral-xyz/sealevel-attacks @24555d04 (67 rules, 11C/4H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 11,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6dd04f986245ebb3990519ca8ef6cb4b0e0c15d4f28c446907fb91b1d44671046143000b000400ff00d09b9f1200000000",
+        "rule_count": 67,
+        "sarif_sha256": "d04f986245ebb3990519ca8ef6cb4b0e0c15d4f28c446907fb91b1d446710461",
+        "slot": 312450000,
+        "state_sha256": "94424fb7694ad8b0c361398b0fb694c45648d158117796be408a4195b200e974",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "release": "v1.5",
+      "short_label": "v1.5 Sealevel"
+    },
+    {
+      "id": "v15_token_2022",
+      "kind": "oss_repo",
+      "label": "[v1.5] solana-program/token-2022 @23050008 (67 rules, 19C/21H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 21,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa8e7c9232714e998e4d63a10cec935a09168788c46fc69f206505e2824d5464582430013001500ff00669c9f1200000000",
+        "rule_count": 67,
+        "sarif_sha256": "e7c9232714e998e4d63a10cec935a09168788c46fc69f206505e2824d5464582",
+        "slot": 312450150,
+        "state_sha256": "02dce3de7d021fbd083f20a9e9e2fb0756524e23c0ccd4764a316c991e053043",
+        "target_program": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "release": "v1.5",
+      "short_label": "v1.5 Token-2022"
+    },
+    {
+      "id": "v15_drift_protocol_v2",
+      "kind": "oss_repo",
+      "label": "[v1.5] drift-labs/protocol-v2 @13e8e9b8 (67 rules, 71C/70H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 71,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 70,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aebcf0f367248eb9025a7f685a14826d5842ac730af66dce7cf36cedefbd35d0d19430047004600ff00989c9f1200000000",
+        "rule_count": 67,
+        "sarif_sha256": "cf0f367248eb9025a7f685a14826d5842ac730af66dce7cf36cedefbd35d0d19",
+        "slot": 312450200,
+        "state_sha256": "b1c3c8bdf41314edd7a2918c06245850a4f251e47a819684677e68e56a67ca01",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "release": "v1.5",
+      "short_label": "v1.5 Drift v2"
+    },
+    {
+      "id": "v15_kamino_klend",
+      "kind": "oss_repo",
+      "label": "[v1.5] kamino-finance/klend @412225a7 (67 rules, 81C/40H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 81,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 40,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae595af0f86f18b15f28322ca42b0ce94b58501052acf7018ca9b717d701a6d5c9e92430051002800ff00fc9c9f1200000000",
+        "rule_count": 67,
+        "sarif_sha256": "af0f86f18b15f28322ca42b0ce94b58501052acf7018ca9b717d701a6d5c9e92",
+        "slot": 312450300,
+        "state_sha256": "103aad7380a59794f8e006df704ef0cf843e2bddf6f8395ea7f697faeddfaf78",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "release": "v1.5",
+      "short_label": "v1.5 Kamino klend"
+    },
+    {
+      "id": "v15_marinade_liquid_staking",
+      "kind": "oss_repo",
+      "label": "[v1.5] marinade-finance/liquid-staking-program @ee498aa5 (67 rules, 19C/9H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca21967264839192d0ba0b33cb0980b2f17078dc6a2a0c9db527017f2b45cf3477f430013000900ff00609d9f1200000000",
+        "rule_count": 67,
+        "sarif_sha256": "1967264839192d0ba0b33cb0980b2f17078dc6a2a0c9db527017f2b45cf3477f",
+        "slot": 312450400,
+        "state_sha256": "2908ba6312dd071346881c45669ec11f46f9c42545d048493ba807940c5154ed",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "release": "v1.5",
+      "short_label": "v1.5 Marinade"
+    },
+    {
+      "id": "v14_orca_whirlpools",
+      "kind": "oss_repo",
+      "label": "[v1.4] orca-so/whirlpools @044d0828 (62 rules, 36C/27H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "critical_count": 36,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 27,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcd5aea1a441d53c24dbefdad08d70cd3ebb8cdd1b1482a599d279b7c894320439a3e0024001b00ff00349c9f1200000000",
+        "rule_count": 62,
+        "sarif_sha256": "5aea1a441d53c24dbefdad08d70cd3ebb8cdd1b1482a599d279b7c894320439a",
+        "slot": 312450100,
+        "state_sha256": "885696c9826fb8e3645da54c76b5040b04afdb95e8a780ae0f99ececb027ddc4",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "release": "v1.4",
+      "short_label": "v1.4 Whirlpools"
+    },
+    {
+      "id": "v14_solguard_attest_dogfood",
+      "kind": "dogfood_clean",
+      "label": "[v1.4] crates/solguard-attest Dogfood Clean (62 rules, 0C/0H, flags=0x01 PASS)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": true,
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "critical_count": 0,
+        "discriminator": "SGATTEST",
+        "flags": 1,
+        "high_count": 0,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef0123456740be34572c80c46e83270c9a1d5f3438d0b6b94fe5c74c1411a380d26d79b5ce3e0000000000ff01c49d9f1200000000",
+        "rule_count": 62,
+        "sarif_sha256": "40be34572c80c46e83270c9a1d5f3438d0b6b94fe5c74c1411a380d26d79b5ce",
+        "slot": 312450500,
+        "state_sha256": "55cd048258565e07f4846b0f749e30cad56e6fa87ac4158d0b434581d239d0b3",
+        "target_program": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "release": "v1.4",
+      "short_label": "v1.4 solguard-attest (PASS)"
+    },
+    {
+      "id": "v14_sealevel_attacks",
+      "kind": "oss_repo",
+      "label": "[v1.4] coral-xyz/sealevel-attacks @24555d04 (62 rules, 11C/4H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 11,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6db1e8293566c92dbf9ec2e3f46f0e7390ed5fd1103ea30806d49e1ae02967efa23e000b000400ff00d09b9f1200000000",
+        "rule_count": 62,
+        "sarif_sha256": "b1e8293566c92dbf9ec2e3f46f0e7390ed5fd1103ea30806d49e1ae02967efa2",
+        "slot": 312450000,
+        "state_sha256": "d7ca629f703aa1a1f4a571b437affc10f6deebea288c734f3bd7a7b4615cbd01",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "release": "v1.4",
+      "short_label": "v1.4 Sealevel"
+    },
+    {
+      "id": "v14_token_2022",
+      "kind": "oss_repo",
+      "label": "[v1.4] solana-program/token-2022 @23050008 (62 rules, 19C/21H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 21,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa827e884fbae22371c4e0d8d9755aeb97780e893832d381d4458d5196c079637df3e0013001500ff00669c9f1200000000",
+        "rule_count": 62,
+        "sarif_sha256": "27e884fbae22371c4e0d8d9755aeb97780e893832d381d4458d5196c079637df",
+        "slot": 312450150,
+        "state_sha256": "09a1253e269189510e9cf899c248db6a6000598417eec5d9baf4966910eed764",
+        "target_program": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "release": "v1.4",
+      "short_label": "v1.4 Token-2022"
+    },
+    {
+      "id": "v14_drift_protocol_v2",
+      "kind": "oss_repo",
+      "label": "[v1.4] drift-labs/protocol-v2 @13e8e9b8 (62 rules, 67C/70H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 67,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 70,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aebf141159e0c39f0a65404d3a6ff001c72c4a62cd12ba07ef6e9dea405ee616ada3e0043004600ff00989c9f1200000000",
+        "rule_count": 62,
+        "sarif_sha256": "f141159e0c39f0a65404d3a6ff001c72c4a62cd12ba07ef6e9dea405ee616ada",
+        "slot": 312450200,
+        "state_sha256": "3306fd630643e28695d400c292f37a65eda159e400fc72844dd87a12cb2e0e4e",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "release": "v1.4",
+      "short_label": "v1.4 Drift v2"
+    },
+    {
+      "id": "v14_kamino_klend",
+      "kind": "oss_repo",
+      "label": "[v1.4] kamino-finance/klend @412225a7 (62 rules, 72C/40H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 72,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 40,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae595594730c34c013688099ee82a0f10c7f6b8ddc973084f00d4b6f590f437a7c5923e0048002800ff00fc9c9f1200000000",
+        "rule_count": 62,
+        "sarif_sha256": "594730c34c013688099ee82a0f10c7f6b8ddc973084f00d4b6f590f437a7c592",
+        "slot": 312450300,
+        "state_sha256": "920a061f0c9d25d0d36d4501b414397c00060a7bc9d16ebe5e649f202d5c9442",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "release": "v1.4",
+      "short_label": "v1.4 Kamino klend"
+    },
+    {
+      "id": "v14_marinade_liquid_staking",
+      "kind": "oss_repo",
+      "label": "[v1.4] marinade-finance/liquid-staking-program @ee498aa5 (62 rules, 19C/9H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca2b7ffc2c29aa0dfe03fec396b7bb3f35b23d7b455d0a798b43c3adea08f24ac423e0013000900ff00609d9f1200000000",
+        "rule_count": 62,
+        "sarif_sha256": "b7ffc2c29aa0dfe03fec396b7bb3f35b23d7b455d0a798b43c3adea08f24ac42",
+        "slot": 312450400,
+        "state_sha256": "a9d3bb1874d933c6709b17a291b7af2c13f495ef2ce09dabd30f94368391421d",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "release": "v1.4",
+      "short_label": "v1.4 Marinade"
+    },
+    {
+      "id": "v13_orca_whirlpools",
+      "kind": "oss_repo",
+      "label": "[v1.3] orca-so/whirlpools @044d0828 (56 rules, 31C/27H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "critical_count": 31,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 27,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcde712e2bc2b95ca99704fd1591d74e899b3629733fc567cc5d45e87162ce58c5638001f001b00ff00349c9f1200000000",
+        "rule_count": 56,
+        "sarif_sha256": "e712e2bc2b95ca99704fd1591d74e899b3629733fc567cc5d45e87162ce58c56",
+        "slot": 312450100,
+        "state_sha256": "848897f89c685d1c82c032edbcaced3b0481dd7815c16febe6d08379397df461",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "release": "v1.3",
+      "short_label": "v1.3 Whirlpools"
+    },
+    {
+      "id": "v13_solguard_attest_dogfood",
+      "kind": "dogfood_clean",
+      "label": "[v1.3] crates/solguard-attest Dogfood Clean (56 rules, 0C/0H, flags=0x01 PASS)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": true,
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "critical_count": 0,
+        "discriminator": "SGATTEST",
+        "flags": 1,
+        "high_count": 0,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef01234567b804f027bbffae4c3ec3c3ae0840c528c0b83eaba6c9dbf7247c4659cbe4c9e1380000000000ff01c49d9f1200000000",
+        "rule_count": 56,
+        "sarif_sha256": "b804f027bbffae4c3ec3c3ae0840c528c0b83eaba6c9dbf7247c4659cbe4c9e1",
+        "slot": 312450500,
+        "state_sha256": "ae1930ec9bc513049282dd0ee4a1bc88e229f2ed96bec3c904748a428ba184df",
+        "target_program": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "release": "v1.3",
+      "short_label": "v1.3 solguard-attest (PASS)"
+    },
+    {
+      "id": "v13_sealevel_attacks",
+      "kind": "oss_repo",
+      "label": "[v1.3] coral-xyz/sealevel-attacks @24555d04 (56 rules, 11C/4H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 11,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6df647f1d2cacdb5bdcfa9e38a2e05b75f5238c77b2d409e24fe1106e941d2429038000b000400ff00d09b9f1200000000",
+        "rule_count": 56,
+        "sarif_sha256": "f647f1d2cacdb5bdcfa9e38a2e05b75f5238c77b2d409e24fe1106e941d24290",
+        "slot": 312450000,
+        "state_sha256": "a7bc8ce6358bf327e6c616eb04635c15bb8caba545e9fe7b5a8a0686fbab853f",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "release": "v1.3",
+      "short_label": "v1.3 Sealevel"
+    },
+    {
+      "id": "v13_token_2022",
+      "kind": "oss_repo",
+      "label": "[v1.3] solana-program/token-2022 @23050008 (56 rules, 18C/21H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+        "critical_count": 18,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 21,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa8181c9d7f4106da63ff6143dea587efd11a6d92f2ba1b6e6c39e42160909f24a6380012001500ff00669c9f1200000000",
+        "rule_count": 56,
+        "sarif_sha256": "181c9d7f4106da63ff6143dea587efd11a6d92f2ba1b6e6c39e42160909f24a6",
+        "slot": 312450150,
+        "state_sha256": "29cc68b1aaca968819dc5c82dab1c1a609397c64e5ec7b46cd6c27756420db22",
+        "target_program": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "release": "v1.3",
+      "short_label": "v1.3 Token-2022"
+    },
+    {
+      "id": "v13_drift_protocol_v2",
+      "kind": "oss_repo",
+      "label": "[v1.3] drift-labs/protocol-v2 @13e8e9b8 (56 rules, 66C/68H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 66,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 68,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb3a6b2cefd0074a67ef4a3b8fbff3dfc33e08bc11123076ab371886624c8261e1380042004400ff00989c9f1200000000",
+        "rule_count": 56,
+        "sarif_sha256": "3a6b2cefd0074a67ef4a3b8fbff3dfc33e08bc11123076ab371886624c8261e1",
+        "slot": 312450200,
+        "state_sha256": "134c03d0d44f1047e0cee2d9e3baa6e8c841f701f48be63159ed0075986318cc",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "release": "v1.3",
+      "short_label": "v1.3 Drift v2"
+    },
+    {
+      "id": "v13_kamino_klend",
+      "kind": "oss_repo",
+      "label": "[v1.3] kamino-finance/klend @412225a7 (56 rules, 66C/30H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 66,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 30,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae59535b54cc9ae6a6b0f445055f88321056636352ce55b9678aef98fc7a73b714d73380042001e00ff00fc9c9f1200000000",
+        "rule_count": 56,
+        "sarif_sha256": "35b54cc9ae6a6b0f445055f88321056636352ce55b9678aef98fc7a73b714d73",
+        "slot": 312450300,
+        "state_sha256": "d93a6e2e83fbe53175432dfdcc49c10d2319df3e2d5e08ef8b53bf713481a4b7",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "release": "v1.3",
+      "short_label": "v1.3 Kamino klend"
+    },
+    {
+      "id": "v13_marinade_liquid_staking",
+      "kind": "oss_repo",
+      "label": "[v1.3] marinade-finance/liquid-staking-program @ee498aa5 (56 rules, 19C/9H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca2995bf3cdcd0eb9b28009608e3bd4697be65e2523436a995612bf3dd71f521505380013000900ff00609d9f1200000000",
+        "rule_count": 56,
+        "sarif_sha256": "995bf3cdcd0eb9b28009608e3bd4697be65e2523436a995612bf3dd71f521505",
+        "slot": 312450400,
+        "state_sha256": "27b64c0701a779d82cfd54365a38b7fe45b2d770aa7dedcb0893dd34b33dd964",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "release": "v1.3",
+      "short_label": "v1.3 Marinade"
+    },
+    {
+      "id": "v12_orca_whirlpools",
+      "kind": "oss_repo",
+      "label": "[v1.2] orca-so/whirlpools @044d0828 (48 rules, 27C/27H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d082800000000000000000000000000000000",
+        "critical_count": 27,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 27,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08280000000000000000000000000000000033c48b96ef34bc219cb4c4f90332e4102178f636dbf0a12ba0c6207a2ce5fff830001b001b00ff00349c9f1200000000",
+        "rule_count": 48,
+        "sarif_sha256": "33c48b96ef34bc219cb4c4f90332e4102178f636dbf0a12ba0c6207a2ce5fff8",
+        "slot": 312450100,
+        "state_sha256": "568f3563c93155b88391f2deb50c0000e51a072a2c928fbea2dba7dc601b371a",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "release": "v1.2",
+      "short_label": "v1.2 Whirlpools"
+    },
+    {
+      "id": "v12_sealevel_attacks",
+      "kind": "oss_repo",
+      "label": "[v1.2] coral-xyz/sealevel-attacks @24555d04 (48 rules, 11C/4H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 11,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6d42a310f1079382574435d9df5e8c62e7f7b278ee9c64116339644a54357e855030000b000400ff00d09b9f1200000000",
+        "rule_count": 48,
+        "sarif_sha256": "42a310f1079382574435d9df5e8c62e7f7b278ee9c64116339644a54357e8550",
+        "slot": 312450000,
+        "state_sha256": "88088764000aa302a1d5e1f0ae99fd339bc6b6cbc1838d43a32211813e8ddb0c",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "release": "v1.2",
+      "short_label": "v1.2 Sealevel"
+    },
+    {
+      "id": "v12_drift_protocol_v2",
+      "kind": "oss_repo",
+      "label": "[v1.2] drift-labs/protocol-v2 @13e8e9b8 (48 rules, 64C/68H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 64,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 68,
+        "layout_bytes": 140,
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb3ae51c81c51c77087485298810ff8438d338cad18f9d7c5a1db81560e8d179c4300040004400ff00989c9f1200000000",
+        "rule_count": 48,
+        "sarif_sha256": "3ae51c81c51c77087485298810ff8438d338cad18f9d7c5a1db81560e8d179c4",
+        "slot": 312450200,
+        "state_sha256": "aa1090d93abbdb77c2e56514c1606df24104cdee9e4902f4bf5d3f364789883d",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "release": "v1.2",
+      "short_label": "v1.2 Drift v2"
+    },
+    {
+      "id": "v12_kamino_klend",
+      "kind": "oss_repo",
+      "label": "[v1.2] kamino-finance/klend @412225a7 (48 rules, 65C/30H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 65,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 30,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae59558a74f05f96196ac7ab3312384e4afd842c3e5562079750d68eab2f16845aa38300041001e00ff00fc9c9f1200000000",
+        "rule_count": 48,
+        "sarif_sha256": "58a74f05f96196ac7ab3312384e4afd842c3e5562079750d68eab2f16845aa38",
+        "slot": 312450300,
+        "state_sha256": "bb04468ce23d6d6988338c8c325c4df9ad8f68e8f462378748a49996ef382b4d",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "release": "v1.2",
+      "short_label": "v1.2 Kamino klend"
+    },
+    {
+      "id": "v12_marinade_liquid_staking",
+      "kind": "oss_repo",
+      "label": "[v1.2] marinade-finance/liquid-staking-program @ee498aa5 (48 rules, 19C/9H, flags=0x00)",
+      "receipt": {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "layout_bytes": 140,
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca239ae25e8e74678c84c1850126d20347108fb730227946a2cb4204601fe821ed3300013000900ff00609d9f1200000000",
+        "rule_count": 48,
+        "sarif_sha256": "39ae25e8e74678c84c1850126d20347108fb730227946a2cb4204601fe821ed3",
+        "slot": 312450400,
+        "state_sha256": "7bd71709793a36c4e96437160df672fd96bc8d7baa6c87484691bde8fc3d2d8c",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "release": "v1.2",
+      "short_label": "v1.2 Marinade"
+    }
+  ],
+  "competition": "Colosseum Eternal Hackathon (Project #18310)",
+  "corpus_totals": {
+    "anchor_idl_prod_accounts_checked": 610,
+    "anchor_idl_prod_files_parsed": 8,
+    "anchor_idl_prod_instructions_checked": 124,
+    "corpus_noise_reduction_pct": 69.29,
+    "interprocedural_prod_call_edges": 5664,
+    "interprocedural_prod_cross_file_edges": 3154,
+    "interprocedural_prod_functions_indexed": 4558,
+    "repositories_scanned": 6,
+    "throughput_files_per_sec": 214,
+    "throughput_loc_per_sec": 82101,
+    "total_crashes": 0,
+    "total_loc": 402710,
+    "total_prod_files": 708,
+    "total_prod_findings": 425,
+    "total_prod_patch_files": 73,
+    "total_prod_patch_hunks": 177,
+    "total_prod_sarif_fixes": 201,
+    "total_prod_wall_ms": 3104.96,
+    "total_prod_wall_sec": 3.1,
+    "total_raw_findings": 1384,
+    "total_raw_wall_ms": 4905.08,
+    "total_raw_wall_sec": 4.91,
+    "total_rs_files": 1049,
+    "total_v13_baseline_prod_findings": 370,
+    "total_v14_baseline_prod_findings": 395,
+    "total_v15_baseline_prod_findings": 410,
+    "total_v16_baseline_prod_findings": 412,
+    "total_v17_baseline_prod_findings": 415,
+    "total_v18_suite18_prod_findings": 10,
+    "v17_prod_cpi_call_edges": 12305,
+    "v17_prod_cross_file_cpi_edges": 9228,
+    "v17_prod_max_transitive_depth": 5,
+    "v17_prod_remaining_accounts_handlers": 163
+  },
+  "diff_lab": [
+    {
+      "class_id": "0-signer-authorization",
+      "recommended": "#[derive(Accounts)]\npub struct LogMessage<'info> {\n    authority: Signer<'info>,\n}\npub fn log_message(ctx: Context<LogMessage>) -> ProgramResult {\n    msg!(\"GM {}\", ctx.accounts.authority.key()); Ok(())\n}",
+      "rule": "SG-SLV-001",
+      "title": "0. Missing Signer Authorization",
+      "vulnerable": "#[derive(Accounts)]\npub struct LogMessage<'info> {\n    /// CHECK: raw AccountInfo without Signer check\n    authority: AccountInfo<'info>,\n}\npub fn log_message(ctx: Context<LogMessage>) -> ProgramResult {\n    msg!(\"GM {}\", ctx.accounts.authority.key()); Ok(())\n}"
+    },
+    {
+      "class_id": "1-account-data-matching",
+      "recommended": "#[derive(Accounts)]\npub struct LogMessage<'info> {\n    #[account(constraint = authority.key == &token.owner)]\n    token: Account<'info, TokenAccount>,\n    authority: Signer<'info>,\n}",
+      "rule": "SG-SLV-002 / SG-SLV-003",
+      "title": "1. Account Data Matching",
+      "vulnerable": "let token = SplTokenAccount::unpack(&ctx.accounts.token.data.borrow())?;\n// Missing check: token.owner == ctx.accounts.authority.key()\n// Missing check: ctx.accounts.token.owner == &spl_token::ID\nmsg!(\"Your account balance is: {}\", token.amount);"
+    },
+    {
+      "class_id": "2-owner-checks",
+      "recommended": "#[derive(Accounts)]\npub struct LogMessage<'info> {\n    #[account(constraint = authority.key == &token.owner)]\n    token: Account<'info, TokenAccount>, // Anchor enforces spl_token::ID owner\n    authority: Signer<'info>,\n}",
+      "rule": "SG-SLV-003",
+      "title": "2. Missing Program Owner Check",
+      "vulnerable": "let token = SplTokenAccount::unpack(&ctx.accounts.token.data.borrow())?;\nif ctx.accounts.authority.key != &token.owner { return Err(InvalidAccountData); }\n// Attacker passes fake account owned by attacker program!"
+    },
+    {
+      "class_id": "3-type-cosplay",
+      "recommended": "#[account]\npub struct User { pub authority: Pubkey }\n#[derive(Accounts)]\npub struct UpdateUser<'info> {\n    #[account(has_one = authority)] user: Account<'info, User>,\n    authority: Signer<'info>,\n}",
+      "rule": "SG-SLV-004",
+      "title": "3. Account Type Cosplay",
+      "vulnerable": "let user = User::try_from_slice(&ctx.accounts.user.data.borrow())?;\n// No 8-byte discriminator: Metadata struct with same layout impersonates User!"
+    },
+    {
+      "class_id": "4-initialization",
+      "recommended": "#[derive(Accounts)]\npub struct Initialize<'info> {\n    #[account(init, payer = authority, space = 8 + 32)]\n    user: Account<'info, User>,\n    #[account(mut)] authority: Signer<'info>,\n    system_program: Program<'info, System>,\n}",
+      "rule": "SG-SLV-005",
+      "title": "4. Account Re-Initialization",
+      "vulnerable": "let mut user = User::try_from_slice(&ctx.accounts.user.data.borrow())?;\n// Missing discriminator / is_initialized check lets attacker overwrite authority!\nuser.authority = ctx.accounts.authority.key();"
+    },
+    {
+      "class_id": "5-arbitrary-cpi",
+      "recommended": "pub token_program: Program<'info, Token>, // Anchor validates spl_token::ID\ntoken::transfer(CpiContext::new(\n    ctx.accounts.token_program.to_account_info(),\n    Transfer { from, to, authority },\n), amount)",
+      "rule": "SG-CPI-001",
+      "title": "5. Arbitrary CPI Program Target",
+      "vulnerable": "pub token_program: AccountInfo<'info>, // Unchecked callee!\nsolana_program::program::invoke(\n    &spl_token::instruction::transfer(...)?,\n    &[src, dst, auth, ctx.accounts.token_program.clone()],\n)"
+    },
+    {
+      "class_id": "6-duplicate-mutable-accounts",
+      "recommended": "#[derive(Accounts)]\npub struct Update<'info> {\n    #[account(mut, constraint = user_a.key() != user_b.key())]\n    user_a: Account<'info, User>,\n    #[account(mut)] user_b: Account<'info, User>,\n}",
+      "rule": "SG-SLV-006",
+      "title": "6. Duplicate Mutable Accounts",
+      "vulnerable": "#[derive(Accounts)]\npub struct Update<'info> {\n    #[account(mut)] user_a: Account<'info, User>,\n    #[account(mut)] user_b: Account<'info, User>, // Same pubkey aliases write!\n}"
+    },
+    {
+      "class_id": "7-bump-seed-canonicalization",
+      "recommended": "#[derive(Accounts)]\n#[instruction(key: u64)]\npub struct BumpSeed<'info> {\n    #[account(seeds = [key.to_le_bytes().as_ref()], bump)]\n    data: Account<'info, Data>, // Anchor enforces canonical find_program_address bump\n}",
+      "rule": "SG-PDA-001",
+      "title": "7. Non-Canonical Bump Seed",
+      "vulnerable": "pub fn set_value(ctx: Context<BumpSeed>, key: u64, bump: u8) -> Result<()> {\n    let address = Pubkey::create_program_address(&[key.to_le_bytes().as_ref(), &[bump]], ctx.program_id)?;\n    // Accepts arbitrary non-canonical bump -> shadow PDAs!\n}"
+    },
+    {
+      "class_id": "8-pda-sharing",
+      "recommended": "#[account(seeds = [vault.key().as_ref()], bump = pool.bump)]\n// Bind PDA seeds directly to the specific vault/destination account!",
+      "rule": "SG-SLV-007",
+      "title": "8. Shared-Seed PDA Authority",
+      "vulnerable": "let seeds = &[ctx.accounts.pool.mint.as_ref(), &[ctx.accounts.pool.bump]];\n// Shared mint-only PDA signs withdrawals across unrelated user vaults!"
+    },
+    {
+      "class_id": "9-closing-accounts",
+      "recommended": "#[derive(Accounts)]\npub struct Close<'info> {\n    #[account(mut, close = destination)] account: Account<'info, Data>,\n    #[account(mut)] destination: AccountInfo<'info>,\n}",
+      "rule": "SG-MEM-002",
+      "title": "9. Account Closing & Revival",
+      "vulnerable": "**dest.lamports.borrow_mut() += **account.lamports.borrow();\n**account.lamports.borrow_mut() = 0;\n// Data not zeroed & CLOSED_ACCOUNT_DISCRIMINATOR unwritten -> same-tx revival!"
+    },
+    {
+      "class_id": "10-sysvar-address-checking",
+      "recommended": "#[derive(Accounts)]\npub struct CheckSysvar<'info> {\n    rent: Sysvar<'info, Rent>, // Anchor enforces sysvar::rent::ID\n}",
+      "rule": "SG-SLV-008",
+      "title": "10. Unverified Sysvar Address",
+      "vulnerable": "/// CHECK: unverified sysvar AccountInfo\npub rent: AccountInfo<'info>,\n// Missing rent.key == &sysvar::rent::ID allows spoofed rent/instructions sysvar!"
+    },
+    {
+      "class_id": "v13-pinocchio-borrow-mut-aliasing",
+      "recommended": "pub fn transfer_vault(src: &AccountInfo, dst: &AccountInfo, amount: u64) -> ProgramResult {\n    if src.key() == dst.key() {\n        return Err(ProgramError::InvalidArgument);\n    }\n    let mut src_data = src.try_borrow_mut_data()?;\n    let mut dst_data = dst.try_borrow_mut_data()?;\n    Ok(())\n}",
+      "rule": "SG-V13-001",
+      "title": "11. Pinocchio Duplicate borrow_mut Aliasing (Suite 13)",
+      "vulnerable": "pub fn transfer_vault(src: &AccountInfo, dst: &AccountInfo, amount: u64) -> ProgramResult {\n    let mut src_data = src.try_borrow_mut_data()?;\n    let mut dst_data = dst.try_borrow_mut_data()?;\n    // Missing src.key() != dst.key() guard -> same-account aliasing UB / balance corruption!\n    Ok(())\n}"
+    },
+    {
+      "class_id": "v13-pinocchio-lamport-drain",
+      "recommended": "pub fn drain_lamports(program_id: &Pubkey, auth: &AccountInfo, vault: &AccountInfo, dest: &AccountInfo, amt: u64) -> ProgramResult {\n    if !auth.is_signer() || !vault.is_owned_by(program_id) {\n        return Err(ProgramError::MissingRequiredSignature);\n    }\n    let mut v_lam = vault.try_borrow_mut_lamports()?;\n    *v_lam = v_lam.checked_sub(amt).ok_or(ProgramError::InsufficientFunds)?;\n    Ok(())\n}",
+      "rule": "SG-V13-002",
+      "title": "12. Pinocchio Unchecked Raw Lamport Drain (Suite 13)",
+      "vulnerable": "pub fn drain_lamports(vault: &AccountInfo, dest: &AccountInfo, amt: u64) -> ProgramResult {\n    // Missing authority.is_signer() and vault.is_owned_by(program_id)!\n    *vault.try_borrow_mut_lamports()? -= amt;\n    *dest.try_borrow_mut_lamports()? += amt;\n    Ok(())\n}"
+    },
+    {
+      "class_id": "v13-pyth-pull-oracle-omission",
+      "recommended": "pub fn settle_perp(price_update: &PriceUpdateV2, clock: &Clock, feed_id: &[u8; 32]) -> Result<u64> {\n    require!(price_update.verification_level == VerificationLevel::Full, ErrCode::PartialQuote);\n    let p = price_update.get_price_no_older_than(clock, 30, feed_id)?;\n    require!(p.price > 0 && p.conf.saturating_mul(10_000) <= (p.price as u64) * 150, ErrCode::WideConf);\n    Ok(p.price as u64)\n}",
+      "rule": "SG-V13-006",
+      "title": "13. Pyth Pull-Oracle VerificationLevel & Confidence Omission (Suite 13)",
+      "vulnerable": "pub fn settle_perp(price_update: &PriceUpdateV2) -> Result<u64> {\n    // Reads PriceFeedMessage without VerificationLevel::Full, max_age, or conf ratio cap!\n    let msg: PriceFeedMessage = price_update.price_message;\n    Ok(msg.price as u64)\n}"
+    },
+    {
+      "class_id": "v13-bpf-loader-upgradeable-authority",
+      "recommended": "pub fn admin_migrate(program_id: &Pubkey, programdata: &AccountInfo, caller: &AccountInfo) -> ProgramResult {\n    require!(programdata.owner == &bpf_loader_upgradeable::ID && caller.is_signer, ErrCode::BadAuth);\n    let (expected_pd, _) = Pubkey::find_program_address(&[program_id.as_ref()], &bpf_loader_upgradeable::ID);\n    require_keys_eq!(programdata.key(), expected_pd);\n    // Enforce upgrade_authority_address == Some(caller.key()) before privileged action\n    Ok(())\n}",
+      "rule": "SG-V13-008",
+      "title": "14. BPF Loader Upgradeable Missing Authority Check (Suite 13)",
+      "vulnerable": "pub fn admin_migrate(programdata: &AccountInfo, caller: &AccountInfo) -> ProgramResult {\n    // Reads UpgradeableLoaderState::ProgramData without checking bpf_loader_upgradeable::ID or signer!\n    let _state: UpgradeableLoaderState = bincode::deserialize(&programdata.data.borrow())?;\n    Ok(())\n}"
+    },
+    {
+      "recommended": "// Exact privilege parity with Anchor idl/treasury_v15.json (`signer: true`)\n#[derive(Accounts)]\npub struct WithdrawTreasury<'info> {\n    pub admin: Signer<'info>,\n    #[account(mut, has_one = admin)]\n    pub vault: Account<'info, TreasuryVault>,\n}",
+      "rule": "SG-V15-001",
+      "title": "16. Anchor IDL Privilege Drift (IDL vs Rust Accounts)",
+      "vulnerable": "// idl/treasury_v15.json declares `admin`: { \"signer\": true, \"writable\": false }\n#[derive(Accounts)]\npub struct WithdrawTreasury<'info> {\n    /// CHECK: BUG -- omitted Signer<'info>; IDL requires signer=true!\n    pub admin: AccountInfo<'info>,\n    #[account(mut)]\n    pub vault: Account<'info, TreasuryVault>,\n}"
+    },
+    {
+      "recommended": "pub fn forward_extra_cpi(ctx: Context<Forward>, data: Vec<u8>) -> Result<()> {\n    let extra = &ctx.remaining_accounts[0];\n    require_keys_eq!(*extra.owner, crate::ID, VaultError::InvalidOwner);\n    require_keys_eq!(*extra.key, ctx.accounts.vault.allowed_sink, VaultError::BadSink);\n    require!(!extra.is_writable, VaultError::UnexpectedWritable);\n    let ix = Instruction {\n        program_id: *ctx.accounts.router.key,\n        accounts: vec![AccountMeta::new_readonly(*extra.key, false)],\n        data,\n    };\n    invoke(&ix, &[extra.clone()])?;\n    Ok(())\n}",
+      "rule": "SG-V15-002",
+      "title": "17. Writable remaining_accounts CPI Escalation",
+      "vulnerable": "pub fn forward_extra_cpi(ctx: Context<Forward>, data: Vec<u8>) -> Result<()> {\n    let extra = &ctx.remaining_accounts[0];\n    // BUG: unvalidated remaining_accounts promoted to writable AccountMeta::new\n    let ix = Instruction {\n        program_id: *ctx.accounts.router.key,\n        accounts: vec![AccountMeta::new(*extra.key, false)],\n        data,\n    };\n    invoke(&ix, &[extra.clone()])?;\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn register_custody_mint(mint_info: &AccountInfo) -> Result<()> {\n    let data = mint_info.try_borrow_data()?;\n    let mint = PodStateWithExtensions::<PodMint>::unpack(&data)?;\n    for ext in mint.get_extension_types()? {\n        require!(\n            !matches!(ext, ExtensionType::PermanentDelegate\n                | ExtensionType::TransferHook | ExtensionType::TransferFeeConfig),\n            VaultError::UnsupportedToken2022Extension\n        );\n    }\n    Ok(())\n}",
+      "rule": "SG-V15-003",
+      "title": "18. Token-2022 Unguarded Mint Extension Acceptance",
+      "vulnerable": "pub fn register_custody_mint(mint_info: &AccountInfo) -> Result<()> {\n    let data = mint_info.try_borrow_data()?;\n    let mint = PodStateWithExtensions::<PodMint>::unpack(&data)?;\n    // BUG: inspects extensions but omits PermanentDelegate / TransferHook / TransferFeeConfig!\n    let _exts = mint.get_extension_types()?;\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn close_vault_manual(vault: &AccountInfo, dest: &AccountInfo) -> Result<()> {\n    let mut data = vault.try_borrow_mut_data()?;\n    data[..8].copy_from_slice(&CLOSED_ACCOUNT_DISCRIMINATOR);\n    data[8..].fill(0);\n    **dest.try_borrow_mut_lamports()? += vault.lamports();\n    **vault.try_borrow_mut_lamports()? = 0;\n    vault.assign(&system_program::ID);\n    Ok(())\n}",
+      "rule": "SG-V15-004",
+      "title": "19. Close-Account Revival Without Discriminator Wipe",
+      "vulnerable": "pub fn close_vault_manual(vault: &AccountInfo, dest: &AccountInfo) -> Result<()> {\n    // BUG: drains lamports without wiping 8-byte discriminator (same-tx refund revival)\n    **dest.try_borrow_mut_lamports()? += vault.lamports();\n    **vault.try_borrow_mut_lamports()? = 0;\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn verify_flash_repay(ix_sysvar: &AccountInfo) -> Result<()> {\n    require_keys_eq!(*ix_sysvar.key, sysvar::instructions::ID, VaultError::BadSysvar);\n    let ix = load_instruction_at_checked(0, ix_sysvar)?;\n    require_keys_eq!(ix.program_id, crate::ID, VaultError::SpoofedProgramId);\n    require!(ix.data.starts_with(&REPAY_DISC), VaultError::MissingRepay);\n    Ok(())\n}",
+      "rule": "SG-V15-005",
+      "title": "20. sysvar::instructions Introspection Spoofing",
+      "vulnerable": "pub fn verify_flash_repay(ix_sysvar: &AccountInfo) -> Result<()> {\n    // BUG: unchecked loader + never asserts ix.program_id == EXPECTED_PROGRAM_ID\n    let ix = load_instruction_at(0, ix_sysvar)?;\n    require!(ix.data.starts_with(&REPAY_DISC), VaultError::MissingRepay);\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn price_collateral(pyth_acc: &AccountInfo, clock: &Clock, max_age: u64) -> Result<i64> {\n    let feed = SolanaPriceAccount::account_info_to_feed(pyth_acc)?;\n    let ema = feed.get_ema_price_no_older_than(clock.unix_timestamp, max_age)\n        .ok_or(VaultError::StaleOracle)?;\n    require!(ema.price > 0, VaultError::NonPositivePrice);\n    require!((ema.conf as u128) * 10_000 <= (ema.price as u128) * 200, VaultError::WideConf);\n    Ok(ema.price)\n}",
+      "rule": "SG-V16-001",
+      "title": "21. Pyth EMA/Lazer & Switchboard Staleness + Confidence Bypass",
+      "vulnerable": "pub fn price_collateral(pyth_acc: &AccountInfo) -> Result<i64> {\n    let feed = SolanaPriceAccount::account_info_to_feed(pyth_acc)?;\n    // BUG: unchecked EMA read omits publish_time staleness AND conf/price ratio guard!\n    let ema = feed.get_ema_price_unchecked();\n    Ok(ema.price)\n}"
+    },
+    {
+      "recommended": "pub fn flash_borrow(ix_sysvar: &AccountInfo, repay_idx: usize, amount: u64, fee: u64) -> Result<()> {\n    let current_idx = load_current_index_checked(ix_sysvar)? as usize;\n    require!(repay_idx > current_idx, VaultError::ReplayPriorRepay);\n    let repay_ix = load_instruction_at_checked(repay_idx, ix_sysvar)?;\n    require_keys_eq!(repay_ix.program_id, crate::ID, VaultError::BadProg);\n    let repay_amount = parse_repay_amount(&repay_ix.data)?;\n    require!(repay_amount >= amount.checked_add(fee).unwrap(), VaultError::UnderRepaid);\n    dispatch_borrow(amount)\n}",
+      "rule": "SG-V16-002",
+      "title": "22. Flash-Loan Repayment Introspection Bypass (Sibling Ordering)",
+      "vulnerable": "pub fn flash_borrow(ix_sysvar: &AccountInfo, repay_idx: usize, amount: u64) -> Result<()> {\n    let repay_ix = load_instruction_at_checked(repay_idx, ix_sysvar)?;\n    // BUG: omits load_current_index_checked (repay_idx > current_idx) & repay amount check!\n    require_keys_eq!(repay_ix.program_id, crate::ID, VaultError::BadProg);\n    dispatch_borrow(amount)\n}"
+    },
+    {
+      "recommended": "pub fn withdraw_vault(ctx: Context<Withdraw>, amount: u64) -> Result<()> {\n    require!(!ctx.accounts.vault.reentrancy_guard, VaultError::Reentrant);\n    ctx.accounts.vault.reentrancy_guard = true;\n    ctx.accounts.vault.total_deposits = ctx.accounts.vault.total_deposits\n        .checked_sub(amount).ok_or(VaultError::Underflow)?;\n    token::transfer(ctx.accounts.to_transfer_ctx(), amount)?;\n    ctx.accounts.vault.reentrancy_guard = false;\n    Ok(())\n}",
+      "rule": "SG-V16-003",
+      "title": "23. Checks-Effects-Interactions (CEI) Post-CPI Accounting Mutation",
+      "vulnerable": "pub fn withdraw_vault(ctx: Context<Withdraw>, amount: u64) -> Result<()> {\n    // BUG: external token CPI runs BEFORE mutating vault accounting without reentrancy lock!\n    token::transfer(ctx.accounts.to_transfer_ctx(), amount)?;\n    ctx.accounts.vault.total_deposits = ctx.accounts.vault.total_deposits\n        .checked_sub(amount).ok_or(VaultError::Underflow)?;\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn execute_swap(pool: &PoolState, twap_price: u64, amount_in: u64, min_amount_out: u64) -> Result<u64> {\n    require!(min_amount_out > 0, VaultError::ZeroSlippageFloor);\n    let amount_out = amount_in.checked_mul(twap_price).ok_or(VaultError::Overflow)?;\n    require!(amount_out >= min_amount_out, VaultError::SlippageExceeded);\n    Ok(amount_out)\n}",
+      "rule": "SG-V16-004",
+      "title": "24. AMM Spot-Price Valuation & Missing Slippage Floor",
+      "vulnerable": "pub fn execute_swap(pool: &PoolState, amount_in: u64) -> Result<u64> {\n    // BUG: spot reserve valuation without TWAP/oracle & zero min_amount_out slippage floor!\n    let spot_price = pool.quote_reserve / pool.base_reserve;\n    let amount_out = amount_in.checked_mul(spot_price).ok_or(VaultError::Overflow)?;\n    Ok(amount_out)\n}"
+    },
+    {
+      "recommended": "pub fn sign_vault_cpi(state: &VaultState, user: &Pubkey, program_id: &Pubkey) -> Result<Pubkey> {\n    // Canonical domain-separated PDA using stored state.bump (derived via find_program_address)\n    let seeds: &[&[u8]] = &[b\"vault_v16\", user.as_ref(), &[state.bump]];\n    let pda = Pubkey::create_program_address(seeds, program_id)?;\n    require_keys_eq!(pda, state.vault_pda, VaultError::InvalidPda);\n    Ok(pda)\n}",
+      "rule": "SG-V16-005",
+      "title": "25. PDA Seed Collision & Unverified Caller Bump Canonicalization",
+      "vulnerable": "pub fn sign_vault_cpi(user: &Pubkey, caller_bump: u8, program_id: &Pubkey) -> Result<Pubkey> {\n    // BUG: create_program_address trusts unverified caller_bump without canonical check!\n    let pda = Pubkey::create_program_address(&[user.as_ref(), &[caller_bump]], program_id)?;\n    Ok(pda)\n}"
+    },
+    {
+      "recommended": "pub fn aggregate_remaining_oracles(ctx: Context<VaultCtx>, expected_key: Pubkey) -> Result<u64> {\n    let mut sum = 0u64;\n    for acc in ctx.remaining_accounts.iter() {\n        require!(acc.owner == ctx.program_id, ErrCode::BadOwner);\n        require_keys_eq!(acc.key(), expected_key);\n        let data = acc.try_borrow_data()?;\n        let row = FeedState::try_deserialize(&mut &data[..])?;\n        sum = sum.saturating_add(row.price);\n    }\n    Ok(sum)\n}",
+      "rule": "SG-V17-001",
+      "title": "26. Unvalidated remaining_accounts Iteration & Raw State Deserialization",
+      "vulnerable": "pub fn aggregate_remaining_oracles(ctx: Context<VaultCtx>) -> Result<u64> {\n    let mut sum = 0u64;\n    for acc in ctx.remaining_accounts.iter() {\n        // BUG: borrows & deserializes remaining_accounts without owner or key check!\n        let data = acc.try_borrow_data()?;\n        let row = FeedState::try_deserialize(&mut &data[..])?;\n        sum = sum.saturating_add(row.price);\n    }\n    Ok(sum)\n}"
+    },
+    {
+      "recommended": "pub fn distribute_remaining_lamports(ctx: Context<VaultCtx>, reward: u64) -> Result<()> {\n    let mut seen_keys = std::collections::BTreeSet::new();\n    for acc in ctx.remaining_accounts.iter() {\n        require!(acc.owner == ctx.program_id, ErrCode::BadOwner);\n        require!(acc.is_writable, ErrCode::NotWritable);\n        require!(seen_keys.insert(acc.key()), ErrCode::DuplicateAccount);\n        **acc.try_borrow_mut_lamports()? += reward;\n    }\n    Ok(())\n}",
+      "rule": "SG-V17-002",
+      "title": "27. Mutable remaining_accounts Lamport/Data Borrow Missing Writable & Aliasing Guard",
+      "vulnerable": "pub fn distribute_remaining_lamports(ctx: Context<VaultCtx>, reward: u64) -> Result<()> {\n    for acc in ctx.remaining_accounts.iter() {\n        // BUG: checks owner only; omits is_writable & duplicate-key aliasing guard!\n        require!(acc.owner == ctx.program_id, ErrCode::BadOwner);\n        **acc.try_borrow_mut_lamports()? += reward;\n    }\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn dispatch_remaining_adapter(ctx: Context<VaultCtx>, payload: Vec<u8>) -> Result<()> {\n    let callee = &ctx.remaining_accounts[0];\n    require!(callee.owner == &bpf_loader_upgradeable::ID, ErrCode::BadProg);\n    require_keys_eq!(*callee.key, ALLOWED_CPI_PROGRAM);\n    let ix = Instruction { program_id: *callee.key, accounts: vec![], data: payload };\n    invoke(&ix, &ctx.remaining_accounts[1..])?;\n    Ok(())\n}",
+      "rule": "SG-V17-003",
+      "title": "28. Arbitrary CPI Program Target Extracted From remaining_accounts",
+      "vulnerable": "pub fn dispatch_remaining_adapter(ctx: Context<VaultCtx>, payload: Vec<u8>) -> Result<()> {\n    let callee = &ctx.remaining_accounts[0];\n    // BUG: .executable + BPF Loader owner alone lets caller supply ANY program!\n    require!(callee.executable && callee.owner == &bpf_loader_upgradeable::ID, ErrCode::BadProg);\n    let ix = Instruction { program_id: *callee.key, accounts: vec![], data: payload };\n    invoke(&ix, &ctx.remaining_accounts[1..])?;\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn execute_multihop_strategy(ctx: Context<VaultCtx>, target_prog: AccountInfo) -> Result<()> {\n    // Pin downstream target program ID before forwarding PDA signer_seeds across hops\n    require_keys_eq!(*target_prog.key, EXPECTED_PROGRAM_ID);\n    let seeds: &[&[u8]] = &[b\"vault\", ctx.accounts.authority.key.as_ref(), &[ctx.accounts.vault.bump]];\n    cpi_relay::relay_signed_hop(&ctx.accounts.authority.to_account_info(), target_prog, &[seeds])\n}",
+      "rule": "SG-V17-004",
+      "title": "29. Multi-Hop Cross-File Transitive Signer Privilege Escalation (Depth >= 2)",
+      "vulnerable": "pub fn execute_multihop_strategy(ctx: Context<VaultCtx>, target_prog: AccountInfo) -> Result<()> {\n    // BUG: forwards PDA signer_seeds across 2 helper hops into unpinned CpiContext::new_with_signer!\n    let seeds: &[&[u8]] = &[b\"vault\", ctx.accounts.authority.key.as_ref(), &[ctx.accounts.vault.bump]];\n    cpi_relay::relay_signed_hop(&ctx.accounts.authority.to_account_info(), target_prog, &[seeds])\n}"
+    },
+    {
+      "recommended": "#[derive(Accounts)]\npub struct InitHookMetasSafeCtx<'info> {\n    pub authority: Signer<'info>,\n    pub mint: InterfaceAccount<'info, Mint>,\n    #[account(mut, seeds = [b\"extra-account-metas\", mint.key().as_ref()], bump)]\n    pub extra_account_metas: UncheckedAccount<'info>,\n}\npub fn init_hook_extra_metas(ctx: Context<InitHookMetasSafeCtx>, metas: Vec<ExtraAccountMeta>) -> Result<()> {\n    let mut data = ctx.accounts.extra_account_metas.try_borrow_mut_data()?;\n    ExtraAccountMetaList::init::<ExecuteInstruction>(&mut data, &metas)?;\n    Ok(())\n}",
+      "rule": "SG-V17-005",
+      "title": "30. Token-2022 Transfer-Hook extra_account_metas Missing Canonical PDA Verification",
+      "vulnerable": "#[derive(Accounts)]\npub struct InitHookMetasCtx<'info> {\n    pub authority: Signer<'info>,\n    // BUG: missing canonical [b\"extra-account-metas\", mint.key()] PDA seeds & mint binding!\n    #[account(mut)]\n    pub extra_account_metas: UncheckedAccount<'info>,\n}\npub fn init_hook_extra_metas(ctx: Context<InitHookMetasCtx>, metas: Vec<ExtraAccountMeta>) -> Result<()> {\n    let mut data = ctx.accounts.extra_account_metas.try_borrow_mut_data()?;\n    ExtraAccountMetaList::init::<ExecuteInstruction>(&mut data, &metas)?;\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn initialize_t22_vault_safe(mint_data: &[u8]) -> Result<()> {\n    let mint = PodStateWithExtensions::<PodMint>::unpack(mint_data)?;\n    if let Ok(pd) = mint.get_extension::<PermanentDelegate>() {\n        require!(Option::<Pubkey>::from(pd.delegate).is_none(), ErrCode::PermDelegate);\n    }\n    if let Ok(das) = mint.get_extension::<DefaultAccountState>() {\n        require!(das.state != AccountState::Frozen as u8, ErrCode::DefaultFrozen);\n    }\n    Ok(())\n}",
+      "rule": "SG-V18-001",
+      "title": "31. Token-2022 PermanentDelegate & DefaultAccountState::Frozen Mint Acceptance",
+      "vulnerable": "pub fn initialize_t22_vault(mint_data: &[u8]) -> Result<()> {\n    let mint = PodStateWithExtensions::<PodMint>::unpack(mint_data)?;\n    for ext in mint.get_extension_types()? {\n        match ext {\n            // BUG: permits PermanentDelegate & omits DefaultAccountState::Frozen!\n            ExtensionType::PermanentDelegate => Ok(()),\n            ExtensionType::TransferHook => Err(ErrCode::HookRejected.into()),\n            _ => Ok(()),\n        }?;\n    }\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn deposit_t22_with_fee_safe(ctx: Context<DepositFeeCtx>, amount: u64, fee: u64) -> Result<()> {\n    let balance_before = ctx.accounts.vault_ata.amount;\n    token_interface::transfer_checked_with_fee(cpi_ctx, amount, 6, fee)?;\n    ctx.accounts.vault_ata.reload()?;\n    let actual_received = ctx.accounts.vault_ata.amount.checked_sub(balance_before).unwrap();\n    ctx.accounts.vault.total_deposited = ctx.accounts.vault.total_deposited.checked_add(actual_received).unwrap();\n    Ok(())\n}",
+      "rule": "SG-V18-002",
+      "title": "32. Token-2022 TransferFeeConfig Credits Pre-Fee Amount Instead of Actual Delta",
+      "vulnerable": "pub fn deposit_t22_with_fee(ctx: Context<DepositFeeCtx>, amount: u64, fee: u64) -> Result<()> {\n    let balance_before = ctx.accounts.vault_ata.amount;\n    let _ = balance_before;\n    token_interface::transfer_checked_with_fee(cpi_ctx, amount, 6, fee)?;\n    // BUG: credits nominal pre-fee `amount` without reload() + balance delta!\n    ctx.accounts.vault.total_deposited = ctx.accounts.vault.total_deposited.checked_add(amount).unwrap();\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn sync_lp_reserve_accounting_safe(mint_data: &[u8], lp_vault_ata: &TokenAccount) -> Result<u64> {\n    let mint = PodStateWithExtensions::<PodMint>::unpack(mint_data)?;\n    require!(mint.get_extension::<MintCloseAuthority>().is_err(), ErrCode::ClosableMint);\n    require!(mint.get_extension::<ConfidentialTransferMint>().is_err(), ErrCode::ConfidentialMint);\n    Ok(lp_vault_ata.amount)\n}",
+      "rule": "SG-V18-003",
+      "title": "33. Token-2022 MintCloseAuthority & ConfidentialTransferMint Plaintext LP Desync",
+      "vulnerable": "pub fn sync_lp_reserve_accounting(mint_data: &[u8], lp_vault_ata: &TokenAccount) -> Result<u64> {\n    // BUG: trusts plaintext `.amount` without rejecting MintCloseAuthority or ConfidentialTransferMint!\n    let _mint = PodStateWithExtensions::<PodMint>::unpack(mint_data)?;\n    Ok(lp_vault_ata.amount)\n}"
+    },
+    {
+      "recommended": "pub fn transfer_hook_execute_safe(source_data: &[u8], vault: &mut VaultState, amount: u64) -> Result<()> {\n    let acct = StateWithExtensions::<Account>::unpack(source_data)?;\n    let ext = acct.get_extension::<TransferHookAccount>()?;\n    require!(bool::from(ext.transferring), ErrCode::NotCurrentlyTransferring);\n    vault.hook_volume = vault.hook_volume.saturating_add(amount);\n    Ok(())\n}",
+      "rule": "SG-V18-004",
+      "title": "34. Token-2022 TransferHook Callback Missing TransferHookAccount::transferring Guard",
+      "vulnerable": "pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount: u64) -> Result<()> {\n    let acct = StateWithExtensions::<Account>::unpack(source_data)?;\n    // BUG: ignores TransferHookAccount.transferring; caller can invoke hook directly!\n    let _ext = acct.get_extension::<TransferHookAccount>()?;\n    vault.hook_volume = vault.hook_volume.saturating_add(amount);\n    Ok(())\n}"
+    },
+    {
+      "recommended": "pub fn expand_orderbook_safe(book: &AccountInfo, new_len: usize) -> Result<()> {\n    let old_len = book.data_len();\n    require!(new_len.saturating_sub(old_len) <= MAX_PERMITTED_DATA_INCREASE, ErrCode::TooLarge);\n    let min_rent = Rent::get()?.minimum_balance(new_len);\n    require!(book.lamports() >= min_rent, ErrCode::InsufficientRent);\n    book.resize(new_len)?;\n    Ok(())\n}",
+      "rule": "SG-V18-005",
+      "title": "35. Solana 2.0+ AccountInfo::resize() Missing MAX_PERMITTED_DATA_INCREASE & Rent Floor",
+      "vulnerable": "pub fn expand_orderbook_account(book: &AccountInfo, new_len: usize) -> Result<()> {\n    // BUG: unguarded 1-arg Solana 2.0+ resize omits Rent::minimum_balance & 10 KiB growth cap!\n    book.resize(new_len)?;\n    Ok(())\n}"
+    }
+  ],
+  "honest_devnet_disclosure": {
+    "devnet_program_deployed": false,
+    "ephemeral_devnet_deployer_pubkey": "DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm",
+    "live_mainnet_program_deployed": false,
+    "note": "All 314/314 offline Cargo tests, 5/5 @solguard/verify TS/ESM tests across 47/47 SGATTEST vectors, 136/136 self-test corpus (100% P/R), 6-repo 1,049-file benchmarks (415 + 10 = 425 prod candidates in 3.10s, 201 SARIF fixes[] / 177 patch hunks across 73 files with 6/6 patch --dry-run -p1 PASS, 12,305 CPI edges, 8 Drift IDLs), native --sarif-diff PR gate benchmarks, and dogfood crates/solguard-attest scan (0 findings, 15 fns, 11 call edges, 14 CPI edges, flags=0x01, rule_count=82) are verified offline. Live Solana Devnet deployment awaits free Devnet SOL faucet funding to ephemeral pubkey DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm (cluster requestAirdrop returned HTTP 410 Gone; 0 fabricated TX hashes)."
+  },
+  "interprocedural_multi_file_fixtures": {
+    "safe_validated_wrapper_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 0,
+        "findings": 0,
+        "idl_files_parsed": 0,
+        "instructions_checked": 0
+      },
+      "by_rule": {},
+      "by_severity": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 4,
+      "interprocedural": {
+        "call_edges": 12,
+        "cross_file_edges": 9,
+        "findings": 0,
+        "functions_indexed": 18
+      },
+      "lsp_diagnostics_count": 0,
+      "lsp_documents_count": 0,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "189d908d92baa42ccf6b533b0a9b419734926770b540d1d2d4de9d8b7198e661",
+      "patch_dry_run_ok": null,
+      "sarif_fixes_results_count": 0,
+      "sarif_fixes_total_count": 0,
+      "sarif_results_count": 0,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "22d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 0,
+      "total_loc": 206,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 12,
+        "cross_file_cpi_edges": 9,
+        "findings": 0,
+        "max_transitive_depth": 1,
+        "remaining_accounts_handlers": 1
+      },
+      "v18_remediation": {
+        "patch_files": 0,
+        "patch_hunks": 0,
+        "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sarif_fixes": 0,
+        "suite18_findings": 0
+      },
+      "wall_ms": 40.79
+    },
+    "vulnerable_cross_file_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 0,
+        "findings": 0,
+        "idl_files_parsed": 0,
+        "instructions_checked": 0
+      },
+      "by_rule": {
+        "SG-V14-001": 1,
+        "SG-V14-002": 1,
+        "SG-V14-003": 1,
+        "SG-V14-004": 1,
+        "SG-V14-005": 1,
+        "SG-V14-006": 1
+      },
+      "by_severity": {
+        "CRITICAL": 4,
+        "HIGH": 2,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 3,
+      "interprocedural": {
+        "call_edges": 7,
+        "cross_file_edges": 5,
+        "findings": 6,
+        "functions_indexed": 13
+      },
+      "lsp_diagnostics_count": 6,
+      "lsp_documents_count": 3,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "5264bf55db2d845e0fc4ad496392259906c67253f9fb0af2f0c22b6c20546adc",
+      "patch_dry_run_ok": null,
+      "sarif_fixes_results_count": 0,
+      "sarif_fixes_total_count": 0,
+      "sarif_results_count": 6,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "44e2ef4dd72ad90a15a45bc12b2aa294417a152aab742a066535cee3d7e4c6c7",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 6,
+      "total_loc": 151,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 7,
+        "cross_file_cpi_edges": 5,
+        "findings": 0,
+        "max_transitive_depth": 1,
+        "remaining_accounts_handlers": 1
+      },
+      "v18_remediation": {
+        "patch_files": 0,
+        "patch_hunks": 0,
+        "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sarif_fixes": 0,
+        "suite18_findings": 0
+      },
+      "wall_ms": 46.46
+    }
+  },
+  "license": "Apache-2.0",
+  "live_pages_url": "https://duongynhi000006-tech.github.io/solguard-cli/",
+  "pins": {
+    "attest_rs_sha256": "42627d3a88efeda11bde1b3b0e66f6e7b51c874f2bd62a503f33ed7d15a857a7",
+    "license_sha256": "df9859f7a0ea801991471cad6c6b448674eb971db7fd964b4ba5f02bc94665df",
+    "solguard_verify_mjs_sha256": "0527eba43d91c7770162d4d7daed627926d998a0f01ea9ccb9a84f0bd1e7eb82",
+    "v12_benchmark_json_sha256": "cde0143472b870560de91fdb8217c4342d0959eba2699dc742e910cf0cb935ed",
+    "v13_benchmark_json_sha256": "96dd71127d8832429d53c8bc5ffe5d720589b6781e6b2ff4ebec8b2723fee300",
+    "v14_benchmark_json_sha256": "c6d65c9d97b98a6683180d846b2f058604a7d46f313f7e170b940f5838047750",
+    "v15_benchmark_json_sha256": "fad89cab254505df6ebba5dcbb2ff5012852fbfcf1fa9d7b266834a18cdfbab5",
+    "v16_benchmark_json_sha256": "b14ff3c8df120d655c8d99717389cf6145a23fa438d59b50f2a130c16cfb2480",
+    "v17_benchmark_json_sha256": "cc0ab25fe31d7f3cb424f33b37904845ceec1324135c3329f50f10c168c681f1",
+    "v17_pages_data_json_sha256": "14fb77275859414c65042f2cd762ffcb01d2ab116c836448f55d68b9ace3d368",
+    "v18_action_yml_sha256": "c161011745972939b1877fc0ce1a5a251684dd9a5478fa9d5bf7587bc5a04d67",
+    "v18_analyzer_rs_sha256": "3b7925ede3771382db773733eb8fd9e65998dc35d0f065df89121290c73fc8c6",
+    "v18_benchmark_json_sha256": "7dc93695a431d50e1ebf563beb961b55b4c0710bb7f5632e92d7e8a82bfa22a4",
+    "v18_cli_rs_sha256": "479570625a52135bb7fe1e68d666190577347a0cf12125b24397a7d5cafff990",
+    "v18_fixes_rs_sha256": "b0d605a26cc6941e69e8a46935774ecaf74d4ed4dbd1ad679625773ada54d630",
+    "v18_report_md_sha256": "07569064da46e227f4610d9f53694f346039661a896ddf885953c917fac5c2c8",
+    "v18_verify_py_sha256": "046cd244a252dc2e862b05073f2e916704e9fa745b10dfa985960c071812a8ab"
+  },
+  "project_url": "https://colosseum.com/arena/projects/solguard-cli",
+  "quality_gates": {
+    "action_bash_negatives_blocked": 15,
+    "cargo_tests_attest": 5,
+    "cargo_tests_core": 309,
+    "cargo_tests_passed": 314,
+    "dogfood_attest_call_edges": 11,
+    "dogfood_attest_findings": 0,
+    "dogfood_attest_functions": 15,
+    "dogfood_attest_loc": 772,
+    "dogfood_attest_v17_cpi_edges": 14,
+    "dogfood_state_sha256": "3fe9ebb3e9ebdc20d5599857f9c78506661d257952793da2e33096e52e10bb7b",
+    "external_crates": 0,
+    "forbid_unsafe_code": true,
+    "npm_runtime_deps": 0,
+    "sgattest_vectors_total": 47,
+    "ts_sdk_tests_passed": 5
+  },
+  "repositories": [
+    {
+      "commit": "24555d044802db4022112a94d6d70e74291a4b6d",
+      "commit_short": "24555d04",
+      "id": "sealevel_attacks",
+      "idl_accounts_checked": 0,
+      "idl_files_parsed": 0,
+      "idl_instructions_checked": 0,
+      "lsp_documents_count": 14,
+      "lsp_sha256": "552383dfda4d5814de65b485231469b4f6bf7ddecf911b46323a4fc3be53252b",
+      "noise_reduction_pct": 0.0,
+      "prod_call_edges": 0,
+      "prod_cross_file_edges": 0,
+      "prod_files": 35,
+      "prod_findings": 15,
+      "prod_functions": 40,
+      "prod_wall_ms": 44.74,
+      "raw_files": 35,
+      "raw_findings": 15,
+      "raw_wall_ms": 44.74,
+      "repo": "coral-xyz/sealevel-attacks",
+      "sarif_sha256": "a9e1c83c915f2ffdb66f7bdc9854e16d400d2592e8253ab827dd059af8d58d83",
+      "short_name": "Sealevel Attacks",
+      "suite18_note": "(zero regression: 11/11 caught, 0/11 rec FP)",
+      "suite18_prod_delta": 0,
+      "total_loc": 1134,
+      "v17_cpi_call_edges": 4,
+      "v17_cross_file_cpi_edges": 0,
+      "v17_max_transitive_depth": 0,
+      "v17_prod_findings": 15,
+      "v17_remaining_accounts_handlers": 0,
+      "v18_patch_dry_run_ok": true,
+      "v18_patch_files": 6,
+      "v18_patch_hunks": 6,
+      "v18_patch_sha256": "146a87c1ba856c6b36ea48955eb10ff2715a130d3a73d74ec36cb5bd9c60e783",
+      "v18_sarif_fixes": 6
+    },
+    {
+      "commit": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+      "commit_short": "044d0828",
+      "id": "orca_whirlpools",
+      "idl_accounts_checked": 0,
+      "idl_files_parsed": 0,
+      "idl_instructions_checked": 0,
+      "lsp_documents_count": 32,
+      "lsp_sha256": "d5c4f126414917155fea91d2e70645b7f99c30ff7c64ba95cb3ff22828e65ed9",
+      "noise_reduction_pct": 92.62,
+      "prod_call_edges": 712,
+      "prod_cross_file_edges": 471,
+      "prod_files": 165,
+      "prod_findings": 71,
+      "prod_functions": 643,
+      "prod_wall_ms": 446.9,
+      "raw_files": 383,
+      "raw_findings": 962,
+      "raw_wall_ms": 1385.12,
+      "repo": "orca-so/whirlpools",
+      "sarif_sha256": "98e0e48b584612e652574582d6bd8067ec7b6bfea183c05a05d2d7c867a5fbeb",
+      "short_name": "Orca Whirlpools",
+      "suite18_note": "(SG-V18-005: 4 tick_array_manager & Pinocchio .resize())",
+      "suite18_prod_delta": 4,
+      "total_loc": 111072,
+      "v17_cpi_call_edges": 1221,
+      "v17_cross_file_cpi_edges": 875,
+      "v17_max_transitive_depth": 3,
+      "v17_prod_findings": 67,
+      "v17_remaining_accounts_handlers": 19,
+      "v18_patch_dry_run_ok": true,
+      "v18_patch_files": 13,
+      "v18_patch_hunks": 28,
+      "v18_patch_sha256": "c2895fdf1ead3f67480347299156b5b39f23b300fbbfb22ee3458ef0c983fe99",
+      "v18_sarif_fixes": 31
+    },
+    {
+      "commit": "23050008d15d60009e59f751df398b20ee801fa8",
+      "commit_short": "23050008",
+      "id": "token_2022",
+      "idl_accounts_checked": 0,
+      "idl_files_parsed": 0,
+      "idl_instructions_checked": 0,
+      "lsp_documents_count": 12,
+      "lsp_sha256": "5356abd9020b1a43f81b48a87cd288adcdb509e22f160101dc538b090303e928",
+      "noise_reduction_pct": 60.0,
+      "prod_call_edges": 1612,
+      "prod_cross_file_edges": 541,
+      "prod_files": 165,
+      "prod_findings": 40,
+      "prod_functions": 910,
+      "prod_wall_ms": 651.94,
+      "raw_files": 215,
+      "raw_findings": 100,
+      "raw_wall_ms": 921.64,
+      "repo": "solana-program/token-2022",
+      "sarif_sha256": "e7b081a478e8580a00bb0be63e35cc65b01ea4e240a8d8866c5d899081cbf50e",
+      "short_name": "Token-2022",
+      "suite18_note": "(0 Suite 18 FP: SPL runtime & CLI builders excluded)",
+      "suite18_prod_delta": 0,
+      "total_loc": 89148,
+      "v17_cpi_call_edges": 1955,
+      "v17_cross_file_cpi_edges": 722,
+      "v17_max_transitive_depth": 0,
+      "v17_prod_findings": 40,
+      "v17_remaining_accounts_handlers": 2,
+      "v18_patch_dry_run_ok": true,
+      "v18_patch_files": 7,
+      "v18_patch_hunks": 9,
+      "v18_patch_sha256": "fda369eaee83c6ca5866b9d789b1b806cf359983bc1a40dbbb5f85b4919c2f39",
+      "v18_sarif_fixes": 10
+    },
+    {
+      "commit": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+      "commit_short": "13e8e9b8",
+      "id": "drift_protocol_v2",
+      "idl_accounts_checked": 610,
+      "idl_files_parsed": 8,
+      "idl_instructions_checked": 124,
+      "lsp_documents_count": 22,
+      "lsp_sha256": "4af2cb01ec3c064a32745471dc9e108d40773319d33d57b36aab8d4753e8d6e4",
+      "noise_reduction_pct": 3.85,
+      "prod_call_edges": 1771,
+      "prod_cross_file_edges": 1165,
+      "prod_files": 137,
+      "prod_findings": 150,
+      "prod_functions": 1628,
+      "prod_wall_ms": 1238.05,
+      "raw_files": 187,
+      "raw_findings": 156,
+      "raw_wall_ms": 1789.6,
+      "repo": "drift-labs/protocol-v2",
+      "sarif_sha256": "6206c094cc98ea4d9242ad151cbca2199eb7b135522083993d69fac76d27b78d",
+      "short_name": "Drift v2",
+      "suite18_note": "(SG-V18-003: 6 lp_pool/lp_admin/keeper LP accounting)",
+      "suite18_prod_delta": 6,
+      "total_loc": 152968,
+      "v17_cpi_call_edges": 6149,
+      "v17_cross_file_cpi_edges": 5380,
+      "v17_max_transitive_depth": 5,
+      "v17_prod_findings": 144,
+      "v17_remaining_accounts_handlers": 92,
+      "v18_patch_dry_run_ok": true,
+      "v18_patch_files": 11,
+      "v18_patch_hunks": 72,
+      "v18_patch_sha256": "d086075410e74baa910d34428ecba95e87b16fd1a6507140c17d768b9f495d35",
+      "v18_sarif_fixes": 75
+    },
+    {
+      "commit": "412225a7feb01dde9eca7bb282279b21228ae595",
+      "commit_short": "412225a7",
+      "id": "kamino_klend",
+      "idl_accounts_checked": 0,
+      "idl_files_parsed": 0,
+      "idl_instructions_checked": 0,
+      "lsp_documents_count": 44,
+      "lsp_sha256": "3ec08e7346a5c7b4967f68221f2839111b029eaf7d02a148dabcfd6e72c75898",
+      "noise_reduction_pct": 1.63,
+      "prod_call_edges": 1464,
+      "prod_cross_file_edges": 949,
+      "prod_files": 154,
+      "prod_findings": 121,
+      "prod_functions": 1146,
+      "prod_wall_ms": 627.4,
+      "raw_files": 177,
+      "raw_findings": 123,
+      "raw_wall_ms": 647.8,
+      "repo": "kamino-finance/klend",
+      "sarif_sha256": "f98261cef3118c0d6cb7ccfebb04b53472db24b962199d6da8f5f586b5da3807",
+      "short_name": "Kamino klend",
+      "suite18_note": "(0 Suite 17/18 FP preserved)",
+      "suite18_prod_delta": 0,
+      "total_loc": 40492,
+      "v17_cpi_call_edges": 2779,
+      "v17_cross_file_cpi_edges": 2140,
+      "v17_max_transitive_depth": 3,
+      "v17_prod_findings": 121,
+      "v17_remaining_accounts_handlers": 49,
+      "v18_patch_dry_run_ok": true,
+      "v18_patch_files": 21,
+      "v18_patch_hunks": 41,
+      "v18_patch_sha256": "40251cc49bbdaa470ab299ea102cfcd9c36af78cc5f3ea548dfc502dd7dfb709",
+      "v18_sarif_fixes": 58
+    },
+    {
+      "commit": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+      "commit_short": "ee498aa5",
+      "id": "marinade_liquid_staking",
+      "idl_accounts_checked": 0,
+      "idl_files_parsed": 0,
+      "idl_instructions_checked": 0,
+      "lsp_documents_count": 17,
+      "lsp_sha256": "7f93f57bda133d2b39ff6336a7b9cd19304ffeb261587c92f10aa04d547b3964",
+      "noise_reduction_pct": 0.0,
+      "prod_call_edges": 105,
+      "prod_cross_file_edges": 28,
+      "prod_files": 52,
+      "prod_findings": 28,
+      "prod_functions": 191,
+      "prod_wall_ms": 95.93,
+      "raw_files": 52,
+      "raw_findings": 28,
+      "raw_wall_ms": 116.18,
+      "repo": "marinade-finance/liquid-staking-program",
+      "sarif_sha256": "9602c1e06cf02f95a842903d487cdfdc6bc32a94b63b14bf64cc20eaef5e5514",
+      "short_name": "Marinade",
+      "suite18_note": "(0 Suite 14/15/16/17/18 FP preserved)",
+      "suite18_prod_delta": 0,
+      "total_loc": 7896,
+      "v17_cpi_call_edges": 197,
+      "v17_cross_file_cpi_edges": 111,
+      "v17_max_transitive_depth": 0,
+      "v17_prod_findings": 28,
+      "v17_remaining_accounts_handlers": 1,
+      "v18_patch_dry_run_ok": true,
+      "v18_patch_files": 15,
+      "v18_patch_hunks": 21,
+      "v18_patch_sha256": "27c907a64e6796a93d3086f1d8bbbabfb6adc23dcd3eaf465c32aa44a1bfb960",
+      "v18_sarif_fixes": 21
+    }
+  ],
+  "repository_url": "https://github.com/duongynhi000006-tech/solguard-cli",
+  "rules": [
+    {
+      "category": "ANCHOR_ALT_AND_HOOK_SAFETY",
+      "cwe": "CWE-362",
+      "id": "SG-ALT-001",
+      "name": "DuplicateWritableAccountAliasing",
+      "remediation": "Enforce `constraint = src.key() != dst.key() @ ErrCode::DuplicateAccountAliasing` or `require_keys_neq!(src.key(), dst.key())` before mutating paired writable accounts.",
+      "severity": "HIGH",
+      "short_description": "Multiple mutable accounts of the same role/type (or ALT-resolved writable pairs) are mutated without a key-inequality check (`src.key() != dst.key()`), enabling self-transfer/aliasing corruption.",
+      "source_file": "anchor_alt_analyzer.rs"
+    },
+    {
+      "category": "ANCHOR_ALT_AND_HOOK_SAFETY",
+      "cwe": "CWE-665",
+      "id": "SG-ANC-001",
+      "name": "UnsafeInitIfNeededOrZeroCopyPadding",
+      "remediation": "Guard `init_if_needed` accounts with an explicit `is_initialized` check before overwriting authority/state, and annotate zero-copy structs with `#[repr(C)]` plus explicit `_padding` fields.",
+      "severity": "HIGH",
+      "short_description": "Anchor `init_if_needed` lacks an explicit re-initialization guard (`is_initialized`), or `#[account(zero_copy)]` struct lacks `#[repr(C)]`/explicit alignment padding.",
+      "source_file": "anchor_alt_analyzer.rs"
+    },
+    {
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "cwe": "CWE-863",
+      "id": "SG-CPI-001",
+      "name": "ArbitraryCpiProgramTarget",
+      "remediation": "Bind CPI targets to Anchor `Program<'info, T>` / `Interface<'info, T>` or assert `*program.key() == EXPECTED_PROGRAM_ID` before `invoke`/`invoke_signed`.",
+      "severity": "CRITICAL",
+      "short_description": "CPI invokes an unverified program AccountInfo/UncheckedAccount without program ID check.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "cwe": "CWE-269",
+      "id": "SG-CPI-002",
+      "name": "SignedCpiPrivilegeEscalation",
+      "remediation": "Require an explicit verified `Signer<'info>` / `has_one = authority` constraint (or `is_signer()` + authority key match in Pinocchio) before signing with PDA seeds.",
+      "severity": "CRITICAL",
+      "short_description": "PDA signer seeds (`invoke_signed` / `new_with_signer`) used without verified caller authority or target program check.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "cwe": "CWE-20",
+      "id": "SG-CPI-003",
+      "name": "UncheckedRemainingAccountsCpi",
+      "remediation": "Bound `remaining_accounts.len()` and verify `acc.owner`, `acc.key()`, and `acc.is_writable` on every forwarded account before CPI.",
+      "severity": "HIGH",
+      "short_description": "Unvalidated `ctx.remaining_accounts` slice forwarded into CPI without owner/key/length checks.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "cwe": "CWE-662",
+      "id": "SG-CPI-004",
+      "name": "MissingAccountReloadAfterCpi",
+      "remediation": "Call `ctx.accounts.<acct>.reload()?` immediately after every CPI that modifies an account before reading its `.amount` or state fields.",
+      "severity": "HIGH",
+      "short_description": "Deserialized Anchor `Account<'info, T>` read after CPI mutation without calling `.reload()`.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "category": "CPI_PRIVILEGE_ESCALATION",
+      "cwe": "CWE-285",
+      "id": "SG-CPI-005",
+      "name": "PinocchioRawCpiPrivilegeConfusion",
+      "remediation": "Before `pinocchio::cpi::invoke` / `invoke_signed`, explicitly validate `authority.is_signer()`, `vault.is_writable()`, and `vault.is_owned_by(program_id)` (or `owner() == program_id`).",
+      "severity": "CRITICAL",
+      "short_description": "Pinocchio raw `AccountInfo` CPI lacks mandatory `is_signer()`, `is_writable()`, and `is_owned_by`/`owner()` guards.",
+      "source_file": "cpi_privilege_analyzer.rs"
+    },
+    {
+      "category": "ANCHOR_ALT_AND_HOOK_SAFETY",
+      "cwe": "CWE-345",
+      "id": "SG-CPI-006",
+      "name": "UnverifiedSysvarInstructionsSpoofing",
+      "remediation": "Bind the instructions account with `#[account(address = sysvar::instructions::ID)]` or `Sysvar<'info, Instructions>`, or assert `sysvar::instructions::check_id(acc.key())` before loading instructions.",
+      "severity": "CRITICAL",
+      "short_description": "Instruction introspection (`load_instruction_at_checked` / `load_current_index_checked`) reads from an `AccountInfo`/`UncheckedAccount` without verifying `sysvar::instructions::ID`.",
+      "source_file": "anchor_alt_analyzer.rs"
+    },
+    {
+      "category": "FLASH_LOAN_AND_INTROSPECTION",
+      "cwe": "CWE-345",
+      "id": "SG-FL-001",
+      "name": "FlashLoanMissingIntrospectionGuard",
+      "remediation": "Inspect subsequent instructions via `load_instruction_at_checked` or `get_instruction_relative`, verify the matching repay instruction targets `program_id` with exact repay discriminator, and reject nested CPI calls.",
+      "severity": "CRITICAL",
+      "short_description": "Flash-loan borrow/mint handler lacks verified `sysvar::instructions` introspection (`load_instruction_at_checked` / `get_instruction_relative`) and repay program-id validation.",
+      "source_file": "flash_loan_analyzer.rs"
+    },
+    {
+      "category": "FLASH_LOAN_AND_INTROSPECTION",
+      "cwe": "CWE-841",
+      "id": "SG-FL-002",
+      "name": "FlashLoanMissingReentrancyLock",
+      "remediation": "Maintain a persistent pool lock (e.g. `flash_loan_active` / `reentrancy_guard`), require it to be false on borrow, set it true before CPI, and clear it only after verified full repayment.",
+      "severity": "CRITICAL",
+      "short_description": "Flash-loan handler dispatches external CPI or transfers liquidity without checking and setting an explicit in-flight re-entrancy lock flag.",
+      "source_file": "flash_loan_analyzer.rs"
+    },
+    {
+      "category": "FLASH_LOAN_AND_INTROSPECTION",
+      "cwe": "CWE-362",
+      "id": "SG-FL-003",
+      "name": "SameTxSpotReserveOracleManipulation",
+      "remediation": "Price collateral using a staleness- and confidence-bounded Pyth/Switchboard oracle or multi-slot TWAP, or enforce `sysvar::instructions` anti-flash-loan isolation.",
+      "severity": "HIGH",
+      "short_description": "Collateral/borrowing/liquidation valuation derives price directly from live AMM pool reserves without an external TWAP/oracle or flash-loan introspection guard.",
+      "source_file": "flash_loan_analyzer.rs"
+    },
+    {
+      "category": "ACCOUNT_REALLOC_AND_LIFECYCLE",
+      "cwe": "CWE-908",
+      "id": "SG-MEM-001",
+      "name": "UnsafeReallocMissingRentOrZeroInit",
+      "remediation": "Set `realloc::zero = true` and `realloc::payer` in Anchor, or pass `true` to `AccountInfo::realloc(new_len, true)` and top up lamports to `Rent::get()?.minimum_balance(new_len)`.",
+      "severity": "HIGH",
+      "short_description": "Account `realloc` disables zero-initialization (`zero_init = false`) or expands account data without enforcing `Rent::minimum_balance` lamport top-up.",
+      "source_file": "account_lifecycle_analyzer.rs"
+    },
+    {
+      "category": "ACCOUNT_REALLOC_AND_LIFECYCLE",
+      "cwe": "CWE-416",
+      "id": "SG-MEM-002",
+      "name": "AccountCloseResurrectionRisk",
+      "remediation": "Use Anchor `#[account(mut, close = recipient)]`, or write `CLOSED_ACCOUNT_DISCRIMINATOR`, wipe data (`fill(0)` / `realloc(0, false)`), assign owner to `system_program::ID`, and drain lamports.",
+      "severity": "CRITICAL",
+      "short_description": "Manual account close drains lamports to zero without BOTH writing `CLOSED_ACCOUNT_DISCRIMINATOR`/zeroing data AND reassigning owner to System Program, allowing same-tx refund resurrection.",
+      "source_file": "account_lifecycle_analyzer.rs"
+    },
+    {
+      "category": "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
+      "cwe": "CWE-693",
+      "id": "SG-MSE-001",
+      "name": "Token2022CollateralDefaultFrozenOrNonTransferable",
+      "remediation": "Inspect `StateWithExtensions::<Mint>` for both `DefaultAccountState` (reject `AccountState::Frozen`) and `NonTransferable` / `ExtensionType::NonTransferable` before listing any Token-2022 collateral mint.",
+      "severity": "HIGH",
+      "short_description": "Token-2022 collateral onboarding unpacks Mint extensions without rejecting `DefaultAccountState` (Frozen) and `NonTransferable` (soulbound) extensions, allowing unseizable collateral that bricks liquidations.",
+      "source_file": "modern_solana_exploit_analyzer.rs"
+    },
+    {
+      "category": "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
+      "cwe": "CWE-345",
+      "id": "SG-MSE-002",
+      "name": "PrecompileSignatureUncheckedInstructionOffsets",
+      "remediation": "Parse the Ed25519/Secp256k1 header offsets and enforce `signature_instruction_index == u16::MAX`, `public_key_instruction_index == u16::MAX`, and `message_instruction_index == u16::MAX` before trusting signed bytes.",
+      "severity": "CRITICAL",
+      "short_description": "Handler validates an `ed25519_program` or `secp256k1_program` precompile instruction without verifying that signature, pubkey, and message `instruction_index` fields equal `u16::MAX`, permitting cross-instruction payload spoofing.",
+      "source_file": "modern_solana_exploit_analyzer.rs"
+    },
+    {
+      "category": "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
+      "cwe": "CWE-345",
+      "id": "SG-MSE-003",
+      "name": "CompressedStateMerkleRootOrTreeUnverified",
+      "remediation": "Enforce `merkle_tree.owner == &spl_account_compression::ID` (or pinned `expected_tree`) and execute `verify_leaf` / on-chain `keccak::hashv` root verification against the stored canopy root before releasing value.",
+      "severity": "CRITICAL",
+      "short_description": "Solana State/ZK Compression handler claims or transfers a compressed leaf without verifying both trusted compression program/tree ownership (`spl_account_compression::ID` / `expected_tree`) and on-chain Merkle proof verification (`verify_leaf` / `expected_root`).",
+      "source_file": "modern_solana_exploit_analyzer.rs"
+    },
+    {
+      "category": "MODERN_SOLANA_2026_EXPLOIT_GUARDS",
+      "cwe": "CWE-285",
+      "id": "SG-MSE-004",
+      "name": "SharedPdaWithdrawMissingUserOwnerBinding",
+      "remediation": "Enforce `has_one = owner` / `require_keys_eq!(position.owner, caller.key())` (or include the owner pubkey inside the PDA signer seeds) before invoking signed transfers from a shared PDA.",
+      "severity": "CRITICAL",
+      "short_description": "Withdrawal/redemption signs with a shared global static PDA seed (`global_vault` / `treasury_auth` / `shared_escrow`) without binding the authenticated caller to the position/beneficiary owner, allowing cross-user vault drain.",
+      "source_file": "modern_solana_exploit_analyzer.rs"
+    },
+    {
+      "category": "ORACLE_STALENESS_AND_CONFIDENCE",
+      "cwe": "CWE-613",
+      "id": "SG-ORC-001",
+      "name": "PythUncheckedOrStaleOraclePrice",
+      "remediation": "Use `PriceUpdateV2::get_price_no_older_than(&clock, max_age, &feed_id)` with `max_age <= 120` seconds (or enforce explicit slot-age bounds).",
+      "severity": "CRITICAL",
+      "short_description": "Pyth oracle price read via `get_price_unchecked`, missing freshness window, or excessive `max_age > 120` seconds.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "category": "ORACLE_STALENESS_AND_CONFIDENCE",
+      "cwe": "CWE-20",
+      "id": "SG-ORC-002",
+      "name": "MissingOracleConfidenceIntervalGuard",
+      "remediation": "Reject quotes whose uncertainty exceeds policy bounds (e.g. `price.conf * 10_000 > price_u64 * max_conf_bps` or Switchboard `std_dev` cap).",
+      "severity": "HIGH",
+      "short_description": "Oracle price consumed without validating confidence-interval ratio (`conf / price`) or Switchboard `std_dev`/`variance`.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "category": "ORACLE_STALENESS_AND_CONFIDENCE",
+      "cwe": "CWE-682",
+      "id": "SG-ORC-003",
+      "name": "MissingOracleSignOrExponentNormalization",
+      "remediation": "Verify `price.price > 0` before unsigned conversion and explicitly normalize using `price.exponent` (`expo`) checked scaling.",
+      "severity": "HIGH",
+      "short_description": "Pyth signed oracle price used without positive-price guard (`price > 0`) or `exponent` (`expo`) fixed-point normalization.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "category": "ORACLE_STALENESS_AND_CONFIDENCE",
+      "cwe": "CWE-345",
+      "id": "SG-ORC-004",
+      "name": "SwitchboardMissingStalenessOrQuorumGuard",
+      "remediation": "Enforce both `current_slot - feed_slot <= max_staleness` and `num_success >= min_oracle_results` (or `min_samples`) before accepting Switchboard values.",
+      "severity": "HIGH",
+      "short_description": "Switchboard feed read without validating both slot/timestamp staleness and minimum oracle response quorum (`min_oracle_results`/`min_samples`).",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "category": "PDA_CANONICAL_AND_SEED_SAFETY",
+      "cwe": "CWE-345",
+      "id": "SG-PDA-001",
+      "name": "NonCanonicalPdaBump",
+      "remediation": "Always derive canonical bump via `Pubkey::find_program_address` (or Anchor `#[account(seeds = [...], bump)]` / stored `bump = state.bump`).",
+      "severity": "HIGH",
+      "short_description": "PDA derived with `create_program_address` or unpinned user-supplied bump instead of canonical `find_program_address` / Anchor `bump`.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "category": "PDA_CANONICAL_AND_SEED_SAFETY",
+      "cwe": "CWE-328",
+      "id": "SG-PDA-002",
+      "name": "VariableLengthPdaSeedCollision",
+      "remediation": "Insert a constant byte-string separator (e.g. `b\":\"`) between dynamic seeds or hash each variable seed to a fixed 32-byte digest.",
+      "severity": "HIGH",
+      "short_description": "Adjacent variable-length dynamic PDA seeds lack a domain separator or fixed-length hash/length framing, enabling seed-boundary collisions.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "category": "PDA_CANONICAL_AND_SEED_SAFETY",
+      "cwe": "CWE-863",
+      "id": "SG-PDA-003",
+      "name": "UnverifiedPdaOwnershipOrDerivation",
+      "remediation": "Use typed `Account<'info, T>` with `#[account(seeds = [...], bump)]`, or verify both derived PDA key equality and `acc.owner == program_id`.",
+      "severity": "CRITICAL",
+      "short_description": "Raw `AccountInfo`/`UncheckedAccount` PDA lacks Anchor `seeds` constraint or explicit `find_program_address` + program-owner check.",
+      "source_file": "pda_oracle_analyzer.rs"
+    },
+    {
+      "category": "PERP_CLMM_AND_GOVERNANCE_SAFETY",
+      "cwe": "CWE-682",
+      "id": "SG-PRG-001",
+      "name": "PerpFundingRateUnboundedSkew",
+      "remediation": "Clamp funding rate per interval with `funding_rate.clamp(-MAX_FUNDING_RATE_BPS, MAX_FUNDING_RATE_BPS)` and enforce elapsed-slot bounds against TWAP mark/index prices.",
+      "severity": "CRITICAL",
+      "short_description": "Perpetual funding rate accrual computes mark/index skew without a per-interval clamp (`MAX_FUNDING_RATE` / `.clamp(`), allowing single-slot mark manipulation to drain vault margin.",
+      "source_file": "perp_clmm_gov_analyzer.rs"
+    },
+    {
+      "category": "PERP_CLMM_AND_GOVERNANCE_SAFETY",
+      "cwe": "CWE-840",
+      "id": "SG-PRG-002",
+      "name": "SwapZeroSlippageGuard",
+      "remediation": "Compute a strict oracle-anchored `min_amount_out > 0` (`require!(min_amount_out > 0)`) and pass a non-zero slippage bound plus post-swap balance assertion.",
+      "severity": "HIGH",
+      "short_description": "Swap or vault rebalance passes hardcoded zero `min_amount_out` (or omits slippage/price-limit verification), exposing executions to 100% Jito sandwich extraction.",
+      "source_file": "perp_clmm_gov_analyzer.rs"
+    },
+    {
+      "category": "PERP_CLMM_AND_GOVERNANCE_SAFETY",
+      "cwe": "CWE-20",
+      "id": "SG-PRG-003",
+      "name": "ClmmTickSqrtPriceUnchecked",
+      "remediation": "Validate `tick_lower < tick_upper`, `tick_lower >= MIN_TICK`, `tick_upper <= MAX_TICK`, divisibility by `tick_spacing`, and `sqrt_price_x64` inside `[MIN_SQRT_PRICE, MAX_SQRT_PRICE]`.",
+      "severity": "HIGH",
+      "short_description": "CLMM position or swap handler consumes `sqrt_price_x64` or tick bounds without verifying `MIN_TICK..=MAX_TICK`, `tick_lower < tick_upper`, `tick_spacing`, or `MIN_SQRT_PRICE..=MAX_SQRT_PRICE`.",
+      "source_file": "perp_clmm_gov_analyzer.rs"
+    },
+    {
+      "category": "PERP_CLMM_AND_GOVERNANCE_SAFETY",
+      "cwe": "CWE-862",
+      "id": "SG-PRG-004",
+      "name": "GovernanceTimelockBypass",
+      "remediation": "Gate fee, treasury, and authority changes behind an on-chain timelock (`clock.unix_timestamp >= proposal.execute_after`) or two-step `propose_authority` -> `accept_authority` with multisig threshold.",
+      "severity": "CRITICAL",
+      "short_description": "Privileged authority, treasury, or protocol fee mutation takes effect immediately without a timelock delay (`execute_after`/`eta`), multisig quorum, or two-step `pending_authority` handoff.",
+      "source_file": "perp_clmm_gov_analyzer.rs"
+    },
+    {
+      "category": "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
+      "cwe": "CWE-682",
+      "id": "SG-RCB-001",
+      "name": "StakeRewardAccrualPrecisionDrain",
+      "remediation": "Scale numerator in `u128` with `REWARD_PRECISION` (`>= 1_000_000_000_000u128`) before dividing by `total_staked` using `checked_mul`/`checked_div` or `mul_div_floor`, and never divide before multiplying by user stake.",
+      "severity": "HIGH",
+      "short_description": "Staking or yield reward accrual divides by `total_staked`/`total_weight` without high-precision (`u128` / `REWARD_PRECISION` / `1e12`) pre-scaling or performs division before multiplication, allowing rounding-to-zero reward drain.",
+      "source_file": "reward_callback_bridge_analyzer.rs"
+    },
+    {
+      "category": "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
+      "cwe": "CWE-345",
+      "id": "SG-RCB-002",
+      "name": "CpiReturnDataUnverifiedProgramId",
+      "remediation": "Destructure `let (ret_program_id, data) = get_return_data().ok_or(...)?;` and immediately enforce `require_keys_eq!(ret_program_id, expected_program_id)` before deserializing `data`.",
+      "severity": "CRITICAL",
+      "short_description": "Handler consumes `get_return_data()` without verifying the returned `program_id` against an expected trusted program key, permitting nested CPI or callback spoofing of return payloads.",
+      "source_file": "reward_callback_bridge_analyzer.rs"
+    },
+    {
+      "category": "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
+      "cwe": "CWE-841",
+      "id": "SG-RCB-003",
+      "name": "ReEntrantCallbackStateAfterCpi",
+      "remediation": "Update all claim flags, debt balances, and share accounting strictly before external CPI calls (CEI) and enforce an account-level `reentrancy_guard` / `is_locked` lock.",
+      "severity": "CRITICAL",
+      "short_description": "Handler executes an external `invoke`/`invoke_signed` callback before mutating critical accounting/claim/debt state without a `reentrancy_guard`/`is_locked` mutex, violating Checks-Effects-Interactions.",
+      "source_file": "reward_callback_bridge_analyzer.rs"
+    },
+    {
+      "category": "REWARD_CALLBACK_AND_BRIDGE_SAFETY",
+      "cwe": "CWE-294",
+      "id": "SG-RCB-004",
+      "name": "CrossChainBridgeReplayUncheckedVaa",
+      "remediation": "Validate `emitter_address == trusted_emitter` (and `emitter_chain`) and gate execution with a unique PDA receipt (`#[account(init, ...)]` or `claimed_vaa` / `processed_nonce` marked consumed before minting).",
+      "severity": "CRITICAL",
+      "short_description": "Cross-chain bridge / VAA / LayerZero message redemption releases or mints assets without verifying both a trusted emitter and an on-chain replay-protection receipt (`claimed_vaa` / `processed_nonce` / `is_consumed`), enabling infinite replay mints.",
+      "source_file": "reward_callback_bridge_analyzer.rs"
+    },
+    {
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "cwe": "CWE-862",
+      "id": "SG-SLV-001",
+      "name": "MissingRawAccountInfoSignerCheck",
+      "remediation": "Use Anchor `Signer<'info>` (or `#[account(signer)]`) instead of raw `AccountInfo`, or enforce `if !account.is_signer { return Err(ProgramError::MissingRequiredSignature); }`.",
+      "severity": "CRITICAL",
+      "short_description": "Privileged raw `AccountInfo`/`UncheckedAccount` authority lacks `Signer<'info>` type or explicit `.is_signer` verification.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "cwe": "CWE-863",
+      "id": "SG-SLV-002",
+      "name": "UnpackedAccountDataOwnerMismatch",
+      "remediation": "Use Anchor `Account<'info, TokenAccount>` with `#[account(constraint = authority.key == &token.owner)]` or explicitly verify `token.owner == authority.key()` after `unpack`.",
+      "severity": "HIGH",
+      "short_description": "Unpacked SPL/Token account data is consumed without verifying its internal `.owner` / `.authority` field against the expected signer.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "cwe": "CWE-285",
+      "id": "SG-SLV-003",
+      "name": "MissingProgramOwnerCheckOnRawAccount",
+      "remediation": "Use Anchor typed `Account<'info, T>` (which enforces owner checks automatically) or explicitly check `ctx.accounts.<acct>.owner == &expected_program::ID` before trusting deserialized fields.",
+      "severity": "CRITICAL",
+      "short_description": "Raw `AccountInfo` data is unpacked or deserialized without verifying `account_info.owner` against the expected owning program ID.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "cwe": "CWE-843",
+      "id": "SG-SLV-004",
+      "name": "MissingAccountTypeDiscriminator",
+      "remediation": "Annotate state structs with Anchor `#[account]` and deserialize via `Account<'info, T>`, or prepend and verify an explicit `AccountDiscriminant` enum/8-byte discriminator before use.",
+      "severity": "CRITICAL",
+      "short_description": "Raw `AccountInfo` is Borsh-deserialized via `try_from_slice` into a struct lacking a verified type discriminator, enabling account type cosplay.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "cwe": "CWE-665",
+      "id": "SG-SLV-005",
+      "name": "UnprotectedRawAccountReinitialization",
+      "remediation": "Use Anchor `#[account(init, payer = ..., space = ...)]` or verify `!state.is_initialized` / zero discriminator before mutating and serializing state.",
+      "severity": "CRITICAL",
+      "short_description": "Initialization handler serializes into a raw `AccountInfo` without checking an `is_initialized`/discriminator guard, allowing attacker re-initialization takeover.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "cwe": "CWE-662",
+      "id": "SG-SLV-006",
+      "name": "DuplicateMutableGenericAccountAliasing",
+      "remediation": "Add `#[account(constraint = a.key() != b.key())]` or check `if ctx.accounts.a.key() == ctx.accounts.b.key() { return Err(...); }` before mutating both accounts.",
+      "severity": "HIGH",
+      "short_description": "Accounts struct declares two mutable `Account<'info, T>` fields of identical state type without enforcing `a.key() != b.key()`, enabling duplicate mutable aliasing.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "cwe": "CWE-284",
+      "id": "SG-SLV-007",
+      "name": "SharedGlobalSeedPdaAuthority",
+      "remediation": "Derive per-vault/per-destination PDA seeds (e.g., `[withdraw_destination.key().as_ref()]`) and enforce `#[account(seeds = [...], bump = ...)]` on the authority/pool account.",
+      "severity": "CRITICAL",
+      "short_description": "Signed PDA CPI derives signer seeds solely from a shared/global key (e.g., `mint`) without domain-specific user/destination binding or `seeds` constraint.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "category": "SEALEVEL_ACCOUNT_SAFETY",
+      "cwe": "CWE-345",
+      "id": "SG-SLV-008",
+      "name": "UnverifiedRawSysvarAccountAddress",
+      "remediation": "Use Anchor `Sysvar<'info, Rent>` / `Sysvar<'info, Clock>` (or `#[account(address = sysvar::...::ID)]`), or verify `require_keys_eq!(ctx.accounts.<sysvar>.key(), sysvar::<name>::ID)`.",
+      "severity": "HIGH",
+      "short_description": "Sysvar account is accepted as raw `AccountInfo`/`UncheckedAccount` without `Sysvar<'info, T>` typing, `#[account(address = ...)]`, or runtime `sysvar::*::ID` verification.",
+      "source_file": "sealevel_analyzer.rs"
+    },
+    {
+      "category": "TOKEN_2022_EXTENSION_RISK",
+      "cwe": "CWE-841",
+      "id": "SG-T22-001",
+      "name": "UncheckedToken2022TransferHook",
+      "remediation": "Inspect `StateWithExtensions::<Mint>::unpack` for `ExtensionType::TransferHook` / `transfer_hook::get_program_id`, reject unknown hooks, and guard state with a reentrancy lock.",
+      "severity": "CRITICAL",
+      "short_description": "Token-2022 transfer executes without inspecting/rejecting `TransferHook` extension or enforcing a reentrancy lock.",
+      "source_file": "token2022_analyzer.rs"
+    },
+    {
+      "category": "TOKEN_2022_EXTENSION_RISK",
+      "cwe": "CWE-269",
+      "id": "SG-T22-002",
+      "name": "UncheckedToken2022PermanentDelegate",
+      "remediation": "Explicitly unpack `Mint` extensions and reject any mint where `get_extension::<PermanentDelegate>()` returns a non-None delegate.",
+      "severity": "CRITICAL",
+      "short_description": "Vault/escrow accepts a Token-2022 mint without rejecting `PermanentDelegate` extension, allowing silent custody drain.",
+      "source_file": "token2022_analyzer.rs"
+    },
+    {
+      "category": "TOKEN_2022_EXTENSION_RISK",
+      "cwe": "CWE-284",
+      "id": "SG-T22-003",
+      "name": "UncheckedToken2022CloseAuthority",
+      "remediation": "Reject `ExtensionType::MintCloseAuthority` on custody mints and validate close destination authority + zero/close account state atomically.",
+      "severity": "HIGH",
+      "short_description": "Token-2022 mint/account handler lacks `MintCloseAuthority` check or closes an account without destination authority validation.",
+      "source_file": "token2022_analyzer.rs"
+    },
+    {
+      "category": "TOKEN_2022_EXTENSION_RISK",
+      "cwe": "CWE-682",
+      "id": "SG-T22-004",
+      "name": "Token2022TransferFeeAccountingMismatch",
+      "remediation": "Credit `post_balance.checked_sub(pre_balance)` after `.reload()?`, or explicitly compute `calculate_epoch_fee` / reject `TransferFeeConfig` mints.",
+      "severity": "HIGH",
+      "short_description": "Token-2022 deposit/swap credits nominal `amount` without computing `TransferFeeConfig` withheld fee or post-transfer balance delta.",
+      "source_file": "token2022_analyzer.rs"
+    },
+    {
+      "category": "ANCHOR_ALT_AND_HOOK_SAFETY",
+      "cwe": "CWE-841",
+      "id": "SG-T22-005",
+      "name": "Token2022TransferHookReentrancy",
+      "remediation": "Apply Checks-Effects-Interactions (update accounting before transfer-hook CPI) and enforce an explicit reentrancy guard (`reentrancy_locked`) across hook execution.",
+      "severity": "CRITICAL",
+      "short_description": "Token-2022 transfer-hook CPI (`invoke_transfer_checked` / `invoke_execute`) mutates vault/user accounting state after CPI without a reentrancy lock (CEI violation).",
+      "source_file": "anchor_alt_analyzer.rs"
+    },
+    {
+      "category": "PINOCCHIO_AND_ECOSYSTEM_2026",
+      "cwe": "CWE-362",
+      "id": "SG-V13-001",
+      "name": "PinocchioBorrowMutAliasing",
+      "remediation": "Enforce `if src.key() == dst.key() { return Err(ProgramError::InvalidArgument); }` before calling `try_borrow_mut_data` / `borrow_mut_data_unchecked` or `borrow_mut_lamports_unchecked` on paired Pinocchio accounts.",
+      "severity": "CRITICAL",
+      "short_description": "Pinocchio raw `AccountInfo` handler borrows mutable data or lamports across multiple accounts without enforcing key inequality (`a.key() != b.key()`), permitting aliasing corruption or unchecked UB.",
+      "source_file": "v13_pinocchio_ecosystem_analyzer.rs"
+    },
+    {
+      "category": "PINOCCHIO_AND_ECOSYSTEM_2026",
+      "cwe": "CWE-862",
+      "id": "SG-V13-002",
+      "name": "PinocchioUncheckedLamportDrain",
+      "remediation": "Verify both `authority.is_signer()` and `source.is_owned_by(program_id)` (plus checked subtraction) before mutating lamports via `try_borrow_mut_lamports` or `borrow_mut_lamports_unchecked`.",
+      "severity": "CRITICAL",
+      "short_description": "Pinocchio handler directly subtracts or transfers lamports from a raw `AccountInfo` without verifying both authority `is_signer()` and `is_owned_by(program_id)`.",
+      "source_file": "v13_pinocchio_ecosystem_analyzer.rs"
+    },
+    {
+      "category": "PINOCCHIO_AND_ECOSYSTEM_2026",
+      "cwe": "CWE-285",
+      "id": "SG-V13-003",
+      "name": "Token2022WithheldFeeHarvestBypass",
+      "remediation": "Enforce signer equality against `TransferFeeConfig.withdraw_withheld_authority` (or `transfer_fee_config_authority`) and validate `maximum_fee` / `withheld_amount` bounds before harvesting or mutating fees.",
+      "severity": "HIGH",
+      "short_description": "Token-2022 `TransferFeeConfig` withheld-fee harvest, withdrawal, or fee-rate update lacks both verified `withdraw_withheld_authority`/`transfer_fee_config_authority` signer and `maximum_fee`/withheld bounds.",
+      "source_file": "v13_pinocchio_ecosystem_analyzer.rs"
+    },
+    {
+      "category": "PINOCCHIO_AND_ECOSYSTEM_2026",
+      "cwe": "CWE-269",
+      "id": "SG-V13-004",
+      "name": "Token2022ConfidentialTransferAuthorityEscalation",
+      "remediation": "Either reject `ExtensionType::ConfidentialTransferMint` for custody vaults, or enforce signer authorization plus explicit `auto_approve_new_accounts` and `auditor_elgamal_pubkey` policy validation.",
+      "severity": "CRITICAL",
+      "short_description": "Token-2022 `ConfidentialTransfer` mint/account onboarding or configuration omits `auditor_elgamal_pubkey` / `auto_approve_new_accounts` and mint-authority validation, enabling silent custody/authority escalation.",
+      "source_file": "v13_pinocchio_ecosystem_analyzer.rs"
+    },
+    {
+      "category": "PINOCCHIO_AND_ECOSYSTEM_2026",
+      "cwe": "CWE-345",
+      "id": "SG-V13-005",
+      "name": "AltStaleAccountOrDeactivationSpoofing",
+      "remediation": "Verify `alt_account.owner == &address_lookup_table::program::ID` (or pinned expected ALT key) and confirm `table.meta.deactivation_slot == u64::MAX` / `is_active` before trusting resolved addresses.",
+      "severity": "HIGH",
+      "short_description": "Address Lookup Table (ALT) account is deserialized or resolved without verifying `address_lookup_table` program ownership and `deactivation_slot == u64::MAX` active status.",
+      "source_file": "v13_pinocchio_ecosystem_analyzer.rs"
+    },
+    {
+      "category": "PINOCCHIO_AND_ECOSYSTEM_2026",
+      "cwe": "CWE-613",
+      "id": "SG-V13-006",
+      "name": "PythPullOracleConfidenceOrStalenessOmission",
+      "remediation": "Require `VerificationLevel::Full`, call `get_price_no_older_than(&clock, max_age, &feed_id)` with bounded `max_age`, and enforce a strict confidence ratio cap (`price.conf * 10_000 <= price_u64 * max_conf_bps`).",
+      "severity": "CRITICAL",
+      "short_description": "Pyth Pull-Oracle receiver (`pyth_solana_receiver_sdk` / `PriceFeedMessage` / `VerificationLevel`) consumes a price update without enforcing all three: `VerificationLevel::Full`, staleness window (`max_age`), and confidence ratio (`conf`).",
+      "source_file": "v13_pinocchio_ecosystem_analyzer.rs"
+    },
+    {
+      "category": "PINOCCHIO_AND_ECOSYSTEM_2026",
+      "cwe": "CWE-843",
+      "id": "SG-V13-007",
+      "name": "SplStakePoolValidatorListIndexConfusion",
+      "remediation": "Verify `require_keys_eq!(validator_list.key(), stake_pool.validator_list)` and match `validator_info.vote_account_address == expected_vote.key()` with `StakeStatus::Active` before delegating or withdrawing.",
+      "severity": "HIGH",
+      "short_description": "SPL StakePool `ValidatorList` handler indexes or mutates validator stake info without verifying `validator_list.key() == stake_pool.validator_list` and matching `vote_account_address` + `StakeStatus::Active`.",
+      "source_file": "v13_pinocchio_ecosystem_analyzer.rs"
+    },
+    {
+      "category": "PINOCCHIO_AND_ECOSYSTEM_2026",
+      "cwe": "CWE-285",
+      "id": "SG-V13-008",
+      "name": "BpfLoaderUpgradeableMissingAuthorityCheck",
+      "remediation": "Verify `programdata.owner == &bpf_loader_upgradeable::ID` (and canonical `[program_id]` ProgramData PDA), then require `upgrade_authority_address == Some(signer.key())` with `signer.is_signer`.",
+      "severity": "CRITICAL",
+      "short_description": "Handler using `bpf_loader_upgradeable` (`ProgramData` / `upgrade_authority_address` / `set_upgrade_authority`) omits `bpf_loader_upgradeable::ID` ownership/PDA derivation or signer equality against `upgrade_authority_address`.",
+      "source_file": "v13_pinocchio_ecosystem_analyzer.rs"
+    },
+    {
+      "category": "INTERPROCEDURAL_CPI_TAINT",
+      "cwe": "CWE-20",
+      "id": "SG-V14-001",
+      "name": "InterproceduralUncheckedCpiProgramTaint",
+      "remediation": "Type the program account as `Program<'info, T>` / `Interface<'info, TokenInterface>`, or enforce `require_keys_eq!(program.key(), expected_program::ID)` in the entrypoint or a dedicated validator helper before calling the CPI wrapper.",
+      "severity": "CRITICAL",
+      "short_description": "Untrusted `UncheckedAccount`/`AccountInfo` program account flows across function/module boundaries into a callee CPI target (`CpiContext::new*` / `invoke*`) without key or `Program<'info, T>` validation.",
+      "source_file": "interprocedural_cpi_taint_analyzer.rs"
+    },
+    {
+      "category": "INTERPROCEDURAL_CPI_TAINT",
+      "cwe": "CWE-862",
+      "id": "SG-V14-002",
+      "name": "InterproceduralMissingSignerTaintToPrivilegedSink",
+      "remediation": "Require `Signer<'info>` in the Anchor `Accounts` struct (or `require!(authority.is_signer)` / `if !authority.is_signer()`) before delegating to privileged helper functions.",
+      "severity": "CRITICAL",
+      "short_description": "Unauthenticated authority/admin account (missing `Signer<'info>` and `is_signer` guard) propagates across function/module calls into a privileged PDA-signed CPI, lamport drain, or authority-config mutation sink.",
+      "source_file": "interprocedural_cpi_taint_analyzer.rs"
+    },
+    {
+      "category": "INTERPROCEDURAL_CPI_TAINT",
+      "cwe": "CWE-284",
+      "id": "SG-V14-003",
+      "name": "InterproceduralRemainingAccountsTaintToCpi",
+      "remediation": "Iterate and validate every account's `owner`, `key()`, and writability (or invoke a verified remaining-accounts validator helper) before forwarding `remaining_accounts` into CPI wrappers.",
+      "severity": "CRITICAL",
+      "short_description": "Unvalidated `ctx.remaining_accounts` (or raw trailing account slice) flows across function/module boundaries into `.with_remaining_accounts(...)` or `invoke`/`invoke_signed` without owner or key allowlist checks.",
+      "source_file": "interprocedural_cpi_taint_analyzer.rs"
+    },
+    {
+      "category": "INTERPROCEDURAL_CPI_TAINT",
+      "cwe": "CWE-362",
+      "id": "SG-V14-004",
+      "name": "InterproceduralPostCpiStaleAccountRead",
+      "remediation": "Call `account.reload()?` inside the CPI helper immediately after the CPI succeeds or in the caller immediately after the helper returns and before reading `.amount` / `.balance`.",
+      "severity": "HIGH",
+      "short_description": "Caller reads an Anchor deserialized account balance/state field, delegates a mutating CPI to a callee helper that omits `.reload()`, and re-reads the stale cached field after the helper returns.",
+      "source_file": "interprocedural_cpi_taint_analyzer.rs"
+    },
+    {
+      "category": "INTERPROCEDURAL_CPI_TAINT",
+      "cwe": "CWE-362",
+      "id": "SG-V14-005",
+      "name": "InterproceduralPinocchioUncheckedAccountToMutBorrow",
+      "remediation": "Enforce `if src.key() == dst.key() { return Err(...); }` and `is_owned_by(program_id)` in the entrypoint, a validated guard helper, or the callee prior to Pinocchio mutable account borrows.",
+      "severity": "CRITICAL",
+      "short_description": "Pinocchio entrypoint forwards raw `AccountInfo` references across function/module boundaries into a helper performing multiple mutable borrows or lamport subtraction without key-inequality (`a.key() != b.key()`) or `is_owned_by(program_id)` guards.",
+      "source_file": "interprocedural_cpi_taint_analyzer.rs"
+    },
+    {
+      "category": "INTERPROCEDURAL_CPI_TAINT",
+      "cwe": "CWE-285",
+      "id": "SG-V14-006",
+      "name": "InterproceduralToken2022UncheckedMintTaintToTransfer",
+      "remediation": "Validate or reject dangerous Token-2022 mint extensions (`TransferHook`, `PermanentDelegate`, `MintCloseAuthority`) in the caller, a dedicated mint-policy validator helper, or the CPI helper prior to token transfer.",
+      "severity": "HIGH",
+      "short_description": "Token-2022 `Mint` account flows across function/module calls into a `token_interface` / `spl_token_2022` transfer, fee-harvest, or close CPI helper without validating `TransferHook`, `PermanentDelegate`, or `MintCloseAuthority` extensions.",
+      "source_file": "interprocedural_cpi_taint_analyzer.rs"
+    },
+    {
+      "category": "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
+      "cwe": "CWE-863",
+      "id": "SG-V15-001",
+      "name": "AnchorIdlPrivilegeDrift",
+      "remediation": "Regenerate `idl.json` via `anchor build` and enforce exact parity between Rust `Signer<'info>` / `#[account(mut)]` constraints and published Anchor IDL flags.",
+      "severity": "CRITICAL",
+      "short_description": "Rust `#[derive(Accounts)]` struct diverges from Anchor `idl.json` (`isSigner`/`signer` or `isMut`/`writable`) privilege metadata.",
+      "source_file": "v15_idl_token2022_analyzer.rs"
+    },
+    {
+      "category": "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
+      "cwe": "CWE-269",
+      "id": "SG-V15-002",
+      "name": "RemainingAccountsWritableCpiEscalation",
+      "remediation": "Validate `acc.owner`, allowlist expected pubkeys with `require_keys_eq!`, reject unexpected `acc.is_writable`, and prefer `AccountMeta::new_readonly` unless mutation is explicitly authorized.",
+      "severity": "CRITICAL",
+      "short_description": "Unchecked `remaining_accounts` entry is promoted to a writable `AccountMeta::new` CPI target or directly mutably borrowed without owner/key/allowlist guards.",
+      "source_file": "v15_idl_token2022_analyzer.rs"
+    },
+    {
+      "category": "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
+      "cwe": "CWE-284",
+      "id": "SG-V15-003",
+      "name": "Token2022ExtensionUnguardedMintAcceptance",
+      "remediation": "Unpack `Mint` via `StateWithExtensions`/`PodStateWithExtensions`, iterate `get_extension_types()`, and explicitly reject or handle `PermanentDelegate`, `TransferHook`, and `TransferFeeConfig`.",
+      "severity": "CRITICAL",
+      "short_description": "Token-2022 mint inspection or custody onboarding omits explicit guards for one or more critical extensions (`PermanentDelegate`, `TransferHook`, `TransferFeeConfig`).",
+      "source_file": "v15_idl_token2022_analyzer.rs"
+    },
+    {
+      "category": "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
+      "cwe": "CWE-416",
+      "id": "SG-V15-004",
+      "name": "CloseAccountRevivalWithoutDiscriminatorWipe",
+      "remediation": "Overwrite the 8-byte discriminator with `CLOSED_ACCOUNT_DISCRIMINATOR` (`[255u8; 8]`), zero/realloc data to 0, reassign owner to `system_program::ID`, and drain lamports (or use Anchor `#[account(mut, close = recipient)]`).",
+      "severity": "CRITICAL",
+      "short_description": "Account zero-lamport drain or close path leaves the 8-byte account discriminator intact, enabling same-transaction refund revival or reinitialization.",
+      "source_file": "v15_idl_token2022_analyzer.rs"
+    },
+    {
+      "category": "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
+      "cwe": "CWE-345",
+      "id": "SG-V15-005",
+      "name": "SysvarInstructionsIntrospectionSpoofing",
+      "remediation": "Use `load_instruction_at_checked` / `load_current_index_checked`, pin the sysvar to `sysvar::instructions::ID`, and strictly assert `ix.program_id == EXPECTED_PROGRAM_ID` before parsing instruction data.",
+      "severity": "CRITICAL",
+      "short_description": "Instruction introspection calls legacy unchecked `load_instruction_at`/`load_current_index` or inspects introspected instruction `.data`/`.accounts` without verifying `program_id`.",
+      "source_file": "v15_idl_token2022_analyzer.rs"
+    },
+    {
+      "category": "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
+      "cwe": "CWE-613",
+      "id": "SG-V16-001",
+      "name": "PythSwitchboardOracleStalenessAndConfBypass",
+      "remediation": "Enforce explicit `clock.unix_timestamp - publish_time <= max_age` (or slot-age bound) AND bounded confidence ratio (`conf * 10_000 <= price * max_conf_bps` / `std_dev <= max_std_dev`) before accepting oracle quotes.",
+      "severity": "CRITICAL",
+      "short_description": "Pyth EMA/Lazer/legacy feed (`get_ema_price_unchecked` / `SolanaPriceAccount` / `load_price_feed_from_account` / `PythLazerFeed`) or Switchboard Quote (`QuoteVerifier` / `SwitchboardQuote`) omits `publish_time`/slot staleness or `conf / price` confidence-interval ratio guards.",
+      "source_file": "v16_defi_oracle_flashloan_analyzer.rs"
+    },
+    {
+      "category": "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
+      "cwe": "CWE-345",
+      "id": "SG-V16-002",
+      "name": "FlashLoanIntrospectionRepaymentBypass",
+      "remediation": "Call `load_current_index_checked`, require `repay_idx > current_idx` (preventing prior-instruction replay or multi-borrow reuse), pin `repay_ix.program_id == *ctx.program_id`, and assert repay discriminator plus `repay_amount >= borrow_amount + fee`.",
+      "severity": "CRITICAL",
+      "short_description": "Flash-loan `load_instruction_at_checked` handler verifies program ID but omits sibling-index forward ordering (`load_current_index_checked` + `repay_idx > current_idx`) or borrow-repay amount/balance invariant verification.",
+      "source_file": "v16_defi_oracle_flashloan_analyzer.rs"
+    },
+    {
+      "category": "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
+      "cwe": "CWE-841",
+      "id": "SG-V16-003",
+      "name": "CeiStateMutationAfterUncheckedCpi",
+      "remediation": "Apply all vault/collateral/debt state updates strictly before dispatching external CPI calls (Checks-Effects-Interactions), or enforce a persistent `reentrancy_guard` lock across the CPI boundary.",
+      "severity": "CRITICAL",
+      "short_description": "Checks-Effects-Interactions (CEI) violation: vault, collateral, or debt accounting state is mutated after an external CPI (`invoke`/`invoke_signed`/`transfer`) without a reentrancy lock guard.",
+      "source_file": "v16_defi_oracle_flashloan_analyzer.rs"
+    },
+    {
+      "category": "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
+      "cwe": "CWE-682",
+      "id": "SG-V16-004",
+      "name": "AmmSpotPriceManipulationAndMissingSlippageFloor",
+      "remediation": "Enforce both `require!(min_amount_out > 0)` and `require!(amount_out >= min_amount_out)` in swaps, and value collateral using a staleness- and confidence-bounded Pyth/Switchboard oracle or multi-slot TWAP.",
+      "severity": "HIGH",
+      "short_description": "AMM swap handler lacks positive `min_amount_out > 0` slippage floor enforcement, or lending/vault valuation prices collateral directly from raw CLMM `sqrt_price_x64` / AMM spot reserve ratios without a TWAP or external oracle.",
+      "source_file": "v16_defi_oracle_flashloan_analyzer.rs"
+    },
+    {
+      "category": "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
+      "cwe": "CWE-345",
+      "id": "SG-V16-005",
+      "name": "PdaSeedCollisionAndUnverifiedBumpCanonicalization",
+      "remediation": "Derive PDAs canonically via `Pubkey::find_program_address` (or Anchor `#[account(seeds = [...], bump)]`), persist the canonical bump in account state (`state.bump`), and insert fixed byte-literal domain separators between dynamic seeds.",
+      "severity": "HIGH",
+      "short_description": "`create_program_address` is used with an unverified user-supplied bump in CPI signer seeds or unseparated dynamic seed slices without canonical `find_program_address` / stored canonical bump verification.",
+      "source_file": "v16_defi_oracle_flashloan_analyzer.rs"
+    },
+    {
+      "category": "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
+      "cwe": "CWE-284",
+      "id": "SG-V17-001",
+      "name": "RemainingAccountsUnvalidatedIterationStateAccess",
+      "remediation": "Validate `acc.owner == ctx.program_id` (or use Anchor checked `Account::<T>::try_from(acc)` / `AccountLoader::<T>::try_from(acc)`) AND verify expected account keys/PDA seeds before reading or deserializing `remaining_accounts`.",
+      "severity": "HIGH",
+      "short_description": "Function iterates or indexes `ctx.remaining_accounts` and performs raw state deserialization or data borrow without verifying both account `owner`/program-ID and expected key/PDA/discriminator constraints.",
+      "source_file": "v17_remaining_accounts_cpi_graph_analyzer.rs"
+    },
+    {
+      "category": "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
+      "cwe": "CWE-362",
+      "id": "SG-V17-002",
+      "name": "RemainingAccountsMutBorrowOrLamportAliasing",
+      "remediation": "Enforce `require!(acc.is_writable)` (and `acc.is_signer` for authority accounts) AND reject duplicate keys across `remaining_accounts` via a `BTreeSet`/key-inequality check before any mutable data or lamport borrow.",
+      "severity": "CRITICAL",
+      "short_description": "Mutable data borrow or lamport transfer on `remaining_accounts` omits `is_writable`/`is_signer` privilege verification or a duplicate-account key-aliasing guard (`BTreeSet`/`HashSet`/`key !=` check).",
+      "source_file": "v17_remaining_accounts_cpi_graph_analyzer.rs"
+    },
+    {
+      "category": "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
+      "cwe": "CWE-863",
+      "id": "SG-V17-003",
+      "name": "RemainingAccountsArbitraryCpiProgramTarget",
+      "remediation": "Never trust an unpinned program account from `remaining_accounts` (even if `executable` or owned by BPF Loader); enforce `require_keys_eq!(*prog.key, EXPECTED_PROGRAM_ID)` or an explicit constant program-ID allowlist prior to CPI.",
+      "severity": "CRITICAL",
+      "short_description": "CPI target program account or `Instruction.program_id` is extracted from `remaining_accounts` and dispatched via `invoke`/`invoke_signed`/`CpiContext::new*` without pinning the program key against an explicit allowlist or constant ID.",
+      "source_file": "v17_remaining_accounts_cpi_graph_analyzer.rs"
+    },
+    {
+      "category": "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
+      "cwe": "CWE-269",
+      "id": "SG-V17-004",
+      "name": "TransitiveMultiHopSignerPrivilegeEscalation",
+      "remediation": "Pin the exact downstream target program ID (`Program<'info, T>` / `require_keys_eq!`) and instruction discriminator before forwarding caller `Signer` or PDA `signer_seeds` across multi-hop CPI helpers.",
+      "severity": "CRITICAL",
+      "short_description": "Multi-hop interprocedural CPI call graph (`depth >= 2`) forwards caller `Signer` or PDA `signer_seeds` authority across helper layers into a downstream `invoke`/`invoke_signed`/`CpiContext` with an unpinned target instruction or program ID.",
+      "source_file": "v17_remaining_accounts_cpi_graph_analyzer.rs"
+    },
+    {
+      "category": "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
+      "cwe": "CWE-345",
+      "id": "SG-V17-005",
+      "name": "Token2022TransferHookExtraAccountMetasUnverified",
+      "remediation": "Derive and pin the canonical `extra-account-metas` PDA via `get_extra_account_metas_address(&mint.key(), &hook_program_id)` or `Pubkey::find_program_address(&[b\"extra-account-metas\", mint.key().as_ref()], &hook_program_id)` and verify `extra_account_metas.owner == &hook_program_id`.",
+      "severity": "CRITICAL",
+      "short_description": "Token-2022 Transfer-Hook `extra_account_metas` / `ExtraAccountMetaList` or hook `remaining_accounts` handling omits canonical `[b\"extra-account-metas\", mint.key()]` PDA seed derivation or mint/hook-program ownership verification.",
+      "source_file": "v17_remaining_accounts_cpi_graph_analyzer.rs"
+    },
+    {
+      "category": "TOKEN2022_EXTENSIONS_AND_REALLOC",
+      "cwe": "CWE-284",
+      "id": "SG-V18-001",
+      "name": "Token2022PermanentDelegateOrFrozenMintAcceptance",
+      "remediation": "Inspect `StateWithExtensions::<Mint>` / `PodStateWithExtensions::<PodMint>` and explicitly reject `ExtensionType::PermanentDelegate` (when `delegate` is `Some`) AND `ExtensionType::DefaultAccountState` (unless `state == AccountState::Initialized`, rejecting `AccountState::Frozen`).",
+      "severity": "CRITICAL",
+      "short_description": "Vault, escrow, or AMM Token-2022 mint acceptance permits `PermanentDelegate` or `DefaultAccountState::Frozen` (via weak/allowlist extension matching or omitting explicit rejection of non-None delegate and Frozen default state).",
+      "source_file": "v18_token2022_extensions_and_realloc_analyzer.rs"
+    },
+    {
+      "category": "TOKEN2022_EXTENSIONS_AND_REALLOC",
+      "cwe": "CWE-682",
+      "id": "SG-V18-002",
+      "name": "Token2022TransferFeeActualReceivedMismatch",
+      "remediation": "Snapshot `balance_before = vault_ata.amount`, invoke `transfer_checked` / `transfer_checked_with_fee`, call `vault_ata.reload()?`, and credit `let actual_received = vault_ata.amount.checked_sub(balance_before)?;` (or deduct `calculate_epoch_fee`).",
+      "severity": "CRITICAL",
+      "short_description": "Token-2022 `TransferFeeConfig` / `transfer_checked_with_fee` deposit or swap credits raw pre-fee `amount` without measuring post-transfer balance delta (`balance_after - balance_before` after `.reload()?`) or deducting calculated withheld fee.",
+      "source_file": "v18_token2022_extensions_and_realloc_analyzer.rs"
+    },
+    {
+      "category": "TOKEN2022_EXTENSIONS_AND_REALLOC",
+      "cwe": "CWE-284",
+      "id": "SG-V18-003",
+      "name": "Token2022MintCloseAuthorityOrConfidentialBypass",
+      "remediation": "Reject `ExtensionType::MintCloseAuthority` (or enforce `close_authority.is_none()`) AND reject `ExtensionType::ConfidentialTransferMint` / `ExtensionType::ConfidentialTransferAccount` before trusting plaintext `.amount` in collateral or LP accounting.",
+      "severity": "CRITICAL",
+      "short_description": "Collateral or LP accounting interacts with a Token-2022 mint/account without rejecting `MintCloseAuthority` (allowing close-and-reinit spoof) and `ConfidentialTransferMint`/`ConfidentialTransferAccount` (hiding balances from plaintext `.amount`).",
+      "source_file": "v18_token2022_extensions_and_realloc_analyzer.rs"
+    },
+    {
+      "category": "TOKEN2022_EXTENSIONS_AND_REALLOC",
+      "cwe": "CWE-841",
+      "id": "SG-V18-004",
+      "name": "Token2022TransferHookCpiReentrancyAndExtraMetas",
+      "remediation": "Verify `bool::from(hook_acct.transferring)` inside Transfer-Hook `execute` handlers, validate `transfer_hook::get_program_id` + `ExtraAccountMetaList` before `invoke_execute`, and apply CEI with a `reentrancy_locked` guard.",
+      "severity": "CRITICAL",
+      "short_description": "Token-2022 `TransferHook` execution (`invoke_execute` / `add_extra_account_metas_for_execute` / `TransferHookAccount` handler) omits `TransferHookAccount::transferring` spoof check, hook program-ID + `ExtraAccountMetaList` verification, or a reentrancy lock across post-CPI state mutation.",
+      "source_file": "v18_token2022_extensions_and_realloc_analyzer.rs"
+    },
+    {
+      "category": "TOKEN2022_EXTENSIONS_AND_REALLOC",
+      "cwe": "CWE-908",
+      "id": "SG-V18-005",
+      "name": "AccountReallocRentStaleDataOrLamportDrain",
+      "remediation": "Check `new_len.saturating_sub(old_len) <= MAX_PERMITTED_DATA_INCREASE`, zero truncated tail bytes (`data[new_len..old_len].fill(0)`) before shrinking or pass `zero_init = true` when growing, and enforce `account.lamports() >= Rent::get()?.minimum_balance(new_len)` before refunding excess lamports.",
+      "severity": "HIGH",
+      "short_description": "Account `AccountInfo::resize(new_len)` or shrink `realloc` omits `Rent::minimum_balance(new_len)` lamport-floor enforcement, `MAX_PERMITTED_DATA_INCREASE` bound, or truncated/expanded stale-data zero-initialization.",
+      "source_file": "v18_token2022_extensions_and_realloc_analyzer.rs"
+    },
+    {
+      "category": "VAULT_SHARE_INFLATION_AND_ROUNDING",
+      "cwe": "CWE-682",
+      "id": "SG-VLT-001",
+      "name": "VaultFirstDepositorShareInflation",
+      "remediation": "Apply fixed virtual offsets (`(deposit * (total_shares + VIRTUAL_SHARES)) / (total_assets + VIRTUAL_ASSETS)`) or lock `DEAD_SHARES` (`MINIMUM_LIQUIDITY`) on first deposit.",
+      "severity": "CRITICAL",
+      "short_description": "Vault initial deposit mints shares directly at `total_shares == 0` without burning `DEAD_SHARES`/`MINIMUM_LIQUIDITY` or applying ERC-4626 virtual shares/assets offsets.",
+      "source_file": "vault_rounding_analyzer.rs"
+    },
+    {
+      "category": "VAULT_SHARE_INFLATION_AND_ROUNDING",
+      "cwe": "CWE-682",
+      "id": "SG-VLT-002",
+      "name": "VaultProtocolUnfavorableRounding",
+      "remediation": "Always round in favor of the vault: use `div_ceil` (`checked_div_ceil`) when charging users (mint/withdraw) and floor (`checked_div`) when paying users (deposit/redeem).",
+      "severity": "HIGH",
+      "short_description": "Vault share conversion rounds in favor of the caller instead of the vault (flooring required assets/burned shares on mint/withdraw, or ceiling user payouts on deposit/redeem).",
+      "source_file": "vault_rounding_analyzer.rs"
+    },
+    {
+      "category": "VAULT_SHARE_INFLATION_AND_ROUNDING",
+      "cwe": "CWE-840",
+      "id": "SG-VLT-003",
+      "name": "VaultRawBalanceDonationInflation",
+      "remediation": "Track `total_managed_assets` (`tracked_assets`) explicitly in vault state, combine with virtual share offsets, and sweep unaccounted donations separately.",
+      "severity": "HIGH",
+      "short_description": "Vault share conversion reads raw SPL token account `.amount` directly, exposing share exchange rate to unsolicited SPL token donation attacks.",
+      "source_file": "vault_rounding_analyzer.rs"
+    }
+  ],
+  "rules_count": 82,
+  "sandbox_methodology": {
+    "clone_flags": "--depth 1 --no-tags -c protocol.ext.allow=never -c submodule.recurse=false -c core.symlinks=false",
+    "cloned_repos_deleted_after_scan": true,
+    "scanner_isolation": "unprivileged network-isolated read-only Linux sandbox (UID 65534, GID 65534)",
+    "untrusted_code_executed": false
+  },
+  "sarif_diff_pr_gate_benchmark": {
+    "full_remediation_fixed_gate": {
+      "diff_sha256": "db0ba398eddb50565f98722bc9859f709218be5fb925174d209a03d811adafce",
+      "exit_code": 0,
+      "fixed_count": 5,
+      "gate_passed": true,
+      "new_count": 0,
+      "wall_ms": 29.88
+    },
+    "legacy_identical_debt_gate": {
+      "diff_sha256": "40f44fb2b2f887b1ec790421561c23322f749685989b8c0daf3bbaf7c6c8cb24",
+      "exit_code": 0,
+      "gate_passed": true,
+      "new_count": 0,
+      "unchanged_count": 5,
+      "wall_ms": 57.2
+    },
+    "new_suite18_regression_gate": {
+      "diff_sha256": "c3841a0b2d22082ab66b07e22950a18a141afa82237ed4fcdc7c7ce964e4f53d",
+      "exit_code": 1,
+      "gate_breaching_new_count": 4,
+      "gate_passed": false,
+      "new_by_severity": {
+        "CRITICAL": 4,
+        "HIGH": 1,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "new_count": 5,
+      "wall_ms": 41.53
+    }
+  },
+  "sarif_diff_pr_gate_samples": [
+    {
+      "command": "solguard-v18-cli --sarif-diff base_vuln.sarif head_vuln.sarif --fail-on critical",
+      "diff_sha256": "40f44fb2b2f887b1ec790421561c23322f749685989b8c0daf3bbaf7c6c8cb24",
+      "exit_code": 0,
+      "fixed_count": 0,
+      "gate_breaching_new_count": 0,
+      "gate_passed": true,
+      "id": "legacy_debt",
+      "json_output": {
+        "diff_sha256": "40f44fb2b2f887b1ec790421561c23322f749685989b8c0daf3bbaf7c6c8cb24",
+        "exit_code": 0,
+        "fixed_count": 0,
+        "gate_breaching_new_count": 0,
+        "gate_fail_on": "CRITICAL",
+        "gate_passed": true,
+        "new_count": 0,
+        "schema": "solguard.v16.sarif_diff_report",
+        "unchanged_count": 5,
+        "verdict": "PASS -- 0 newly introduced regressions (5 legacy baseline findings unchanged)",
+        "wall_ms": 57.2
+      },
+      "label": "1. Legacy Debt Unchanged (rc=0 PASS)",
+      "markdown_output": "### SolGuard v1.8.0 Semantic SARIF Diff PR Gate: PASS (exit 0)\n\n- **Gate Policy**: `--fail-on critical` | **Diff SHA-256**: `40f44fb2b2f887b1...`\n- **New Findings**: `0` (`0` gate-breaching) | **Fixed**: `0` | **Unchanged Legacy Debt**: `5`\n- **Result**: PR approved in `57.20 ms` without alert fatigue on pre-existing audit backlog.\n",
+      "new_count": 0,
+      "unchanged_count": 5,
+      "wall_ms": 57.2
+    },
+    {
+      "command": "solguard-v18-cli --sarif-diff base_safe.sarif head_vuln.sarif --fail-on critical",
+      "diff_sha256": "c3841a0b2d22082ab66b07e22950a18a141afa82237ed4fcdc7c7ce964e4f53d",
+      "exit_code": 1,
+      "fixed_count": 0,
+      "gate_breaching_new_count": 4,
+      "gate_passed": false,
+      "id": "suite18_regression",
+      "json_output": {
+        "diff_sha256": "c3841a0b2d22082ab66b07e22950a18a141afa82237ed4fcdc7c7ce964e4f53d",
+        "exit_code": 1,
+        "gate_breaching_new_count": 4,
+        "gate_fail_on": "CRITICAL",
+        "gate_passed": false,
+        "new_by_severity": {
+          "CRITICAL": 4,
+          "HIGH": 1,
+          "LOW": 0,
+          "MEDIUM": 0
+        },
+        "new_count": 5,
+        "new_rules": [
+          "SG-V18-001",
+          "SG-V18-002",
+          "SG-V18-003",
+          "SG-V18-004",
+          "SG-V18-005"
+        ],
+        "schema": "solguard.v16.sarif_diff_report",
+        "verdict": "BLOCKED -- 4 newly introduced CRITICAL Suite 18 regressions exceed --fail-on critical",
+        "wall_ms": 41.53
+      },
+      "label": "2. Suite 18 Regression Introduced (rc=1 BLOCKED)",
+      "markdown_output": "### SolGuard v1.8.0 Semantic SARIF Diff PR Gate: BLOCKED (exit 1)\n\n- **Gate Policy**: `--fail-on critical` | **Diff SHA-256**: `c3841a0b2d22082a...`\n- **New Findings**: `5` (`4` CRITICAL / `1` HIGH -> **`4` gate-breaching**)\n- **Blocking CRITICAL Rules**: `SG-V18-001` (PermanentDelegate/Frozen), `SG-V18-002` (TransferFee Delta), `SG-V18-003` (CloseAuth/Confidential), `SG-V18-004` (TransferHook Reentrancy)\n- **Additional HIGH**: `SG-V18-005` (`AccountInfo::resize()` Rent & Data-Growth Guard)\n",
+      "new_count": 5,
+      "unchanged_count": 0,
+      "wall_ms": 41.53
+    },
+    {
+      "command": "solguard-v18-cli --sarif-diff base_vuln.sarif head_safe.sarif --fail-on any",
+      "diff_sha256": "db0ba398eddb50565f98722bc9859f709218be5fb925174d209a03d811adafce",
+      "exit_code": 0,
+      "fixed_count": 5,
+      "gate_breaching_new_count": 0,
+      "gate_passed": true,
+      "id": "full_remediation",
+      "json_output": {
+        "diff_sha256": "db0ba398eddb50565f98722bc9859f709218be5fb925174d209a03d811adafce",
+        "exit_code": 0,
+        "fixed_count": 5,
+        "gate_breaching_new_count": 0,
+        "gate_fail_on": "ANY",
+        "gate_passed": true,
+        "new_count": 0,
+        "schema": "solguard.v16.sarif_diff_report",
+        "unchanged_count": 0,
+        "verdict": "PASS -- all 5 Suite 18 findings remediated with 0 new regressions",
+        "wall_ms": 29.88
+      },
+      "label": "3. Full Remediation Fixed (rc=0 PASS)",
+      "markdown_output": "### SolGuard v1.8.0 Semantic SARIF Diff PR Gate: PASS (exit 0)\n\n- **Gate Policy**: `--fail-on any` | **Diff SHA-256**: `db0ba398eddb5056...`\n- **New Findings**: `0` | **Fixed Findings**: `5` (`SG-V18-001..005` remediated) | **Unchanged**: `0`\n- **Result**: Clean remediation verified in `29.88 ms`.\n",
+      "new_count": 0,
+      "unchanged_count": 0,
+      "wall_ms": 29.88
+    }
+  ],
+  "sarif_lsp_samples": [
+    {
+      "id": "v18_vuln_fixture",
+      "lsp_diagnostics": 5,
+      "lsp_documents": 2,
+      "lsp_excerpt": {
+        "diagnosticsCount": 5,
+        "documentsCount": 2,
+        "protocol": "lsp-3.17",
+        "sampleDiagnostic": {
+          "code": "SG-V18-002",
+          "data": {
+            "cwe": "CWE-682",
+            "suite": "TOKEN2022_EXTENSIONS_AND_REALLOC"
+          },
+          "message": "Token2022TransferFeeActualReceivedMismatch: deposit_t22_with_fee credits pre-fee amount without post-reload balance delta",
+          "range": {
+            "end": {
+              "character": 72,
+              "line": 35
+            },
+            "start": {
+              "character": 0,
+              "line": 35
+            }
+          },
+          "severity": 1,
+          "source": "solguard"
+        },
+        "sha256": "60507cb377606c0175441479254ec5485ad9be61b6b51d5adb1233a5fe9bc34a",
+        "source": "solguard"
+      },
+      "lsp_sha256": "60507cb377606c0175441479254ec5485ad9be61b6b51d5adb1233a5fe9bc34a",
+      "sarif_excerpt": {
+        "bySeverity": {
+          "CRITICAL": 4,
+          "HIGH": 1,
+          "LOW": 0,
+          "MEDIUM": 0
+        },
+        "fixesCount": 5,
+        "patchDryRunPass": true,
+        "patchHunks": 3,
+        "resultsCount": 5,
+        "sampleResult": {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault/programs/t22_vault/src/instructions/mint_and_fee_ops.rs"
+                },
+                "region": {
+                  "startColumn": 1,
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "cwe": "CWE-682",
+            "security-severity": "9.5",
+            "suite": "TOKEN2022_EXTENSIONS_AND_REALLOC",
+            "tags": [
+              "security",
+              "solana",
+              "token-2022",
+              "external/cwe/cwe-682"
+            ]
+          },
+          "ruleId": "SG-V18-002"
+        },
+        "sha256": "d10e485c9dd4abf9a980df0eb48f3495ace1d61ab917831f25178c31c0b21b61",
+        "tool": {
+          "driver": {
+            "name": "SolGuard-CLI",
+            "rulesCount": 82,
+            "version": "1.8.0"
+          }
+        },
+        "version": "2.1.0"
+      },
+      "sarif_fixes": 5,
+      "sarif_results": 5,
+      "sarif_rules": 82,
+      "sarif_sha256": "d10e485c9dd4abf9a980df0eb48f3495ace1d61ab917831f25178c31c0b21b61",
+      "title": "Suite 18 Vulnerable Token-2022 & Realloc Vault (5/5 SG-V18-001..005 + 5/5 SARIF fixes[])"
+    },
+    {
+      "id": "v18_safe_fixture",
+      "lsp_diagnostics": 0,
+      "lsp_documents": 0,
+      "lsp_excerpt": {
+        "diagnosticsByDocument": [],
+        "diagnosticsCount": 0,
+        "documentsCount": 0,
+        "protocol": "lsp-3.17",
+        "sha256": "189d908d92baa42ccf6b533b0a9b419734926770b540d1d2d4de9d8b7198e661",
+        "source": "solguard"
+      },
+      "lsp_sha256": "189d908d92baa42ccf6b533b0a9b419734926770b540d1d2d4de9d8b7198e661",
+      "sarif_excerpt": {
+        "fixesCount": 0,
+        "resultsCount": 0,
+        "sha256": "22d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87",
+        "status": "CLEAN_GATE_PASS (0 findings across 2 hardened Suite 18 files / 86 LOC)",
+        "tool": {
+          "driver": {
+            "name": "SolGuard-CLI",
+            "rulesCount": 82,
+            "version": "1.8.0"
+          }
+        },
+        "version": "2.1.0"
+      },
+      "sarif_fixes": 0,
+      "sarif_results": 0,
+      "sarif_rules": 82,
+      "sarif_sha256": "22d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87",
+      "title": "Suite 18 Hardened Token-2022 & Realloc Vault (0 Findings / 0 FP Clean Gate)"
+    },
+    {
+      "id": "v18_orca_whirlpools",
+      "lsp_diagnostics": 71,
+      "lsp_documents": 32,
+      "lsp_excerpt": {
+        "diagnosticsCount": 71,
+        "documentsCount": 32,
+        "noiseReductionPct": 92.62,
+        "prodWallMs": 446.9,
+        "protocol": "lsp-3.17",
+        "repository": "orca-so/whirlpools @044d0828",
+        "sha256": "d5c4f126414917155fea91d2e70645b7f99c30ff7c64ba95cb3ff22828e65ed9"
+      },
+      "lsp_sha256": "d5c4f126414917155fea91d2e70645b7f99c30ff7c64ba95cb3ff22828e65ed9",
+      "sarif_excerpt": {
+        "note": "Heuristic static audit candidates -- not claimed zero-day vulnerabilities",
+        "patchDryRunPass": true,
+        "repository": "orca-so/whirlpools @044d0828",
+        "resultsCount": 71,
+        "rulesCount": 82,
+        "sha256": "98e0e48b584612e652574582d6bd8067ec7b6bfea183c05a05d2d7c867a5fbeb",
+        "suite18Breakdown": {
+          "SG-V18-005": 4
+        },
+        "v18Remediation": {
+          "patch_files": 13,
+          "patch_hunks": 28,
+          "patch_sha256": "c2895fdf1ead3f67480347299156b5b39f23b300fbbfb22ee3458ef0c983fe99",
+          "sarif_fixes": 31,
+          "suite18_findings": 4
+        },
+        "version": "2.1.0"
+      },
+      "sarif_fixes": 31,
+      "sarif_results": 71,
+      "sarif_rules": 82,
+      "sarif_sha256": "98e0e48b584612e652574582d6bd8067ec7b6bfea183c05a05d2d7c867a5fbeb",
+      "title": "Live Orca Whirlpools (+4 Suite 18 SG-V18-005 .resize(), 31 fixes[] / 28 hunks PASS, -92.62%)"
+    },
+    {
+      "id": "v18_drift_v2",
+      "lsp_diagnostics": 150,
+      "lsp_documents": 22,
+      "lsp_excerpt": {
+        "diagnosticsCount": 150,
+        "documentsCount": 22,
+        "note": "Heuristic static audit candidates -- not claimed zero-day vulnerabilities",
+        "prodWallMs": 1238.05,
+        "protocol": "lsp-3.17",
+        "repository": "drift-labs/protocol-v2 @13e8e9b8",
+        "sha256": "4af2cb01ec3c064a32745471dc9e108d40773319d33d57b36aab8d4753e8d6e4"
+      },
+      "lsp_sha256": "4af2cb01ec3c064a32745471dc9e108d40773319d33d57b36aab8d4753e8d6e4",
+      "sarif_excerpt": {
+        "anchorIdlCrossCheck": {
+          "accounts_checked": 610,
+          "findings": 2,
+          "idl_files_parsed": 8,
+          "instructions_checked": 124
+        },
+        "note": "Heuristic static audit candidates -- not claimed zero-day vulnerabilities",
+        "patchDryRunPass": true,
+        "repository": "drift-labs/protocol-v2 @13e8e9b8",
+        "resultsCount": 150,
+        "rulesCount": 82,
+        "sha256": "6206c094cc98ea4d9242ad151cbca2199eb7b135522083993d69fac76d27b78d",
+        "suite18Breakdown": {
+          "SG-V18-003": 6
+        },
+        "v18Remediation": {
+          "patch_files": 11,
+          "patch_hunks": 72,
+          "patch_sha256": "d086075410e74baa910d34428ecba95e87b16fd1a6507140c17d768b9f495d35",
+          "sarif_fixes": 75,
+          "suite18_findings": 6
+        },
+        "version": "2.1.0"
+      },
+      "sarif_fixes": 75,
+      "sarif_results": 150,
+      "sarif_rules": 82,
+      "sarif_sha256": "6206c094cc98ea4d9242ad151cbca2199eb7b135522083993d69fac76d27b78d",
+      "title": "Live Drift Protocol v2 (+6 Suite 18 SG-V18-003 LP Accounting, 75 fixes[] / 72 hunks PASS)"
+    }
+  ],
+  "schema": "solguard.v18.pages_workbench_manifest",
+  "sealevel_matrix": [
+    {
+      "class": "0-signer-authorization",
+      "insecure": [
+        "SG-SLV-001"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "1-account-data-matching",
+      "insecure": [
+        "SG-SLV-002",
+        "SG-SLV-003"
+      ],
+      "recommended": [],
+      "secure": [
+        "SG-SLV-003"
+      ]
+    },
+    {
+      "class": "2-owner-checks",
+      "insecure": [
+        "SG-SLV-003"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "3-type-cosplay",
+      "insecure": [
+        "SG-SLV-004"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "4-initialization",
+      "insecure": [
+        "SG-SLV-005"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "5-arbitrary-cpi",
+      "insecure": [
+        "SG-CPI-001"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "6-duplicate-mutable-accounts",
+      "insecure": [
+        "SG-SLV-006"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "7-bump-seed-canonicalization",
+      "insecure": [
+        "SG-PDA-001"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "8-pda-sharing",
+      "insecure": [
+        "SG-SLV-007"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "9-closing-accounts",
+      "insecure": [
+        "SG-MEM-002"
+      ],
+      "insecure-still": [
+        "SG-MEM-002"
+      ],
+      "insecure-still-still": [
+        "SG-MEM-002"
+      ],
+      "recommended": [],
+      "secure": []
+    },
+    {
+      "class": "10-sysvar-address-checking",
+      "insecure": [
+        "SG-SLV-008"
+      ],
+      "recommended": [],
+      "secure": []
+    }
+  ],
+  "sealevel_summary": {
+    "commit": "24555d044802db4022112a94d6d70e74291a4b6d",
+    "commit_short": "24555d04",
+    "insecure_classes_caught": 11,
+    "insecure_classes_total": 11,
+    "recommended_false_positives": 0,
+    "secure_flagged": 0
+  },
+  "self_test": {
+    "corpus_benchmark_sha256": "0ee2398feb8e1878e76b9df87b3ad3b3fd460d4aa86891d51a558f39f1a6fe5a",
+    "fixtures": 136,
+    "fn": 0,
+    "fp": 0,
+    "ok": true,
+    "precision_bps": 10000,
+    "recall_bps": 10000,
+    "rules": 82,
+    "sarif_sha256": "32681a645cda071f961d2f44aacb9fa02565f3657b9a9c0a95f73fe3c753501b",
+    "tn": 62,
+    "tool": "SolGuard-CLI",
+    "tp": 74,
+    "version": "1.8.0"
+  },
+  "tool": "SolGuard-CLI",
+  "v15_multi_file_fixtures": {
+    "safe_idl_t22_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 2,
+        "findings": 0,
+        "idl_files_parsed": 1,
+        "instructions_checked": 1
+      },
+      "by_rule": {},
+      "by_severity": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 2,
+      "interprocedural": {
+        "call_edges": 0,
+        "cross_file_edges": 0,
+        "findings": 0,
+        "functions_indexed": 5
+      },
+      "lsp_diagnostics_count": 0,
+      "lsp_documents_count": 0,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "189d908d92baa42ccf6b533b0a9b419734926770b540d1d2d4de9d8b7198e661",
+      "patch_dry_run_ok": null,
+      "sarif_fixes_results_count": 0,
+      "sarif_fixes_total_count": 0,
+      "sarif_results_count": 0,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "22d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 0,
+      "total_loc": 79,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 0,
+        "cross_file_cpi_edges": 0,
+        "findings": 0,
+        "max_transitive_depth": 0,
+        "remaining_accounts_handlers": 1
+      },
+      "v18_remediation": {
+        "patch_files": 0,
+        "patch_hunks": 0,
+        "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sarif_fixes": 0,
+        "suite18_findings": 0
+      },
+      "wall_ms": 48.9
+    },
+    "vulnerable_idl_t22_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 2,
+        "findings": 1,
+        "idl_files_parsed": 1,
+        "instructions_checked": 1
+      },
+      "by_rule": {
+        "SG-V15-001": 1,
+        "SG-V15-002": 1,
+        "SG-V15-003": 1,
+        "SG-V15-004": 1,
+        "SG-V15-005": 1
+      },
+      "by_severity": {
+        "CRITICAL": 5,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 2,
+      "interprocedural": {
+        "call_edges": 0,
+        "cross_file_edges": 0,
+        "findings": 0,
+        "functions_indexed": 5
+      },
+      "lsp_diagnostics_count": 5,
+      "lsp_documents_count": 2,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "9bef08db73f390b87da5021ad5d88db88d9478ce1429737b8a01f6ae9e8c3325",
+      "patch_dry_run_ok": true,
+      "sarif_fixes_results_count": 1,
+      "sarif_fixes_total_count": 1,
+      "sarif_results_count": 5,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "d99c3c8d9cda24efcc2acaf316e29bb89964819da29d71a6dc1b2c0d18aa5e13",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 5,
+      "total_loc": 74,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 0,
+        "cross_file_cpi_edges": 0,
+        "findings": 0,
+        "max_transitive_depth": 0,
+        "remaining_accounts_handlers": 1
+      },
+      "v18_remediation": {
+        "patch_files": 1,
+        "patch_hunks": 1,
+        "patch_sha256": "6b39350866410e8397ad184ad495083f4de073ea43b12f7f78128edfd63616ae",
+        "sarif_fixes": 1,
+        "suite18_findings": 0
+      },
+      "wall_ms": 50.49
+    }
+  },
+  "v16_multi_file_fixtures": {
+    "safe_defi_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 0,
+        "findings": 0,
+        "idl_files_parsed": 0,
+        "instructions_checked": 0
+      },
+      "by_rule": {},
+      "by_severity": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 2,
+      "interprocedural": {
+        "call_edges": 0,
+        "cross_file_edges": 0,
+        "findings": 0,
+        "functions_indexed": 5
+      },
+      "lsp_diagnostics_count": 0,
+      "lsp_documents_count": 0,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "189d908d92baa42ccf6b533b0a9b419734926770b540d1d2d4de9d8b7198e661",
+      "patch_dry_run_ok": null,
+      "sarif_fixes_results_count": 0,
+      "sarif_fixes_total_count": 0,
+      "sarif_results_count": 0,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "22d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 0,
+      "total_loc": 102,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 0,
+        "cross_file_cpi_edges": 0,
+        "findings": 0,
+        "max_transitive_depth": 0,
+        "remaining_accounts_handlers": 0
+      },
+      "v18_remediation": {
+        "patch_files": 0,
+        "patch_hunks": 0,
+        "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sarif_fixes": 0,
+        "suite18_findings": 0
+      },
+      "wall_ms": 39.0
+    },
+    "vulnerable_defi_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 0,
+        "findings": 0,
+        "idl_files_parsed": 0,
+        "instructions_checked": 0
+      },
+      "by_rule": {
+        "SG-V16-001": 1,
+        "SG-V16-002": 1,
+        "SG-V16-003": 1,
+        "SG-V16-004": 1,
+        "SG-V16-005": 1
+      },
+      "by_severity": {
+        "CRITICAL": 3,
+        "HIGH": 2,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 2,
+      "interprocedural": {
+        "call_edges": 0,
+        "cross_file_edges": 0,
+        "findings": 0,
+        "functions_indexed": 5
+      },
+      "lsp_diagnostics_count": 5,
+      "lsp_documents_count": 2,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "c2f20037552832b927470364b1853c23a547787ab965ec91efc3b0a74e3ad2c4",
+      "patch_dry_run_ok": true,
+      "sarif_fixes_results_count": 1,
+      "sarif_fixes_total_count": 1,
+      "sarif_results_count": 5,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "128ad99b1cf23cec0771bd0b4c29ea0b10c01b430bf209ea37426b8040f3d8d0",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 5,
+      "total_loc": 88,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 0,
+        "cross_file_cpi_edges": 0,
+        "findings": 0,
+        "max_transitive_depth": 0,
+        "remaining_accounts_handlers": 0
+      },
+      "v18_remediation": {
+        "patch_files": 1,
+        "patch_hunks": 1,
+        "patch_sha256": "5651e8e47ad65fc53e30171936f062ce35c4c409272a62f8b4317007c64e011b",
+        "sarif_fixes": 1,
+        "suite18_findings": 0
+      },
+      "wall_ms": 28.23
+    }
+  },
+  "v17_multi_file_fixtures": {
+    "safe_remaining_cpi_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 0,
+        "findings": 0,
+        "idl_files_parsed": 0,
+        "instructions_checked": 0
+      },
+      "by_rule": {},
+      "by_severity": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 4,
+      "interprocedural": {
+        "call_edges": 4,
+        "cross_file_edges": 3,
+        "findings": 0,
+        "functions_indexed": 9
+      },
+      "lsp_diagnostics_count": 0,
+      "lsp_documents_count": 0,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "189d908d92baa42ccf6b533b0a9b419734926770b540d1d2d4de9d8b7198e661",
+      "patch_dry_run_ok": null,
+      "sarif_fixes_results_count": 0,
+      "sarif_fixes_total_count": 0,
+      "sarif_results_count": 0,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "22d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 0,
+      "total_loc": 131,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 4,
+        "cross_file_cpi_edges": 3,
+        "findings": 0,
+        "max_transitive_depth": 1,
+        "remaining_accounts_handlers": 3
+      },
+      "v18_remediation": {
+        "patch_files": 0,
+        "patch_hunks": 0,
+        "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sarif_fixes": 0,
+        "suite18_findings": 0
+      },
+      "wall_ms": 34.67
+    },
+    "vulnerable_remaining_cpi_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 0,
+        "findings": 0,
+        "idl_files_parsed": 0,
+        "instructions_checked": 0
+      },
+      "by_rule": {
+        "SG-V17-001": 1,
+        "SG-V17-002": 1,
+        "SG-V17-003": 1,
+        "SG-V17-004": 1,
+        "SG-V17-005": 1
+      },
+      "by_severity": {
+        "CRITICAL": 4,
+        "HIGH": 1,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 3,
+      "interprocedural": {
+        "call_edges": 2,
+        "cross_file_edges": 1,
+        "findings": 0,
+        "functions_indexed": 7
+      },
+      "lsp_diagnostics_count": 5,
+      "lsp_documents_count": 2,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "efc4aa17b1fbd79781df1c2f9cc78ba1c95e882e6941e79348b21a87c6eac08b",
+      "patch_dry_run_ok": true,
+      "sarif_fixes_results_count": 4,
+      "sarif_fixes_total_count": 4,
+      "sarif_results_count": 5,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "8352dadbe7f5db0155cbb3b440cf1c2e9440e3efd60d727fde08f071c672258c",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 5,
+      "total_loc": 105,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 2,
+        "cross_file_cpi_edges": 1,
+        "findings": 5,
+        "max_transitive_depth": 2,
+        "remaining_accounts_handlers": 3
+      },
+      "v18_remediation": {
+        "patch_files": 2,
+        "patch_hunks": 4,
+        "patch_sha256": "ac19a53bd1046895440c536b366f7fc062a09c47f8015c17350dae61d15067f8",
+        "sarif_fixes": 4,
+        "suite18_findings": 0
+      },
+      "wall_ms": 40.38
+    }
+  },
+  "v18_multi_file_fixtures": {
+    "safe_t22_ext_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 0,
+        "findings": 0,
+        "idl_files_parsed": 0,
+        "instructions_checked": 0
+      },
+      "by_rule": {},
+      "by_severity": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 2,
+      "interprocedural": {
+        "call_edges": 0,
+        "cross_file_edges": 0,
+        "findings": 0,
+        "functions_indexed": 5
+      },
+      "lsp_diagnostics_count": 0,
+      "lsp_documents_count": 0,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "189d908d92baa42ccf6b533b0a9b419734926770b540d1d2d4de9d8b7198e661",
+      "patch_dry_run_ok": null,
+      "sarif_fixes_results_count": 0,
+      "sarif_fixes_total_count": 0,
+      "sarif_results_count": 0,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "22d3d6a7df0ff565c511be9f2e60ae9cd8906f008f7953770f54cdd47410ff87",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 0,
+      "total_loc": 86,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 0,
+        "cross_file_cpi_edges": 0,
+        "findings": 0,
+        "max_transitive_depth": 0,
+        "remaining_accounts_handlers": 0
+      },
+      "v18_remediation": {
+        "patch_files": 0,
+        "patch_hunks": 0,
+        "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sarif_fixes": 0,
+        "suite18_findings": 0
+      },
+      "wall_ms": 43.58
+    },
+    "vulnerable_t22_ext_vault": {
+      "anchor_idl_cross_check": {
+        "accounts_checked": 0,
+        "findings": 0,
+        "idl_files_parsed": 0,
+        "instructions_checked": 0
+      },
+      "by_rule": {
+        "SG-V18-001": 1,
+        "SG-V18-002": 1,
+        "SG-V18-003": 1,
+        "SG-V18-004": 1,
+        "SG-V18-005": 1
+      },
+      "by_severity": {
+        "CRITICAL": 4,
+        "HIGH": 1,
+        "LOW": 0,
+        "MEDIUM": 0
+      },
+      "files_scanned": 2,
+      "interprocedural": {
+        "call_edges": 0,
+        "cross_file_edges": 0,
+        "findings": 0,
+        "functions_indexed": 5
+      },
+      "lsp_diagnostics_count": 5,
+      "lsp_documents_count": 2,
+      "lsp_protocol": "lsp-3.17",
+      "lsp_sha256": "60507cb377606c0175441479254ec5485ad9be61b6b51d5adb1233a5fe9bc34a",
+      "patch_dry_run_ok": true,
+      "sarif_fixes_results_count": 5,
+      "sarif_fixes_total_count": 5,
+      "sarif_results_count": 5,
+      "sarif_rules_count": 82,
+      "sarif_sha256": "d10e485c9dd4abf9a980df0eb48f3495ace1d61ab917831f25178c31c0b21b61",
+      "sarif_valid_version": "2.1.0",
+      "total_findings": 5,
+      "total_loc": 66,
+      "v17_cpi_graph": {
+        "cpi_call_edges": 0,
+        "cross_file_cpi_edges": 0,
+        "findings": 0,
+        "max_transitive_depth": 0,
+        "remaining_accounts_handlers": 0
+      },
+      "v18_remediation": {
+        "patch_files": 2,
+        "patch_hunks": 3,
+        "patch_sha256": "590a735c61e1d4d252bb95ef072ee7bc18df29099156061c42d4a9354b072431",
+        "sarif_fixes": 5,
+        "suite18_findings": 5
+      },
+      "wall_ms": 34.97
+    }
+  },
+  "v18_patch_inspector_samples": [
+    {
+      "command": "solguard-v18-cli --scan-dir fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault --sarif-out head.sarif.json --emit-patch v18.patch --fail-on none",
+      "id": "v18_suite18_fixture",
+      "patch_dry_run_ok": true,
+      "patch_files": 2,
+      "patch_hunks": 3,
+      "patch_sha256": "590a735c61e1d4d252bb95ef072ee7bc18df29099156061c42d4a9354b072431",
+      "sarif_fixes": 5,
+      "sarif_fixes_excerpt": {
+        "fixesCount": 5,
+        "patchDryRunPass": true,
+        "patchSha256": "590a735c61e1d4d252bb95ef072ee7bc18df29099156061c42d4a9354b072431",
+        "ruleId": "SG-V18-005",
+        "sampleFix": {
+          "artifactChanges": [
+            {
+              "artifactLocation": {
+                "uri": "programs/t22_vault/src/instructions/hook_and_realloc.rs"
+              },
+              "replacements": [
+                {
+                  "deletedRegion": {
+                    "endColumn": 25,
+                    "endLine": 19,
+                    "startColumn": 1,
+                    "startLine": 19
+                  },
+                  "insertedContent": {
+                    "text": "    require!(new_len.saturating_sub(book.data_len()) <= MAX_PERMITTED_DATA_INCREASE, ProgramError::InvalidRealloc);\n    require!(book.lamports() >= Rent::get()?.minimum_balance(new_len), ProgramError::InsufficientFunds);\n    book.resize(new_len)?;"
+                  }
+                }
+              ]
+            }
+          ],
+          "description": {
+            "text": "Enforce MAX_PERMITTED_DATA_INCREASE bound and Rent::minimum_balance(new_len) before `book.resize(new_len)` (SG-V18-005)."
+          }
+        },
+        "schema": "oasis-sarif-2.1.0"
+      },
+      "title": "Suite 18 Fixture: vulnerable_t22_ext_vault (5/5 SARIF fixes[], 3 Hunks / 2 Files, patch -p1 PASS)",
+      "unified_diff_excerpt": "--- a/programs/t22_vault/src/instructions/hook_and_realloc.rs\n+++ b/programs/t22_vault/src/instructions/hook_and_realloc.rs\n@@ -10,10 +10,14 @@\n     let acct = StateWithExtensions::<Account>::unpack(source_data)?;\n-    let _ext = acct.get_extension::<TransferHookAccount>()?;\n+    let hook_ext = acct.get_extension::<TransferHookAccount>()?;\n+    require!(bool::from(hook_ext.transferring), ProgramError::InvalidAccountData);\n     vault.hook_volume = vault.hook_volume.saturating_add(amount);\n     Ok(())\n }\n \n pub fn expand_orderbook_account(book: &AccountInfo, new_len: usize) -> Result<()> {\n+    require!(new_len.saturating_sub(book.data_len()) <= MAX_PERMITTED_DATA_INCREASE, ProgramError::InvalidRealloc);\n+    require!(book.lamports() >= Rent::get()?.minimum_balance(new_len), ProgramError::InsufficientFunds);\n     book.resize(new_len)?;\n     Ok(())\n }"
+    },
+    {
+      "command": "solguard-v18-cli --scan-dir orca-so/whirlpools --exclude-tests --sarif-out whirlpools.sarif.json --emit-patch whirlpools.patch --fail-on none && patch --dry-run -p1 < whirlpools.patch",
+      "id": "v18_orca_whirlpools_patch",
+      "patch_dry_run_ok": true,
+      "patch_files": 13,
+      "patch_hunks": 28,
+      "patch_sha256": "c2895fdf1ead3f67480347299156b5b39f23b300fbbfb22ee3458ef0c983fe99",
+      "sarif_fixes": 31,
+      "sarif_fixes_excerpt": {
+        "note": "Heuristic static audit candidates -- not claimed zero-day vulnerabilities",
+        "patchDryRunPass": true,
+        "patchFiles": 13,
+        "patchHunks": 28,
+        "patchSha256": "c2895fdf1ead3f67480347299156b5b39f23b300fbbfb22ee3458ef0c983fe99",
+        "prodFindings": 71,
+        "repository": "orca-so/whirlpools @044d0828",
+        "sarifFixesTotal": 31,
+        "suite18Delta": {
+          "SG-V18-005": 4
+        }
+      },
+      "title": "Live Orca Whirlpools @044d0828 (31 SARIF fixes[], 28 Hunks / 13 Files, patch -p1 PASS)",
+      "unified_diff_excerpt": "# Verified real GNU `patch --dry-run -p1` PASS inside isolated read-only Linux sandbox\n# Repository: orca-so/whirlpools @044d0828 (165 prod files, 111,072 LOC, 446.90 ms)\n# Emitted: 31 OASIS SARIF 2.1.0 results[].fixes[] -> 28 unified-diff hunks across 13 files\n# Suite 18 Delta: +4 SG-V18-005 candidates (tick_array_manager.rs & Pinocchio port .resize())\n# Deterministic patch_sha256: c2895fdf1ead3f67480347299156b5b39f23b300fbbfb22ee3458ef0c983fe99\n# Note: Heuristic static audit candidates; rent-topup may reside in outer instruction wrappers."
+    },
+    {
+      "command": "solguard-v18-cli --scan-dir drift-labs/protocol-v2 --exclude-tests --sarif-out drift.sarif.json --emit-patch drift.patch --fail-on none && patch --dry-run -p1 < drift.patch",
+      "id": "v18_drift_v2_patch",
+      "patch_dry_run_ok": true,
+      "patch_files": 11,
+      "patch_hunks": 72,
+      "patch_sha256": "d086075410e74baa910d34428ecba95e87b16fd1a6507140c17d768b9f495d35",
+      "sarif_fixes": 75,
+      "sarif_fixes_excerpt": {
+        "note": "Heuristic static audit candidates -- not claimed zero-day vulnerabilities",
+        "patchDryRunPass": true,
+        "patchFiles": 11,
+        "patchHunks": 72,
+        "patchSha256": "d086075410e74baa910d34428ecba95e87b16fd1a6507140c17d768b9f495d35",
+        "prodFindings": 150,
+        "repository": "drift-labs/protocol-v2 @13e8e9b8",
+        "sarifFixesTotal": 75,
+        "suite18Delta": {
+          "SG-V18-003": 6
+        }
+      },
+      "title": "Live Drift Protocol v2 @13e8e9b8 (75 SARIF fixes[], 72 Hunks / 11 Files, patch -p1 PASS)",
+      "unified_diff_excerpt": "# Verified real GNU `patch --dry-run -p1` PASS inside isolated read-only Linux sandbox\n# Repository: drift-labs/protocol-v2 @13e8e9b8 (137 prod files, 152,968 LOC, 1,238.05 ms)\n# Emitted: 75 OASIS SARIF 2.1.0 results[].fixes[] -> 72 unified-diff hunks across 11 files\n# Suite 18 Delta: +6 SG-V18-003 candidates (lp_pool.rs, lp_admin.rs, keeper.rs LP accounting)\n# Deterministic patch_sha256: d086075410e74baa910d34428ecba95e87b16fd1a6507140c17d768b9f495d35\n# Note: Heuristic static audit candidates; protocol may rely on mint-listing allowlists."
+    }
+  ],
+  "version": "1.8.0",
+  "video_links": {
+    "founder_pitch_115s_url": "https://youtu.be/-sfSrBUHJcA",
+    "product_demo_150s_url": "https://youtu.be/RmHduZjUdmw",
+    "v18_release_demo_url": "https://youtu.be/Y7F8NCtf-t8"
+  }
+}
