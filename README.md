@@ -1,13 +1,13 @@
 # SolGuard CLI (`v1.7.0`) -- Zero-Dependency Pure-Rust Solana Security Analyzer (`77` Rules / `17` Suites), Suite 17 `remaining_accounts` & Multi-Hop CPI Call-Graph Guard, Native SARIF Diff PR Gate & `@solguard/verify` SDK
 
 [![Live Interactive Workbench](https://img.shields.io/badge/Live_Workbench-GitHub_Pages-10b981)](https://duongynhi000006-tech.github.io/solguard-cli/)
-[![10-Slide Pitch Deck PDF](https://img.shields.io/badge/Pitch_Deck-10_Slides_PDF-a855f7)](deck/solguard_v16_colosseum_accelerator_deck.pdf)
+[![10-Slide Pitch Deck PDF](https://img.shields.io/badge/Pitch_Deck-10_Slides_PDF-a855f7)](deck/solguard_v17_colosseum_accelerator_deck.pdf)
 [![Product Demo 150s](https://img.shields.io/badge/Product_Demo-150s_YouTube-14f195)](https://youtu.be/RmHduZjUdmw)
 [![Founder Pitch 115s](https://img.shields.io/badge/Founder_Pitch-115s_YouTube-38bdf8)](https://youtu.be/-sfSrBUHJcA)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-- **Live `$0` Interactive GitHub Pages Workbench**: **[https://duongynhi000006-tech.github.io/solguard-cli/](https://duongynhi000006-tech.github.io/solguard-cli/)** (Strict-CSP `default-src 'self'`, `0` CDN, Searchable Rule Catalog, Interactive Native `--sarif-diff` PR Regression Gate Inspector, Vulnerable vs Hardened Diff Lab, Multi-File Interprocedural Call-Graph & Anchor IDL Comparison, Live Browser `@solguard/verify` `140`-Byte Borsh & WebCrypto/FIPS 180-4 SHA-256 Attestation Decoder)
-- **10-Slide `$250k` Accelerator Pitch Deck (PDF)**: **[`deck/solguard_v16_colosseum_accelerator_deck.pdf`](deck/solguard_v16_colosseum_accelerator_deck.pdf)** (deck & 300-DPI figure specification in [`README_V16_PAGES_AND_DECK.md`](README_V16_PAGES_AND_DECK.md))
+- **Live `$0` Interactive GitHub Pages Workbench**: **[https://duongynhi000006-tech.github.io/solguard-cli/](https://duongynhi000006-tech.github.io/solguard-cli/)** (Strict-CSP `default-src 'self'`, `0` CDN, `77`-Rule Searchable Catalog, Suite 17 `remaining_accounts` & Multi-Hop CPI Call-Graph Explorer, Interactive Native `--sarif-diff` PR Regression Gate Inspector, `30`-Class Vulnerable vs Hardened Diff Lab, Live Browser `@solguard/verify` `40/40` `140`-Byte Borsh & WebCrypto/FIPS 180-4 SHA-256 Attestation Decoder)
+- **10-Slide `$250k` Accelerator Pitch Deck (PDF)**: **[`deck/solguard_v17_colosseum_accelerator_deck.pdf`](deck/solguard_v17_colosseum_accelerator_deck.pdf)** (deck & `300`-DPI figure specification in [`README_V17_PAGES_AND_DECK.md`](README_V17_PAGES_AND_DECK.md))
 - **Live Product Demo Video (`150s`, Unlisted)**: **[https://youtu.be/RmHduZjUdmw](https://youtu.be/RmHduZjUdmw)**
 - **Live Founder Pitch Video (`115s`, Unlisted)**: **[https://youtu.be/-sfSrBUHJcA](https://youtu.be/-sfSrBUHJcA)**
 - **Public GitHub Repository**: `https://github.com/duongynhi000006-tech/solguard-cli`
@@ -76,6 +76,8 @@ Root [`action.yml`](action.yml) builds `solguard-v17-cli` offline under `RUSTFLA
 
 All `6` real Solana open-source repositories were statically scanned strictly inside an unprivileged network-isolated read-only Linux sandbox (UID 65534, `0` untrusted code executed, temporary clones purged immediately; full breakdown in [`BENCHMARK_V17_REPORT.md`](BENCHMARK_V17_REPORT.md) and [`benchmarks/real_oss_6repo_benchmark_v17.json`](benchmarks/real_oss_6repo_benchmark_v17.json)):
 
+![SolGuard v1.7.0 6-Repository OSS & Suite 17 CPI Call-Graph Benchmark (300 DPI)](media/fig1_solguard_v17_6repo_and_suite17_cpi_graph_300dpi.png)
+
 | Repository (Pinned Commit) | Files (Raw -> Prod) | LOC | v1.6 (`72` Rules) Prod | **v1.7 (`77` Rules) Prod** | v1.7 Prod Wall | New v1.7 Suite 17 Candidates |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | `coral-xyz/sealevel-attacks @24555d04` | `35` | `1,134` | `15` (`11/11`, `0/11` rec FP) | **`15` (`11/11`, `0/11` rec FP)** | `31.77 ms` | `0` (zero regression) |
@@ -85,6 +87,8 @@ All `6` real Solana open-source repositories were statically scanned strictly in
 | `kamino-finance/klend @412225a7` | `177 -> 154` | `40,492` | `121` (`-1.63%`) | **`121` (`-1.63%`)** | `496.72 ms` | `0` (typed SPL CPIs & call-graph clean) |
 | `marinade-finance/liquid-staking-program @ee498aa5` | `52 -> 52` | `7,896` | `28` (`0.00%`) | **`28` (`0.00%`)** | `135.13 ms` | `0` (`0` Marinade Suite 14/15/16/17 FP) |
 | **Total (`6` Real Solana OSS Repos)** | **`1,049 -> 708`** | **`402,710`** | **`412` (`3.13 s` prod / `5.42 s` raw)** | **`415` (`2.95 s` prod / `5.23 s` raw)** | **`2,952.23 ms`** | **`0` crashes, `+3` exact (`412 + 3 = 415`)** |
+
+![SolGuard v1.7.0 Suite 17 Rules, Native SARIF Diff PR Gate & 40-Vector SGATTEST Parity (300 DPI)](media/fig2_solguard_v17_suite17_sarif_diff_40vectors_300dpi.png)
 
 > **Candid Audit Triage Note**: Static, interprocedural, Anchor IDL, Suite 16 DeFi, and Suite 17 `remaining_accounts` / Transfer-Hook hits reported on mature, third-party audited Solana protocols (`Whirlpools`, `Token-2022`, `Drift v2`, `Kamino klend`, `Marinade`) are **heuristic static audit candidates** requiring developer triage (e.g., Whirlpools Transfer-Hook runtime resolution in `v2/token.rs`, Drift `pyth_lazer_oracle.rs` outer helper validation, admin-only initialization paths, or auxiliary SDK IDL targets) -- **not claimed zero-day vulnerabilities**.
 
@@ -114,8 +118,9 @@ RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v17-cli --offline -
 node --check packages/solguard-verify-ts/src/index.mjs
 node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-# 5. Run fail-closed v1.7.0 release auditor (read-only by default)
+# 5. Run fail-closed v1.7.0 release & Pages/Deck auditors (read-only by default)
 python3 -O -B -W error scripts/verify_v17_release.py
+python3 -O -B -W error scripts/verify_v17_pages_and_deck.py
 ```
 
 *(Reference CI workflow is placed strictly at [ci/solguard-ci.yml](ci/solguard-ci.yml) with zero `.github/workflows/*` files for fine-grained PAT scope compatibility.)*
