@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v1.9.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (87 Rules across 19 Suites incl. Suite 19 Interprocedural Cross-Program CPI Taint & Anchor v0.30/v0.31 AccountLoader/InterfaceAccount Safety + Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 18 Token-2022 Dangerous Extensions & Realloc/Resize Safety, Suite 17 remaining_accounts & Multi-Hop CPI Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Native SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v2.0.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (92 Rules across 20 Suites incl. Suite 20 Token-2022 Transfer-Hook Reentrancy/ExtraAccountMetas Spoof, Confidential-Transfer Auditor/ElGamal Bypass, Cross-Instruction PDA Seed-Prefix Collision, Versioned-Tx ALT Authority Spoof & Sysvar Instructions Introspection Bypass + Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 19 Interprocedural Cross-Program CPI Taint & Anchor v0.30/v0.31 Safety, Suite 18 Token-2022 Extensions & Realloc, Suite 17 remaining_accounts & Multi-Hop CPI Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Pinocchio, 11/11 Sealevel Attacks; Native SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v19-cli"
-path = "src/bin/solguard_v19_cli.rs"
+name = "solguard-v20-cli"
+path = "src/bin/solguard_v20_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }

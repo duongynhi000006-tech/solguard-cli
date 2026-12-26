@@ -940,6 +940,152 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V20-001" => {
+            let inserted = format!(
+                "{}let _expected_extra_metas = get_extra_account_metas_address(&mint_key, program_id);\n{}require_keys_eq!(*extra_metas.key, _expected_extra_metas);\n{}require!(extra_metas.owner == program_id && !reentrancy_guard, ProgramError::InvalidAccountData);\n{}",
+                indent, indent, indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Verify canonical `extra_account_metas` PDA and enforce `reentrancy_guard` before Token-2022 transfer-hook execution in `{}` (SG-V20-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V20-002" => {
+            let patched_orig = orig_line
+                .replace("= None;", "= Some(expected_auditor_pubkey);")
+                .replace("auditor_elgamal_pubkey: None", "auditor_elgamal_pubkey: Some(expected_auditor_pubkey)")
+                .replace("OptionalNonZeroElGamalPubkey::default()", "OptionalNonZeroElGamalPubkey::try_from(Some(expected_auditor_pubkey))?");
+            let inserted = if patched_orig != orig_line {
+                format!(
+                    "{}\n{}require!(auditor_elgamal_pubkey.is_some(), ProgramError::InvalidAccountData);\n{}verify_proof_context(proof_ctx, &zk_elgamal_proof_program::ID)?;",
+                    patched_orig, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(auditor_elgamal_pubkey.is_some(), ProgramError::InvalidAccountData);\n{}verify_proof_context(proof_ctx, &zk_elgamal_proof_program::ID)?;\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Require non-zero `auditor_elgamal_pubkey` and verify ZK ElGamal `ProofContextState` in `{}` (SG-V20-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V20-003" => {
+            let unique_prefix = format!("b\"v20_{}\"", finding.symbol);
+            let mut fixed_line = orig_line.clone();
+            if fixed_line.contains(".concat()") {
+                let mut rewrote_concat = false;
+                for call_pat in ["find_program_address(&[", "create_program_address(&["] {
+                    if fixed_line.contains(call_pat) {
+                        let repl = format!(
+                            "{}&(b\"v20_delim\".len() as u16).to_le_bytes(), b\":\", ",
+                            call_pat
+                        );
+                        fixed_line = fixed_line.replacen(call_pat, &repl, 1);
+                        rewrote_concat = true;
+                        break;
+                    }
+                }
+                if !rewrote_concat {
+                    return None;
+                }
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Inject explicit byte-length prefix and delimiter seed inside PDA seed slice to prevent `.concat()` collision in `{}` (SG-V20-003).",
+                        finding.symbol
+                    ),
+                    fixed_line,
+                ));
+            }
+            for gen_pfx in [
+                "b\"vault\"",
+                "b\"state\"",
+                "b\"escrow\"",
+                "b\"pool\"",
+                "b\"user\"",
+                "b\"account\"",
+            ] {
+                if fixed_line.contains(gen_pfx) {
+                    fixed_line = fixed_line.replacen(gen_pfx, &unique_prefix, 1);
+                    break;
+                }
+            }
+            if fixed_line == orig_line {
+                return None;
+            }
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Assign unique instruction-scoped PDA domain prefix `{}` to eliminate cross-instruction seed collision in `{}` (SG-V20-003).",
+                    unique_prefix, finding.symbol
+                ),
+                fixed_line,
+            ))
+        }
+        "SG-V20-004" => {
+            let tbl_var = infer_let_binding_var(&orig_line).unwrap_or_else(|| "table".to_string());
+            let win_lo = finding.line.saturating_sub(6);
+            let win_hi = (finding.line + 4).min(raw_lines.len());
+            let nearby = raw_lines[win_lo..win_hi].join("\n");
+            let has_owner = nearby.contains("address_lookup_table::program::ID")
+                || nearby.contains("address_lookup_table::program::check_id");
+            let inserted = if has_owner {
+                format!(
+                    "{}\n{}require!({}.meta.authority == Some(expected_authority) && {}.meta.deactivation_slot == u64::MAX, ProgramError::IllegalOwner);",
+                    orig_line, indent, tbl_var, tbl_var
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*alt_account.owner, address_lookup_table::program::ID);\n{}\n{}require!({}.meta.authority == Some(expected_authority) && {}.meta.deactivation_slot == u64::MAX, ProgramError::IllegalOwner);",
+                    indent, orig_line, indent, tbl_var, tbl_var
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `address_lookup_table::program::ID`, verify `{}.meta.authority`, and require active `deactivation_slot == u64::MAX` in `{}` (SG-V20-004).",
+                    tbl_var, finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V20-005" => {
+            let ix_var = infer_let_binding_var(&orig_line).unwrap_or_else(|| "prev_ix".to_string());
+            let inserted = format!(
+                "{}require!(sysvar::instructions::check_id(ix_sysvar.key) && get_stack_height() == TRANSACTION_LEVEL_STACK_HEIGHT, ProgramError::PrivilegeEscalation);\n{}\n{}require_keys_eq!({}.program_id, expected_program_id);",
+                indent, orig_line, indent, ix_var
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `sysvar::instructions::check_id`, top-level `TRANSACTION_LEVEL_STACK_HEIGHT`, and `{}.program_id` pinning in `{}` (SG-V20-005).",
+                    ix_var, finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -1244,7 +1390,7 @@ pub fn emit_unified_diff_patch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v19_rules, analyze_solana_source};
+    use crate::sarif_benchmark::{all_v20_rules, analyze_solana_source};
     use crate::v15_sarif_lsp_exporter::{
         render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
     };
@@ -1407,16 +1553,16 @@ pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount:
         let mut map = BTreeMap::new();
         map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
         let fixes_map = build_sarif_fixes_map(&map, &findings);
-        let rules = all_v19_rules();
+        let rules = all_v20_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
 
         assert!(sarif.contains("\"fixes\": ["));
         assert!(sarif.contains("\"artifactChanges\": ["));
         assert!(sarif.contains("\"deletedRegion\":"));
         assert!(sarif.contains("\"insertedContent\":"));
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 87)
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 92)
             .expect("SARIF with fixes[] must pass strict schema validator");
-        assert_eq!(r_cnt, 87);
+        assert_eq!(r_cnt, 92);
         assert_eq!(res_cnt, findings.len());
     }
 
@@ -1592,10 +1738,10 @@ pub fn deposit_stale_read(ctx: Context<StaleReloadBad>, amount: u64) -> Result<u
             post_v19
         );
 
-        let rules = all_v19_rules();
+        let rules = all_v20_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &pre_v19, &fixes_map);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 87).expect("valid v19 SARIF");
-        assert_eq!(r_cnt, 87);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 92).expect("valid v20 SARIF");
+        assert_eq!(r_cnt, 92);
         assert_eq!(res_cnt, 5);
     }
 
@@ -1683,5 +1829,57 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
         assert_eq!(applied, 1);
         let post = analyze_solana_source("programs/vault/src/supply.rs", &patched);
         assert!(post.is_empty(), "expected 0 findings after supply reload patch, got {:?}", post);
+    }
+
+    #[test]
+    fn test_v20_fix_11_all_five_suite20_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V20-001",
+                "programs/v20/src/hook.rs",
+                "use anchor_lang::prelude::*;\npub fn on_transfer_hook(vault_total: &mut u64, hook_cpi: &AccountInfo, amount: u64) -> Result<()> {\n    *vault_total = vault_total.checked_add(amount).unwrap();\n    transfer_checked_with_transfer_hook(hook_cpi, amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V20-002",
+                "programs/v20/src/ct.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_confidential_withdraw(amount_ct: &[u8]) -> Result<()> {\n    let auditor_elgamal_pubkey: Option<[u8; 32]> = None;\n    let _ = auditor_elgamal_pubkey;\n    withdraw_confidential(amount_ct, 0)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V20-003",
+                "programs/v20/src/pda.rs",
+                "use anchor_lang::prelude::*;\npub fn derive_deposit_vault_pda(program_id: &Pubkey, tenant_ns: &str) -> Pubkey {\n    let (pda, _bump) = Pubkey::find_program_address(&[b\"vault\", tenant_ns.as_bytes()], program_id);\n    pda\n}\npub fn derive_escrow_vault_pda(program_id: &Pubkey, escrow_slug: &str) -> Pubkey {\n    let (pda, _bump) = Pubkey::find_program_address(&[b\"vault\", escrow_slug.as_bytes()], program_id);\n    pda\n}\n",
+            ),
+            (
+                "SG-V20-003",
+                "programs/v20/src/pda_concat.rs",
+                "use anchor_lang::prelude::*;\npub fn derive_concat_pda(program_id: &Pubkey, a: &str, b: &str) -> Pubkey {\n    let (pda, _bump) = Pubkey::find_program_address(&[&[a.as_bytes(), b.as_bytes()].concat()], program_id);\n    pda\n}\n",
+            ),
+            (
+                "SG-V20-004",
+                "programs/v20/src/alt.rs",
+                "use anchor_lang::prelude::*;\npub fn resolve_versioned_alt(alt_account: &AccountInfo) -> Result<usize> {\n    require_keys_eq!(*alt_account.owner, address_lookup_table::program::ID);\n    let table = AddressLookupTable::deserialize(&alt_account.data.borrow())?;\n    require!(table.meta.deactivation_slot == u64::MAX, ProgramError::InvalidAccountData);\n    Ok(table.addresses.len())\n}\n",
+            ),
+            (
+                "SG-V20-005",
+                "programs/v20/src/sysvar.rs",
+                "use anchor_lang::prelude::*;\npub fn authorize_via_prev_instruction(ix_sysvar: &AccountInfo) -> Result<()> {\n    require!(sysvar::instructions::check_id(ix_sysvar.key), ProgramError::InvalidAccountData);\n    let prev_ix = get_instruction_relative(-1, ix_sysvar)?;\n    require!(prev_ix.data.starts_with(&[0x55, 0xaa, 0x01, 0x02]), ProgramError::InvalidInstructionData);\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
     }
 }

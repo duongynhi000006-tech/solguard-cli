@@ -75,6 +75,7 @@ pub enum AnalyzerCategory {
     RemainingAccountsAndCpiGraph,
     Token2022ExtensionsAndRealloc,
     CrossProgramCpiTaintAndAnchorV031,
+    Token2022TransferHookAndPdaCollision,
 }
 
 impl AnalyzerCategory {
@@ -99,6 +100,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::RemainingAccountsAndCpiGraph => "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
             AnalyzerCategory::Token2022ExtensionsAndRealloc => "TOKEN_2022_EXTENSIONS_AND_REALLOC",
             AnalyzerCategory::CrossProgramCpiTaintAndAnchorV031 => "CROSS_PROGRAM_CPI_TAINT_AND_ANCHOR_V031",
+            AnalyzerCategory::Token2022TransferHookAndPdaCollision => "TOKEN_2022_TRANSFER_HOOK_AND_PDA_COLLISION",
         }
     }
 }

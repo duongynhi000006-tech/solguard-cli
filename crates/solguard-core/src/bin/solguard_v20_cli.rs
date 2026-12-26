@@ -1,0 +1,685 @@
+// SPDX-License-Identifier: Apache-2.0
+#![forbid(unsafe_code)]
+//! SolGuard CLI v2.0.0 -- Zero-Dependency Pure-Rust Solana Static Security Scanner
+//! (`92` Rules / `20` Suites incl. Suite 20 Token-2022 Transfer-Hook/Confidential-Transfer,
+//! Cross-Instruction PDA Seed-Prefix Collision, Versioned-Tx ALT Authority & Sysvar
+//! Instructions Introspection + Suite 19 Interprocedural Cross-Program CPI Taint &
+//! Anchor v0.30/v0.31 AccountLoader/InterfaceAccount Safety), Machine-Applicable OASIS
+//! SARIF v2.1.0 `results[].fixes[]` + `--emit-patch` Unified-Diff Remediation Engine &
+//! Semantic SARIF Diff PR Gate.
+//!
+//! Commands:
+//!   solguard-v20-cli --version
+//!   solguard-v20-cli --rules
+//!   solguard-v20-cli --self-test
+//!   solguard-v20-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json]
+//!                    [--emit-patch <path.patch>]
+//!   solguard-v20-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>]
+//!                    [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>]
+//!                    [--emit-patch <path.patch>]
+//!                    [--attest-out <path> --program-id <hex32> --commit-sha <hex20>
+//!                     [--authority <hex32>] [--bump <u8>] [--slot <u64>]]
+//!                    [--fail-on critical|high|none]
+//!   solguard-v20-cli --sarif-diff <base.sarif> <head.sarif>
+//!                    [--format json|markdown] [--out <path>]
+//!                    [--fail-on critical|high|medium|low|any|none]
+
+use solguard_attest::{parse_hex_fixed, to_hex_lower, ATTESTATION_ACCOUNT_LEN};
+use solguard_core::sarif_benchmark::{
+    all_v20_rules, analyze_solana_source, render_findings_json, render_findings_markdown,
+    render_sarif_v2_1_0_for_source, run_corpus_benchmark,
+};
+use solguard_core::solana_ir::ParsedSource;
+use solguard_core::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
+use solguard_core::v15_sarif_lsp_exporter::render_lsp_diagnostics_json;
+use solguard_core::v16_sarif_diff_engine::{
+    compute_sarif_diff, render_sarif_diff_json, render_sarif_diff_markdown, DiffFailOn,
+};
+use solguard_core::v18_sarif_fixes_and_patch::{build_sarif_fixes_map, emit_unified_diff_patch};
+use solguard_core::workspace_scanner::{
+    render_workspace_json, render_workspace_markdown, scan_workspace_dir, WorkspaceScanConfig,
+};
+use std::collections::BTreeMap;
+use std::env;
+use std::fs;
+use std::path::{Component, Path, PathBuf};
+use std::process;
+
+const SENSITIVE_OUT_TOKENS: &[&str] = &[
+    "kaggle",
+    "token",
+    "secret",
+    "key",
+    "env",
+    "cred",
+    "passwd",
+];
+
+const PROTECTED_OUT_PREFIXES: &[&str] = &[
+    "/etc", "/root", "/usr", "/bin", "/sbin", "/lib", "/proc", "/sys", "/dev", "/boot",
+];
+
+fn validate_safe_out_path(path: &Path) -> Result<(), String> {
+    let raw = path.to_string_lossy();
+    if raw.trim().is_empty() || raw.contains('\0') || raw.contains('\n') || raw.contains('\r') {
+        return Err("Invalid empty or control-character output path".to_string());
+    }
+    let norm = raw.replace('\\', "/");
+    for pfx in PROTECTED_OUT_PREFIXES {
+        if norm == *pfx || norm.starts_with(&format!("{}/", pfx)) {
+            return Err(format!("Protected system output path blocked: {}", raw));
+        }
+    }
+    let mut prefix = PathBuf::new();
+    for comp in path.components() {
+        match comp {
+            Component::ParentDir => {
+                return Err(format!("Path traversal blocked in output path: {}", raw));
+            }
+            Component::Normal(seg) => {
+                let low = seg.to_string_lossy().to_ascii_lowercase();
+                for tok in SENSITIVE_OUT_TOKENS {
+                    if low.contains(tok) {
+                        return Err(format!(
+                            "Sensitive path segment '{}' blocked in output path: {}",
+                            tok, raw
+                        ));
+                    }
+                }
+            }
+            _ => {}
+        }
+        prefix.push(comp);
+        if let Ok(meta) = fs::symlink_metadata(&prefix) {
+            if meta.file_type().is_symlink() {
+                return Err(format!(
+                    "Refusing symlink in output path prefix: {}",
+                    prefix.display()
+                ));
+            }
+        }
+    }
+    if let Ok(meta) = fs::symlink_metadata(path) {
+        if meta.file_type().is_symlink() || meta.is_dir() {
+            return Err(format!("Refusing symlink or directory output target: {}", raw));
+        }
+    }
+    Ok(())
+}
+
+fn print_usage() {
+    eprintln!(
+        "SolGuard CLI v2.0.0 (92 Solana Security Rules across 20 Suites incl. Suite 20 Token-2022 Transfer-Hook/CT, Cross-Instruction PDA Seed Prefix Collision, Versioned-Tx ALT Authority & Sysvar Instructions Introspection, Suite 19 Interprocedural Cross-Program CPI Taint & Anchor v0.30/v0.31 AccountLoader/InterfaceAccount Safety, Suite 18 Token-2022 Dangerous Extensions & Realloc/Resize Safety + Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 17 remaining_accounts & Multi-Hop CPI Call-Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, 11/11 Sealevel Attacks, Semantic SARIF Diff PR Gate, LSP 3.17 JSON, 140B SBF Attestation)\n\
+Usage:\n\
+  solguard-v20-cli --version\n\
+  solguard-v20-cli --rules\n\
+  solguard-v20-cli --self-test\n\
+  solguard-v20-cli --scan-file <path> [--idl <idl.json>] [--format json|sarif|markdown|lsp-json] [--emit-patch <path.patch>]\n\
+  solguard-v20-cli --scan-dir <dir> [--exclude-tests] [--ignore-file <path>] [--format json|sarif|markdown|lsp-json] [--sarif-out <path>] [--lsp-out <path>] [--emit-patch <path.patch>] [--attest-out <path> --program-id <64-hex> --commit-sha <40-hex> [--authority <64-hex>] [--bump <u8>] [--slot <u64>]] [--fail-on critical|high|none]\n\
+  solguard-v20-cli --sarif-diff <base.sarif> <head.sarif> [--format json|markdown] [--out <path>] [--fail-on critical|high|medium|low|any|none]"
+    );
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        print_usage();
+        process::exit(2);
+    }
+
+    match args[1].as_str() {
+        "--version" => {
+            println!("solguard-v20-cli 2.0.0 ({} rules)", all_v20_rules().len());
+        }
+        "--rules" => {
+            for r in all_v20_rules() {
+                println!(
+                    "{}\t{}\t{}\t{}\t{}",
+                    r.id,
+                    r.default_severity.as_str(),
+                    r.cwe,
+                    r.category.as_str(),
+                    r.short_description
+                );
+            }
+        }
+        "--self-test" => {
+            let rep = run_corpus_benchmark();
+            if rep.false_positives != 0
+                || rep.false_negatives != 0
+                || rep.clean_corpus_false_positives != 0
+                || rep.precision_bps != 10_000
+                || rep.recall_bps != 10_000
+            {
+                eprintln!(
+                    "SELF-TEST FAILED: fp={} fn={} clean_fp={} prec={} rec={}",
+                    rep.false_positives,
+                    rep.false_negatives,
+                    rep.clean_corpus_false_positives,
+                    rep.precision_bps,
+                    rep.recall_bps
+                );
+                process::exit(1);
+            }
+            println!(
+                "{{\"ok\":true,\"tool\":\"SolGuard-CLI\",\"version\":\"2.0.0\",\"rules\":{},\"fixtures\":{},\"tp\":{},\"fp\":{},\"fn\":{},\"tn\":{},\"precision_bps\":{},\"recall_bps\":{},\"sarif_sha256\":\"{}\",\"corpus_benchmark_sha256\":\"{}\"}}",
+                all_v20_rules().len(),
+                rep.total_fixtures,
+                rep.true_positives,
+                rep.false_positives,
+                rep.false_negatives,
+                rep.true_negatives,
+                rep.precision_bps,
+                rep.recall_bps,
+                rep.sarif_sha256,
+                rep.corpus_benchmark_sha256
+            );
+        }
+        "--scan-file" => {
+            if args.len() < 3 {
+                eprintln!("Missing file path after --scan-file");
+                process::exit(2);
+            }
+            let path = &args[2];
+            let mut fmt = "json".to_string();
+            let mut idl_path: Option<String> = None;
+            let mut patch_out: Option<PathBuf> = None;
+            let mut i = 3usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--format" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing value after --format");
+                            process::exit(2);
+                        }
+                        fmt = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--idl" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --idl");
+                            process::exit(2);
+                        }
+                        idl_path = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--emit-patch" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --emit-patch");
+                            process::exit(2);
+                        }
+                        patch_out = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    other => {
+                        eprintln!("Unknown flag for --scan-file: {}", other);
+                        print_usage();
+                        process::exit(2);
+                    }
+                }
+            }
+
+            if let Some(ref pp) = patch_out {
+                if let Err(e) = validate_safe_out_path(pp) {
+                    eprintln!("{}", e);
+                    process::exit(2);
+                }
+            }
+
+            let src = match fs::read_to_string(path) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("Failed to read {}: {}", path, e);
+                    process::exit(2);
+                }
+            };
+            let norm_uri = path.replace('\\', "/");
+            let mut findings = analyze_solana_source(&norm_uri, &src);
+            if let Some(ref ip) = idl_path {
+                let idl_raw = match fs::read_to_string(ip) {
+                    Ok(s) => s,
+                    Err(e) => {
+                        eprintln!("Failed to read IDL {}: {}", ip, e);
+                        process::exit(2);
+                    }
+                };
+                let parsed = ParsedSource::parse(&norm_uri, &src);
+                let idl_rep =
+                    analyze_anchor_idl_workspace(&[parsed], &[(ip.clone(), idl_raw)]);
+                findings.extend(idl_rep.findings);
+                findings.sort_by(|a, b| {
+                    a.file_uri
+                        .cmp(&b.file_uri)
+                        .then(a.line.cmp(&b.line))
+                        .then(a.column.cmp(&b.column))
+                        .then(a.rule_id.cmp(b.rule_id))
+                        .then(a.symbol.cmp(&b.symbol))
+                });
+                findings.dedup_by(|a, b| {
+                    a.file_uri == b.file_uri
+                        && a.line == b.line
+                        && a.rule_id == b.rule_id
+                        && a.symbol == b.symbol
+                });
+            }
+
+            if let Some(ref pp) = patch_out {
+                let mut src_map = BTreeMap::new();
+                src_map.insert(norm_uri.clone(), src.clone());
+                let fixes_map = build_sarif_fixes_map(&src_map, &findings);
+                let patch_rep = emit_unified_diff_patch(&src_map, &findings, &fixes_map);
+                if let Err(e) = write_output_file(pp, patch_rep.unified_diff.as_bytes()) {
+                    eprintln!("Failed writing unified-diff patch to {}: {}", pp.display(), e);
+                    process::exit(2);
+                }
+            }
+
+            match fmt.as_str() {
+                "sarif" => print!("{}", render_sarif_v2_1_0_for_source(&norm_uri, &src, &findings)),
+                "lsp-json" => print!("{}", render_lsp_diagnostics_json(&all_v20_rules(), &findings)),
+                "markdown" => print!("{}", render_findings_markdown(&norm_uri, &findings)),
+                "json" => print!("{}", render_findings_json(&norm_uri, &findings)),
+                other => {
+                    eprintln!("Unsupported format: {}", other);
+                    process::exit(2);
+                }
+            }
+        }
+        "--sarif-diff" => {
+            if args.len() < 4 {
+                eprintln!("Expected <base.sarif> <head.sarif> after --sarif-diff");
+                print_usage();
+                process::exit(2);
+            }
+            let base_path = PathBuf::from(&args[2]);
+            let head_path = PathBuf::from(&args[3]);
+            let mut fmt = "json".to_string();
+            let mut out_path: Option<PathBuf> = None;
+            let mut fail_on_str = "high".to_string();
+            let mut i = 4usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--format" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing value after --format");
+                            process::exit(2);
+                        }
+                        fmt = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--out" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --out");
+                            process::exit(2);
+                        }
+                        out_path = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    "--fail-on" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing threshold after --fail-on");
+                            process::exit(2);
+                        }
+                        fail_on_str = args[i + 1].clone();
+                        i += 2;
+                    }
+                    other => {
+                        eprintln!("Unknown flag for --sarif-diff: {}", other);
+                        print_usage();
+                        process::exit(2);
+                    }
+                }
+            }
+
+            let fail_on = match DiffFailOn::parse(&fail_on_str) {
+                Ok(v) => v,
+                Err(e) => {
+                    eprintln!("{}", e);
+                    process::exit(2);
+                }
+            };
+            match fmt.as_str() {
+                "json" | "markdown" => {}
+                other => {
+                    eprintln!("Unsupported --sarif-diff format: {}", other);
+                    process::exit(2);
+                }
+            }
+            if let Some(ref op) = out_path {
+                if let Err(e) = validate_safe_out_path(op) {
+                    eprintln!("{}", e);
+                    process::exit(2);
+                }
+            }
+
+            let base_raw = match fs::read_to_string(&base_path) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("Failed to read base SARIF {}: {}", base_path.display(), e);
+                    process::exit(2);
+                }
+            };
+            let head_raw = match fs::read_to_string(&head_path) {
+                Ok(s) => s,
+                Err(e) => {
+                    eprintln!("Failed to read head SARIF {}: {}", head_path.display(), e);
+                    process::exit(2);
+                }
+            };
+
+            let diff = match compute_sarif_diff(&base_raw, &head_raw, fail_on) {
+                Ok(d) => d,
+                Err(e) => {
+                    eprintln!("SARIF diff error: {}", e);
+                    process::exit(2);
+                }
+            };
+
+            let rendered = if fmt == "markdown" {
+                render_sarif_diff_markdown(&diff)
+            } else {
+                render_sarif_diff_json(&diff)
+            };
+
+            if let Some(ref op) = out_path {
+                if let Err(e) = write_output_file(op, rendered.as_bytes()) {
+                    eprintln!("Failed writing SARIF diff to {}: {}", op.display(), e);
+                    process::exit(2);
+                }
+            }
+            print!("{}", rendered);
+
+            if !diff.gate_passed {
+                process::exit(1);
+            }
+        }
+        "--scan-dir" => {
+            if args.len() < 3 {
+                eprintln!("Missing directory path after --scan-dir");
+                process::exit(2);
+            }
+            let root = PathBuf::from(&args[2]);
+            let mut exclude_tests = false;
+            let mut ignore_file: Option<PathBuf> = None;
+            let mut fmt = "json".to_string();
+            let mut sarif_out: Option<PathBuf> = None;
+            let mut lsp_out: Option<PathBuf> = None;
+            let mut patch_out: Option<PathBuf> = None;
+            let mut attest_out: Option<PathBuf> = None;
+            let mut program_id_hex: Option<String> = None;
+            let mut commit_sha_hex: Option<String> = None;
+            let mut authority_hex: Option<String> = None;
+            let mut bump: u8 = 255;
+            let mut slot: u64 = 0;
+            let mut fail_on = "none".to_string();
+
+            let mut i = 3usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--exclude-tests" => {
+                        exclude_tests = true;
+                        i += 1;
+                    }
+                    "--ignore-file" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --ignore-file");
+                            process::exit(2);
+                        }
+                        ignore_file = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    "--format" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing value after --format");
+                            process::exit(2);
+                        }
+                        fmt = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--sarif-out" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --sarif-out");
+                            process::exit(2);
+                        }
+                        sarif_out = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    "--lsp-out" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --lsp-out");
+                            process::exit(2);
+                        }
+                        lsp_out = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    "--emit-patch" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --emit-patch");
+                            process::exit(2);
+                        }
+                        patch_out = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    "--attest-out" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing path after --attest-out");
+                            process::exit(2);
+                        }
+                        attest_out = Some(PathBuf::from(&args[i + 1]));
+                        i += 2;
+                    }
+                    "--program-id" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing 64-hex after --program-id");
+                            process::exit(2);
+                        }
+                        program_id_hex = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--commit-sha" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing 40-hex after --commit-sha");
+                            process::exit(2);
+                        }
+                        commit_sha_hex = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--authority" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing 64-hex after --authority");
+                            process::exit(2);
+                        }
+                        authority_hex = Some(args[i + 1].clone());
+                        i += 2;
+                    }
+                    "--bump" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing u8 after --bump");
+                            process::exit(2);
+                        }
+                        bump = args[i + 1].parse::<u8>().unwrap_or_else(|_| {
+                            eprintln!("Invalid --bump value");
+                            process::exit(2);
+                        });
+                        i += 2;
+                    }
+                    "--slot" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing u64 after --slot");
+                            process::exit(2);
+                        }
+                        slot = args[i + 1].parse::<u64>().unwrap_or_else(|_| {
+                            eprintln!("Invalid --slot value");
+                            process::exit(2);
+                        });
+                        i += 2;
+                    }
+                    "--fail-on" => {
+                        if i + 1 >= args.len() {
+                            eprintln!("Missing threshold after --fail-on");
+                            process::exit(2);
+                        }
+                        fail_on = args[i + 1].clone();
+                        i += 2;
+                    }
+                    other => {
+                        eprintln!("Unknown flag: {}", other);
+                        print_usage();
+                        process::exit(2);
+                    }
+                }
+            }
+
+            match fmt.as_str() {
+                "json" | "sarif" | "markdown" | "lsp-json" => {}
+                other => {
+                    eprintln!("Unsupported format: {}", other);
+                    process::exit(2);
+                }
+            }
+            match fail_on.as_str() {
+                "none" | "critical" | "high" => {}
+                other => {
+                    eprintln!("Unsupported --fail-on value: {}", other);
+                    process::exit(2);
+                }
+            }
+
+            for opt_p in [
+                sarif_out.as_ref(),
+                lsp_out.as_ref(),
+                patch_out.as_ref(),
+                attest_out.as_ref(),
+            ]
+            .into_iter()
+            .flatten()
+            {
+                if let Err(e) = validate_safe_out_path(opt_p) {
+                    eprintln!("{}", e);
+                    process::exit(2);
+                }
+            }
+
+            let cfg = match WorkspaceScanConfig::load_for_root(
+                &root,
+                exclude_tests,
+                ignore_file.as_deref(),
+            ) {
+                Ok(c) => c,
+                Err(e) => {
+                    eprintln!("Failed to load scan config for {}: {}", root.display(), e);
+                    process::exit(2);
+                }
+            };
+            let rep = match scan_workspace_dir(&root, &cfg) {
+                Ok(r) => r,
+                Err(e) => {
+                    eprintln!("Workspace scan failed: {}", e);
+                    process::exit(2);
+                }
+            };
+
+            if let Some(ref sp) = sarif_out {
+                if let Err(e) = write_output_file(sp, rep.sarif_json.as_bytes()) {
+                    eprintln!("Failed writing SARIF to {}: {}", sp.display(), e);
+                    process::exit(2);
+                }
+            }
+
+            if let Some(ref lp) = lsp_out {
+                if let Err(e) = write_output_file(lp, rep.lsp_json.as_bytes()) {
+                    eprintln!("Failed writing LSP JSON to {}: {}", lp.display(), e);
+                    process::exit(2);
+                }
+            }
+
+            if let Some(ref pp) = patch_out {
+                if let Err(e) = write_output_file(pp, rep.patch_unified_diff.as_bytes()) {
+                    eprintln!("Failed writing unified-diff patch to {}: {}", pp.display(), e);
+                    process::exit(2);
+                }
+            }
+
+            if let Some(ref ap) = attest_out {
+                let target_hex = program_id_hex.unwrap_or_else(|| "0".repeat(64));
+                let commit_hex = commit_sha_hex.unwrap_or_else(|| "0".repeat(40));
+                let auth_hex = authority_hex.unwrap_or_else(|| "0".repeat(64));
+                let target_program = parse_hex_fixed::<32>(&target_hex).unwrap_or_else(|_| {
+                    eprintln!("Invalid --program-id (expected 64 hex chars)");
+                    process::exit(2);
+                });
+                let commit_sha = parse_hex_fixed::<20>(&commit_hex).unwrap_or_else(|_| {
+                    eprintln!("Invalid --commit-sha (expected 40 hex chars)");
+                    process::exit(2);
+                });
+                let authority = parse_hex_fixed::<32>(&auth_hex).unwrap_or_else(|_| {
+                    eprintln!("Invalid --authority (expected 64 hex chars)");
+                    process::exit(2);
+                });
+                let att = rep
+                    .build_attestation(authority, target_program, commit_sha, bump, slot)
+                    .unwrap_or_else(|e| {
+                        eprintln!("Failed to build 140B attestation: {:?}", e);
+                        process::exit(2);
+                    });
+                let raw = att.to_bytes();
+                assert_eq!(raw.len(), ATTESTATION_ACCOUNT_LEN);
+                let json = format!(
+                    "{{\n  \"layout_bytes\": {},\n  \"discriminator\": \"SGATTEST\",\n  \"authority\": \"{}\",\n  \"target_program\": \"{}\",\n  \"commit_sha\": \"{}\",\n  \"sarif_sha256\": \"{}\",\n  \"rule_count\": {},\n  \"critical_count\": {},\n  \"high_count\": {},\n  \"bump\": {},\n  \"flags\": {},\n  \"clean_critical_gate_passed\": {},\n  \"slot\": {},\n  \"raw_140b_hex\": \"{}\",\n  \"state_sha256\": \"{}\"\n}}\n",
+                    raw.len(),
+                    to_hex_lower(&att.authority),
+                    to_hex_lower(&att.target_program),
+                    to_hex_lower(&att.commit_sha),
+                    to_hex_lower(&att.sarif_sha256),
+                    att.rule_count,
+                    att.critical_count,
+                    att.high_count,
+                    att.bump,
+                    att.flags,
+                    att.clean_critical_gate_passed(),
+                    att.slot,
+                    to_hex_lower(&raw),
+                    to_hex_lower(&att.state_sha256()),
+                );
+                if let Err(e) = write_output_file(ap, json.as_bytes()) {
+                    eprintln!("Failed writing attestation to {}: {}", ap.display(), e);
+                    process::exit(2);
+                }
+            }
+
+            match fmt.as_str() {
+                "sarif" => print!("{}", rep.sarif_json),
+                "lsp-json" => print!("{}", rep.lsp_json),
+                "markdown" => print!("{}", render_workspace_markdown(&rep)),
+                "json" => print!("{}", render_workspace_json(&rep)),
+                other => {
+                    eprintln!("Unsupported format: {}", other);
+                    process::exit(2);
+                }
+            }
+
+            match fail_on.as_str() {
+                "critical" if rep.critical_count > 0 => process::exit(1),
+                "high" if rep.critical_count > 0 || rep.high_count > 0 => process::exit(1),
+                "none" | "critical" | "high" => {}
+                other => {
+                    eprintln!("Unsupported --fail-on value: {}", other);
+                    process::exit(2);
+                }
+            }
+        }
+        _ => {
+            print_usage();
+            process::exit(2);
+        }
+    }
+}
+
+fn write_output_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent)?;
+        }
+    }
+    fs::write(path, bytes)
+}

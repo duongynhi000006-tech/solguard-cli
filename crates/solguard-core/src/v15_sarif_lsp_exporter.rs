@@ -9,8 +9,10 @@ use crate::v15_idl_token2022_analyzer::{parse_json, JsonValue};
 use crate::v18_sarif_fixes_and_patch::SarifFix;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const SOLGUARD_V19_TOOL_NAME: &str = "SolGuard-CLI";
-pub const SOLGUARD_V19_SEMVER: &str = "1.9.0";
+pub const SOLGUARD_V20_TOOL_NAME: &str = "SolGuard-CLI";
+pub const SOLGUARD_V20_SEMVER: &str = "2.0.0";
+pub const SOLGUARD_V19_TOOL_NAME: &str = SOLGUARD_V20_TOOL_NAME;
+pub const SOLGUARD_V19_SEMVER: &str = SOLGUARD_V20_SEMVER;
 pub const SOLGUARD_V18_TOOL_NAME: &str = SOLGUARD_V19_TOOL_NAME;
 pub const SOLGUARD_V18_SEMVER: &str = SOLGUARD_V19_SEMVER;
 pub const SOLGUARD_V17_TOOL_NAME: &str = SOLGUARD_V19_TOOL_NAME;
@@ -44,6 +46,7 @@ pub fn suite_label(cat: AnalyzerCategory) -> &'static str {
         AnalyzerCategory::RemainingAccountsAndCpiGraph => "Suite-17:Remaining-Accounts-CPI-Graph",
         AnalyzerCategory::Token2022ExtensionsAndRealloc => "Suite-18:Token2022-Extensions-Realloc",
         AnalyzerCategory::CrossProgramCpiTaintAndAnchorV031 => "Suite-19:CrossProgram-CPI-Taint-Anchor-v031",
+        AnalyzerCategory::Token2022TransferHookAndPdaCollision => "Suite-20:Token2022-TransferHook-PDA-ALT-Sysvar",
     }
 }
 
@@ -761,49 +764,49 @@ pub fn validate_lsp_diagnostics_json(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v19_rules, run_corpus_benchmark};
+    use crate::sarif_benchmark::{all_v20_rules, run_corpus_benchmark};
 
     #[test]
     fn test_v15_exporter_01_full_corpus_sarif_v2_1_0_strict_schema_valid() {
         let rep = run_corpus_benchmark();
-        let rules = all_v19_rules();
+        let rules = all_v20_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &rep.all_findings);
         let (n_rules, n_results) =
-            validate_sarif_v2_1_0_json(&sarif, 87).expect("SARIF must satisfy strict schema");
-        assert_eq!(n_rules, 87);
+            validate_sarif_v2_1_0_json(&sarif, 92).expect("SARIF must satisfy strict schema");
+        assert_eq!(n_rules, 92);
         assert_eq!(n_results, rep.all_findings.len());
-        assert!(n_results >= 79);
+        assert!(n_results >= 84);
     }
 
     #[test]
     fn test_v15_exporter_02_full_corpus_lsp_317_strict_schema_valid() {
         let rep = run_corpus_benchmark();
-        let rules = all_v19_rules();
+        let rules = all_v20_rules();
         let lsp = render_lsp_diagnostics_json(&rules, &rep.all_findings);
         let (n_docs, n_diags) =
-            validate_lsp_diagnostics_json(&lsp, 87).expect("LSP JSON must satisfy strict schema");
-        assert!(n_docs >= 79);
+            validate_lsp_diagnostics_json(&lsp, 92).expect("LSP JSON must satisfy strict schema");
+        assert!(n_docs >= 84);
         assert_eq!(n_diags, rep.all_findings.len());
     }
 
     #[test]
     fn test_v15_exporter_03_negative_schema_tamper_rejected() {
         let rep = run_corpus_benchmark();
-        let rules = all_v19_rules();
+        let rules = all_v20_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &rep.all_findings);
 
         // Tamper 1: wrong ruleIndex binding
         let bad_idx = sarif.replacen("\"ruleIndex\": 0,", "\"ruleIndex\": 1,", 1);
-        assert!(validate_sarif_v2_1_0_json(&bad_idx, 87).is_err());
+        assert!(validate_sarif_v2_1_0_json(&bad_idx, 92).is_err());
 
         // Tamper 2: invalid SARIF version
         let bad_ver = sarif.replacen("\"version\": \"2.1.0\"", "\"version\": \"2.0.0\"", 1);
-        assert!(validate_sarif_v2_1_0_json(&bad_ver, 87).is_err());
+        assert!(validate_sarif_v2_1_0_json(&bad_ver, 92).is_err());
 
         // Tamper 3: invalid LSP severity
         let lsp = render_lsp_diagnostics_json(&rules, &rep.all_findings);
         let bad_sev = lsp.replacen("\"severity\": 1,", "\"severity\": 9,", 1);
-        assert!(validate_lsp_diagnostics_json(&bad_sev, 87).is_err());
+        assert!(validate_lsp_diagnostics_json(&bad_sev, 92).is_err());
 
         // Tamper 4: mismatched LSP diagnostics_count
         let bad_cnt = lsp.replacen(
@@ -811,27 +814,27 @@ mod tests {
             "\"diagnostics_count\": 999,",
             1,
         );
-        assert!(validate_lsp_diagnostics_json(&bad_cnt, 87).is_err());
+        assert!(validate_lsp_diagnostics_json(&bad_cnt, 92).is_err());
     }
 
     #[test]
     fn test_v15_exporter_04_empty_findings_sarif_and_lsp_valid() {
-        let rules = all_v19_rules();
+        let rules = all_v20_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &[]);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 87).expect("empty SARIF valid");
-        assert_eq!(r_cnt, 87);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 92).expect("empty SARIF valid");
+        assert_eq!(r_cnt, 92);
         assert_eq!(res_cnt, 0);
 
         let lsp = render_lsp_diagnostics_json(&rules, &[]);
-        let (d_cnt, diag_cnt) = validate_lsp_diagnostics_json(&lsp, 87).expect("empty LSP valid");
+        let (d_cnt, diag_cnt) = validate_lsp_diagnostics_json(&lsp, 92).expect("empty LSP valid");
         assert_eq!(d_cnt, 0);
         assert_eq!(diag_cnt, 0);
     }
 
     #[test]
-    fn test_v15_exporter_05_all_87_rules_have_valid_cwe_and_security_severity_in_sarif() {
-        let rules = all_v19_rules();
-        assert_eq!(rules.len(), 87);
+    fn test_v15_exporter_05_all_92_rules_have_valid_cwe_and_security_severity_in_sarif() {
+        let rules = all_v20_rules();
+        assert_eq!(rules.len(), 92);
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &[]);
         let root = parse_json(&sarif).expect("valid SARIF JSON");
         let sarif_rules = root
@@ -843,7 +846,7 @@ mod tests {
             .and_then(|d| d.get("rules"))
             .and_then(JsonValue::as_array)
             .expect("rules array");
-        assert_eq!(sarif_rules.len(), 87);
+        assert_eq!(sarif_rules.len(), 92);
         for r in sarif_rules {
             let props = r.get("properties").expect("properties");
             let cwe = props.get("cwe").and_then(JsonValue::as_str).expect("cwe");
@@ -860,7 +863,7 @@ mod tests {
 
     #[test]
     fn test_v18_exporter_06_tampered_sarif_fixes_rejected_fail_closed() {
-        let rules = all_v19_rules();
+        let rules = all_v20_rules();
         let src = "\
 use anchor_lang::prelude::*;
 #[derive(Accounts)]
@@ -877,10 +880,10 @@ pub struct GrowBad<'info> {
         src_map.insert("grow.rs".to_string(), src.to_string());
         let fixes = crate::v18_sarif_fixes_and_patch::build_sarif_fixes_map(&src_map, &findings);
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes);
-        validate_sarif_v2_1_0_json(&sarif, 87).expect("valid SARIF with fixes");
+        validate_sarif_v2_1_0_json(&sarif, 92).expect("valid SARIF with fixes");
 
         // Tamper deletedRegion startLine to 0 -> must fail closed
         let bad_fix = sarif.replacen("\"deletedRegion\": { \"startLine\": 6,", "\"deletedRegion\": { \"startLine\": 0,", 1);
-        assert!(validate_sarif_v2_1_0_json(&bad_fix, 87).is_err());
+        assert!(validate_sarif_v2_1_0_json(&bad_fix, 92).is_err());
     }
 }
