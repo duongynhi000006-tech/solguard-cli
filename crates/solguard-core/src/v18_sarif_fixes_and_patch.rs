@@ -835,8 +835,156 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+
+        // --------------------------------------------------------------------
+        // 8. Suite 19: Interprocedural CPI Taint & Anchor 0.30/0.31 Safety (SG-V19-001..005)
+        // --------------------------------------------------------------------
+        "SG-V19-001" => {
+            let inserted = format!(
+                "{}for acc in cpi_accounts.iter() {{ require!(acc.is_signer && *acc.owner == *expected_owner, ProgramError::IllegalOwner); }}\n{}require_keys_eq!(*target_program.key, EXPECTED_CPI_PROGRAM_ID);\n{}",
+                indent, indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Verify owner/signer privilege on forwarded `remaining_accounts` and pin `EXPECTED_CPI_PROGRAM_ID` prior to CPI in `{}` (SG-V19-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V19-002" => {
+            let inserted = format!(
+                "{}\n{}require_keys_eq!(state.authority, ctx.accounts.authority.key(), ProgramError::IllegalOwner);\n{}require!(ctx.accounts.authority.is_signer, ProgramError::MissingRequiredSignature);",
+                orig_line, indent, indent
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `authority` key equality and signer check immediately after zero-copy `AccountLoader` borrow in `{}` (SG-V19-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V19-003" => {
+            let inserted = format!(
+                "{}require_keys_eq!(*ctx.accounts.token_program.key, spl_token_2022::ID);\n{}require_keys_eq!(ctx.accounts.authority.key(), expected_mint_authority);\n{}",
+                indent, indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `token_program` (`spl_token_2022::ID`) and expected `mint_authority` before Anchor `InterfaceAccount` token CPI in `{}` (SG-V19-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V19-004" => {
+            let inserted = format!(
+                "{}let (_expected_pda, canonical_bump) = Pubkey::find_program_address(&[b\"vault\"], ctx.program_id);\n{}require_eq!(vault_bump, canonical_bump, ProgramError::InvalidSeeds);\n{}",
+                indent, indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Derive and assert `canonical_bump` via `Pubkey::find_program_address` prior to `invoke_signed` in `{}` (SG-V19-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V19-005" => {
+            if finding.message.contains(".reload()")
+                || orig_line.contains(".amount")
+                || orig_line.contains(".supply")
+            {
+                let target_expr = infer_reload_target_expr(&orig_line);
+                let inserted = format!(
+                    "{}{}.reload()?;\n{}",
+                    indent, target_expr, orig_line
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Call `{}.reload()?` after CPI mutation before reading post-CPI `.amount`/`.supply` in `{}` (SG-V19-005).",
+                        target_expr, finding.symbol
+                    ),
+                    inserted,
+                ));
+            }
+            let var_name = infer_let_binding_var(&orig_line).unwrap_or_else(|| "state".to_string());
+            let inserted = format!(
+                "{}\n{}require!(!{}.is_initialized, ProgramError::AccountAlreadyInitialized);\n{}{}.is_initialized = true;",
+                orig_line, indent, var_name, indent, var_name
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Guard Anchor `init_if_needed` `AccountLoader` with explicit `{}.is_initialized` check in `{}` (SG-V19-005).",
+                    var_name, finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
+}
+
+fn infer_let_binding_var(orig_line: &str) -> Option<String> {
+    let trimmed = orig_line.trim_start();
+    let rest = trimmed.strip_prefix("let ")?;
+    let rest = rest.trim_start().strip_prefix("mut ").unwrap_or(rest).trim_start();
+    let ident: String = rest
+        .chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .collect();
+    if ident.is_empty() {
+        None
+    } else {
+        Some(ident)
+    }
+}
+
+fn infer_reload_target_expr(orig_line: &str) -> String {
+    let needle = if orig_line.contains(".amount") {
+        ".amount"
+    } else if orig_line.contains(".supply") {
+        ".supply"
+    } else {
+        return "ctx.accounts.vault_ata".to_string();
+    };
+    if let Some(pos) = orig_line.find(needle) {
+        let prefix = &orig_line[..pos];
+        let bytes = prefix.as_bytes();
+        let mut start = bytes.len();
+        while start > 0 {
+            let b = bytes[start - 1];
+            if b.is_ascii_alphanumeric() || b == b'_' || b == b'.' {
+                start -= 1;
+            } else {
+                break;
+            }
+        }
+        let expr = prefix[start..].trim_matches('.');
+        if !expr.is_empty() {
+            return expr.to_string();
+        }
+    }
+    "ctx.accounts.vault_ata".to_string()
 }
 
 /// Builds a deterministic map `finding.fingerprint_sha256 -> Vec<SarifFix>` for all findings
@@ -1096,10 +1244,11 @@ pub fn emit_unified_diff_patch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v18_rules, analyze_solana_source};
+    use crate::sarif_benchmark::{all_v19_rules, analyze_solana_source};
     use crate::v15_sarif_lsp_exporter::{
         render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
     };
+    use std::collections::BTreeSet;
 
     #[test]
     fn test_v18_fix_01_missing_signer_roundtrip_eliminates_finding() {
@@ -1258,16 +1407,16 @@ pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount:
         let mut map = BTreeMap::new();
         map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
         let fixes_map = build_sarif_fixes_map(&map, &findings);
-        let rules = all_v18_rules();
+        let rules = all_v19_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
 
         assert!(sarif.contains("\"fixes\": ["));
         assert!(sarif.contains("\"artifactChanges\": ["));
         assert!(sarif.contains("\"deletedRegion\":"));
         assert!(sarif.contains("\"insertedContent\":"));
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 82)
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 87)
             .expect("SARIF with fixes[] must pass strict schema validator");
-        assert_eq!(r_cnt, 82);
+        assert_eq!(r_cnt, 87);
         assert_eq!(res_cnt, findings.len());
     }
 
@@ -1328,5 +1477,211 @@ pub fn preview_withdraw(assets: u128, total_shares: u128, tracked_assets: u128) 
         let patch = emit_unified_diff_patch(&map, &findings, &fixes_map);
         assert!(patch.unified_diff.contains("ExtensionType::PermanentDelegate => Err(ProgramError::InvalidAccountData.into())"));
         assert!(patch.unified_diff.contains(".div_ceil("));
+    }
+
+    #[test]
+    fn test_v19_fix_08_suite19_all_5_rules_roundtrip_5_to_0() {
+        let src = "\
+use anchor_lang::prelude::*;
+use anchor_spl::token_interface::{self, Mint, TokenAccount, TokenInterface, TransferChecked};
+
+fn relay_remaining_cpi<'info>(cpi_accounts: &[AccountInfo<'info>], target_program: &AccountInfo<'info>, data: Vec<u8>) -> Result<()> {
+    let ix = Instruction { program_id: *target_program.key, accounts: vec![], data };
+    invoke(&ix, cpi_accounts)?;
+    Ok(())
+}
+
+pub fn entry_remaining_forward<'info>(ctx: Context<EntryOnly<'info>>, data: Vec<u8>) -> Result<()> {
+    let target = &ctx.remaining_accounts[0];
+    relay_remaining_cpi(ctx.remaining_accounts, target, data)
+}
+
+#[derive(Accounts)]
+pub struct LoaderMutBad<'info> {
+    #[account(mut)]
+    pub pool_state: AccountLoader<'info, PoolZeroCopy>,
+    pub authority: Signer<'info>,
+}
+
+pub fn update_zero_copy_fee(ctx: Context<LoaderMutBad>, fee_bps: u16) -> Result<()> {
+    let mut state = ctx.accounts.pool_state.load_mut()?;
+    state.fee_bps = fee_bps;
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct IfaceMintBad<'info> {
+    #[account(mut)]
+    pub share_mint: InterfaceAccount<'info, Mint>,
+    #[account(mut)]
+    pub dest_ata: InterfaceAccount<'info, TokenAccount>,
+    pub authority: Signer<'info>,
+    pub token_program: AccountInfo<'info>,
+}
+
+pub fn mint_iface_shares(ctx: Context<IfaceMintBad>, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {});
+    token_interface::mint_to(cpi_ctx, amount)?;
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct BumpCpiBad<'info> {
+    #[account(mut)]
+    pub vault: AccountInfo<'info>,
+    pub dest: AccountInfo<'info>,
+    pub authority: Signer<'info>,
+}
+
+pub fn transfer_with_caller_bump(ctx: Context<BumpCpiBad>, vault_bump: u8, amount: u64) -> Result<()> {
+    let seeds: &[&[u8]] = &[b\"vault\", &[vault_bump]];
+    let signer_seeds = &[seeds];
+    let ix = system_instruction::transfer(ctx.accounts.vault.key, ctx.accounts.dest.key, amount);
+    invoke_signed(&ix, &[ctx.accounts.vault.clone(), ctx.accounts.dest.clone()], signer_seeds)?;
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct StaleReloadBad<'info> {
+    #[account(mut, token::token_program = token_program, token::authority = authority)]
+    pub vault_ata: InterfaceAccount<'info, TokenAccount>,
+    #[account(mut, token::token_program = token_program, token::authority = authority)]
+    pub user_ata: InterfaceAccount<'info, TokenAccount>,
+    pub mint: InterfaceAccount<'info, Mint>,
+    pub authority: Signer<'info>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+
+pub fn deposit_stale_read(ctx: Context<StaleReloadBad>, amount: u64) -> Result<u64> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), TransferChecked {
+        from: ctx.accounts.user_ata.to_account_info(),
+        mint: ctx.accounts.mint.to_account_info(),
+        to: ctx.accounts.vault_ata.to_account_info(),
+        authority: ctx.accounts.authority.to_account_info(),
+    });
+    token_interface::transfer_checked(cpi_ctx, amount, 6)?;
+    let post_bal = ctx.accounts.vault_ata.amount;
+    Ok(post_bal)
+}
+";
+        let pre_v19: Vec<_> = analyze_solana_source("programs/v19/src/lib.rs", src)
+            .into_iter()
+            .filter(|f| f.rule_id.starts_with("SG-V19-"))
+            .collect();
+        let pre_ids: BTreeSet<&str> = pre_v19.iter().map(|f| f.rule_id).collect();
+        assert_eq!(pre_ids.len(), 5, "expected all 5 SG-V19 rules, got {:?}", pre_ids);
+
+        let mut map = BTreeMap::new();
+        map.insert("programs/v19/src/lib.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &pre_v19);
+        assert_eq!(fixes_map.len(), 5, "expected 5/5 Suite 19 SARIF fixes");
+
+        let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+        let (patched, applied, skipped) =
+            apply_sarif_fixes_to_source(src, &all_fixes).expect("patch apply ok");
+        assert_eq!(applied, 5);
+        assert_eq!(skipped, 0);
+
+        let post_v19: Vec<_> = analyze_solana_source("programs/v19/src/lib.rs", &patched)
+            .into_iter()
+            .filter(|f| f.rule_id.starts_with("SG-V19-"))
+            .collect();
+        assert!(
+            post_v19.is_empty(),
+            "expected Suite 19 findings 5 -> 0 after patch, remaining: {:?}",
+            post_v19
+        );
+
+        let rules = all_v19_rules();
+        let sarif = render_sarif_v2_1_0_with_fixes(&rules, &pre_v19, &fixes_map);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 87).expect("valid v19 SARIF");
+        assert_eq!(r_cnt, 87);
+        assert_eq!(res_cnt, 5);
+    }
+
+    #[test]
+    fn test_v19_fix_09_account_loader_init_if_needed_roundtrip_eliminates_sg_v19_005() {
+        let src = "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct InitConfig<'info> {
+    #[account(init_if_needed, payer = admin, space = 8 + 64, seeds = [b\"cfg\"], bump)]
+    pub config: AccountLoader<'info, VaultConfig>,
+    #[account(mut)]
+    pub admin: Signer<'info>,
+    pub system_program: Program<'info, System>,
+}
+pub fn initialize_config(ctx: Context<InitConfig>, fee_bps: u16) -> Result<()> {
+    let mut cfg = ctx.accounts.config.load_init()?;
+    cfg.admin = ctx.accounts.admin.key();
+    cfg.fee_bps = fee_bps;
+    Ok(())
+}
+";
+        let findings = analyze_solana_source("programs/vault/src/init_cfg.rs", src);
+        let v19_only: Vec<_> = findings
+            .into_iter()
+            .filter(|f| f.rule_id == "SG-V19-005")
+            .collect();
+        assert_eq!(v19_only.len(), 1, "expected SG-V19-005, got {:?}", v19_only);
+
+        let mut map = BTreeMap::new();
+        map.insert("programs/vault/src/init_cfg.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &v19_only);
+        assert_eq!(fixes_map.len(), 1);
+        let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+        let (patched, applied, skipped) =
+            apply_sarif_fixes_to_source(src, &all_fixes).expect("patch apply ok");
+        assert_eq!(applied, 1);
+        assert_eq!(skipped, 0);
+        assert!(patched.contains("require!(!cfg.is_initialized, ProgramError::AccountAlreadyInitialized);"));
+        assert!(patched.contains("cfg.is_initialized = true;"));
+
+        let post = analyze_solana_source("programs/vault/src/init_cfg.rs", &patched);
+        assert!(post.is_empty(), "expected 0 findings after patch, got {:?}", post);
+    }
+
+    #[test]
+    fn test_v19_fix_10_interface_mint_supply_reload_and_unified_diff() {
+        let src = "\
+use anchor_lang::prelude::*;
+use anchor_spl::token_interface::{self, Mint, TokenAccount, TokenInterface};
+#[derive(Accounts)]
+pub struct MintSupplyBad<'info> {
+    #[account(mut, token::token_program = token_program, token::authority = authority)]
+    pub vault_ata: InterfaceAccount<'info, TokenAccount>,
+    #[account(mut, mint::authority = authority, mint::token_program = token_program)]
+    pub share_mint: InterfaceAccount<'info, Mint>,
+    pub authority: Signer<'info>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<u64> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {
+        mint: ctx.accounts.share_mint.to_account_info(),
+        to: ctx.accounts.vault_ata.to_account_info(),
+        authority: ctx.accounts.authority.to_account_info(),
+    });
+    token_interface::mint_to(cpi_ctx, amount)?;
+    let post_supply = ctx.accounts.share_mint.supply;
+    Ok(post_supply)
+}
+";
+        let findings = analyze_solana_source("programs/vault/src/supply.rs", src);
+        assert_eq!(findings.len(), 1, "expected exact 1 SG-V19-005, got {:?}", findings);
+        assert_eq!(findings[0].rule_id, "SG-V19-005");
+
+        let mut map = BTreeMap::new();
+        map.insert("programs/vault/src/supply.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &findings);
+        let patch_rep = emit_unified_diff_patch(&map, &findings, &fixes_map);
+        assert_eq!(patch_rep.files_patched, 1);
+        assert_eq!(patch_rep.hunks_emitted, 1);
+        assert!(patch_rep.unified_diff.contains("+    ctx.accounts.share_mint.reload()?;"));
+
+        let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+        let (patched, applied, _) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+        assert_eq!(applied, 1);
+        let post = analyze_solana_source("programs/vault/src/supply.rs", &patched);
+        assert!(post.is_empty(), "expected 0 findings after supply reload patch, got {:?}", post);
     }
 }

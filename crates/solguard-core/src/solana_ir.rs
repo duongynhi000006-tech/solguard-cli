@@ -74,6 +74,7 @@ pub enum AnalyzerCategory {
     DefiOracleFlashLoanReentrancy,
     RemainingAccountsAndCpiGraph,
     Token2022ExtensionsAndRealloc,
+    CrossProgramCpiTaintAndAnchorV031,
 }
 
 impl AnalyzerCategory {
@@ -97,6 +98,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::DefiOracleFlashLoanReentrancy => "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
             AnalyzerCategory::RemainingAccountsAndCpiGraph => "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
             AnalyzerCategory::Token2022ExtensionsAndRealloc => "TOKEN_2022_EXTENSIONS_AND_REALLOC",
+            AnalyzerCategory::CrossProgramCpiTaintAndAnchorV031 => "CROSS_PROGRAM_CPI_TAINT_AND_ANCHOR_V031",
         }
     }
 }

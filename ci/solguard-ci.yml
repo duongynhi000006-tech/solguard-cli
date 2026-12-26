@@ -1,9 +1,9 @@
-# SolGuard CLI v1.8.0 Reference CI Workflow
+# SolGuard CLI v1.9.0 Reference CI Workflow
 # Stored under ci/solguard-ci.yml (not .github/workflows/) so fine-grained repository
 # tokens without workflow-write scope can mirror and audit the full release tree cleanly.
 # Maintainers enabling GitHub Actions may copy this file into .github/workflows/solguard-ci.yml.
 
-name: SolGuard CLI v1.8.0 Clean-Room CI (Rust 82-Rule Suite 18 + SARIF Fixes / --emit-patch + @solguard/verify SDK)
+name: SolGuard CLI v1.9.0 Clean-Room CI (Rust 87-Rule Suite 19 CPI Taint + Anchor v0.30/v0.31 + SARIF Fixes / --emit-patch + @solguard/verify SDK)
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   rust-and-ts-verify:
-    name: Offline Rust 82-Rule Suite 18 + SARIF Fixes / Patch, 140B Dogfood & @solguard/verify SDK
+    name: Offline Rust 87-Rule Suite 19 CPI Taint & Anchor v0.30/v0.31 + SARIF Fixes / Patch, 140B Dogfood & @solguard/verify SDK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,40 +41,44 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --offline --locked --workspace
-          cargo build --release --bin solguard-v18-cli --offline --locked
-          ./target/release/solguard-v18-cli --version
-          ./target/release/solguard-v18-cli --self-test
+          cargo build --release --bin solguard-v19-cli --offline --locked
+          ./target/release/solguard-v19-cli --version
+          ./target/release/solguard-v19-cli --self-test
 
-      - name: Verify multi-file Suite 14/15/16/17/18 fixtures, --emit-patch & --sarif-diff PR regression gate
+      - name: Verify multi-file Suite 14/15/16/17/18/19 fixtures, --emit-patch & --sarif-diff PR regression gate
         shell: bash
         run: |
           set -euo pipefail
           DIFF_DIR="${RUNNER_TEMP:-/tmp}/solguard-sarif-diff"
           mkdir -p "${DIFF_DIR}"
-          ./target/release/solguard-v18-cli \
+          ./target/release/solguard-v19-cli \
             --scan-dir fixtures/interprocedural/safe_validated_wrapper_vault \
             --fail-on high
-          ./target/release/solguard-v18-cli \
+          ./target/release/solguard-v19-cli \
             --scan-dir fixtures/v15_idl_token2022/safe_idl_t22_vault \
             --fail-on high
-          ./target/release/solguard-v18-cli \
+          ./target/release/solguard-v19-cli \
             --scan-dir fixtures/v16_defi_oracle_flashloan/safe_defi_vault \
             --fail-on high
-          ./target/release/solguard-v18-cli \
+          ./target/release/solguard-v19-cli \
             --scan-dir fixtures/v17_remaining_accounts_cpi_graph/safe_remaining_cpi_vault \
             --fail-on high
-          ./target/release/solguard-v18-cli \
+          ./target/release/solguard-v19-cli \
             --scan-dir fixtures/v18_token2022_extensions_and_realloc/safe_t22_ext_vault \
-            --sarif-out "${DIFF_DIR}/safe_v18.sarif.json" \
+            --fail-on high
+          ./target/release/solguard-v19-cli \
+            --scan-dir fixtures/v19_cpi_taint_and_anchor_v031/safe_cpi_anchor_v031_vault \
+            --sarif-out "${DIFF_DIR}/safe_v19.sarif.json" \
             --fail-on high
           for vdir in \
             fixtures/interprocedural/vulnerable_cross_file_vault \
             fixtures/v15_idl_token2022/vulnerable_idl_t22_vault \
             fixtures/v16_defi_oracle_flashloan/vulnerable_defi_vault \
             fixtures/v17_remaining_accounts_cpi_graph/vulnerable_remaining_cpi_vault \
-            fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault; do
+            fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault \
+            fixtures/v19_cpi_taint_and_anchor_v031/vulnerable_cpi_anchor_v031_vault; do
             set +e
-            ./target/release/solguard-v18-cli \
+            ./target/release/solguard-v19-cli \
               --scan-dir "${vdir}" \
               --fail-on critical
             VULN_RC=$?
@@ -84,20 +88,20 @@ jobs:
               exit 2
             fi
           done
-          ./target/release/solguard-v18-cli \
-            --scan-dir fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault \
-            --sarif-out "${DIFF_DIR}/vuln_v18.sarif.json" \
-            --emit-patch "${DIFF_DIR}/vuln_v18.patch" \
+          ./target/release/solguard-v19-cli \
+            --scan-dir fixtures/v19_cpi_taint_and_anchor_v031/vulnerable_cpi_anchor_v031_vault \
+            --sarif-out "${DIFF_DIR}/vuln_v19.sarif.json" \
+            --emit-patch "${DIFF_DIR}/vuln_v19.patch" \
             --fail-on none
-          test -s "${DIFF_DIR}/vuln_v18.patch"
+          test -s "${DIFF_DIR}/vuln_v19.patch"
           # Identical legacy SARIF passes PR diff gate (rc=0)
-          ./target/release/solguard-v18-cli \
-            --sarif-diff "${DIFF_DIR}/vuln_v18.sarif.json" "${DIFF_DIR}/vuln_v18.sarif.json" \
+          ./target/release/solguard-v19-cli \
+            --sarif-diff "${DIFF_DIR}/vuln_v19.sarif.json" "${DIFF_DIR}/vuln_v19.sarif.json" \
             --fail-on critical
           # Newly introduced critical regressions fail PR diff gate (rc=1)
           set +e
-          ./target/release/solguard-v18-cli \
-            --sarif-diff "${DIFF_DIR}/safe_v18.sarif.json" "${DIFF_DIR}/vuln_v18.sarif.json" \
+          ./target/release/solguard-v19-cli \
+            --sarif-diff "${DIFF_DIR}/safe_v19.sarif.json" "${DIFF_DIR}/vuln_v19.sarif.json" \
             --fail-on critical
           DIFF_RC=$?
           set -e
@@ -112,7 +116,7 @@ jobs:
           set -euo pipefail
           OUT_DIR="${RUNNER_TEMP:-/tmp}/solguard-dogfood"
           mkdir -p "${OUT_DIR}"
-          ./target/release/solguard-v18-cli \
+          ./target/release/solguard-v19-cli \
             --scan-dir crates/solguard-attest \
             --exclude-tests \
             --sarif-out "${OUT_DIR}/dogfood.sarif.json" \
@@ -129,9 +133,9 @@ jobs:
           node --check packages/solguard-verify-ts/src/index.mjs
           node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-      - name: Run fail-closed v1.8 release verification harness
+      - name: Run fail-closed v1.9 release verification harness
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONDONTWRITEBYTECODE=1
-          python3 -O -B -W error scripts/verify_v18_release.py
+          python3 -O -B -W error scripts/verify_v19_release.py

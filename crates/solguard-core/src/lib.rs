@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v1.8.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
-//! Suite 18 Token-2022 Dangerous Extensions & Realloc/Resize Security Rules, Machine-Applicable
-//! OASIS SARIF v2.1.0 `results[].fixes[]` & `--emit-patch` Unified-Diff Remediation Engine,
+//! SolGuard CLI v1.9.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 19 Interprocedural Cross-Program CPI `remaining_accounts` Taint & Anchor v0.30/v0.31
+//! Zero-Copy `AccountLoader`/`InterfaceAccount` Security Rules, Suite 18 Token-2022 Dangerous
+//! Extensions & Realloc/Resize Security Rules, Machine-Applicable OASIS SARIF v2.1.0
+//! `results[].fixes[]` & `--emit-patch` Unified-Diff Remediation Engine,
 //! Suite 17 `remaining_accounts` Unchecked Owner/Signer/Writable & Multi-Hop Inter-Program
 //! CPI Privilege-Escalation Call-Graph Analyzer, Suite 16 DeFi Oracle/Flash-Loan/CEI/AMM/PDA
 //! Hardening, Anchor IDL Cross-Verifier, Token-2022 Extension Hardening Suite, Interprocedural
@@ -33,6 +35,7 @@ pub mod v16_sarif_diff_engine;
 pub mod v17_remaining_accounts_cpi_graph_analyzer;
 pub mod v18_sarif_fixes_and_patch;
 pub mod v18_token2022_extensions_and_realloc_analyzer;
+pub mod v19_cpi_taint_and_anchor_v031_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

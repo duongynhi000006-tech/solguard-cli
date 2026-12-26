@@ -1,5 +1,5 @@
-name: "SolGuard CLI v1.8.0 -- Solana Static Security Scanner, Suite 18 Token-2022 Extensions & Realloc Guard + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (82 rules across 18 suites incl. Suite 18 Token-2022 Dangerous Extensions & Realloc/Resize Safety, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 17 remaining_accounts & Multi-Hop CPI Call-Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v1.9.0 -- Solana Static Security Scanner, Suite 19 CPI Taint & Anchor v0.30/v0.31 + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (87 rules across 19 suites incl. Suite 19 Interprocedural Cross-Program CPI Taint & Anchor v0.30/v0.31 AccountLoader/InterfaceAccount Safety, Suite 18 Token-2022 Dangerous Extensions & Realloc/Resize Safety, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 17 remaining_accounts & Multi-Hop CPI Call-Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v18-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v19-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v1.8.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v1.9.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -97,10 +97,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v18-cli \
+          --bin solguard-v19-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v18-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v19-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2

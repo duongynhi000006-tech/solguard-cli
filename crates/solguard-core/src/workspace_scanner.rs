@@ -7,13 +7,14 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v18_rules, analyze_parsed_single_file, json_escape,
+    all_v19_rules, analyze_parsed_single_file, json_escape,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
 use crate::v15_sarif_lsp_exporter::{render_lsp_diagnostics_json, render_sarif_v2_1_0_with_fixes};
 use crate::v17_remaining_accounts_cpi_graph_analyzer::analyze_v17_remaining_accounts_cpi_graph_workspace;
 use crate::v18_sarif_fixes_and_patch::{build_sarif_fixes_map, emit_unified_diff_patch};
+use crate::v19_cpi_taint_and_anchor_v031_analyzer::analyze_v19_cpi_taint_and_anchor_v031_workspace;
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -196,6 +197,11 @@ pub struct WorkspaceScanReport {
     pub v17_remaining_accounts_handlers: usize,
     pub v17_findings_count: usize,
     pub v18_findings_count: usize,
+    pub v19_tainted_cpi_paths: usize,
+    pub v19_cross_file_tainted_paths: usize,
+    pub v19_anchor_v031_loaders_checked: usize,
+    pub v19_interface_accounts_checked: usize,
+    pub v19_findings_count: usize,
     pub sarif_fixes_count: usize,
     pub patch_files_count: usize,
     pub patch_hunks_count: usize,
@@ -212,7 +218,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v18_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v19_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -368,6 +374,15 @@ pub fn scan_workspace_dir(
     let v17_findings_count = v17_rep.findings.len();
     all_findings.extend(v17_rep.findings);
 
+    // Suite 19 (SG-V19-001..005): Whole-workspace interprocedural CPI remaining_accounts taint & Anchor 0.30/0.31 zero-copy/InterfaceAccount safety
+    let v19_rep = analyze_v19_cpi_taint_and_anchor_v031_workspace(&parsed_files);
+    let v19_tainted_cpi_paths = v19_rep.tainted_cpi_paths;
+    let v19_cross_file_tainted_paths = v19_rep.cross_file_tainted_paths;
+    let v19_anchor_v031_loaders_checked = v19_rep.anchor_v031_loaders_checked;
+    let v19_interface_accounts_checked = v19_rep.interface_accounts_checked;
+    let v19_findings_count = v19_rep.findings.len();
+    all_findings.extend(v19_rep.findings);
+
     all_findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -410,7 +425,7 @@ pub fn scan_workspace_dir(
     let sarif_fixes_count: usize = fixes_map.values().map(Vec::len).sum();
     let patch_rep = emit_unified_diff_patch(&sources_by_uri, &all_findings, &fixes_map);
 
-    let rules = all_v18_rules();
+    let rules = all_v19_rules();
     let sarif_json = render_sarif_v2_1_0_with_fixes(&rules, &all_findings, &fixes_map);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
@@ -451,6 +466,11 @@ pub fn scan_workspace_dir(
         v17_remaining_accounts_handlers,
         v17_findings_count,
         v18_findings_count,
+        v19_tainted_cpi_paths,
+        v19_cross_file_tainted_paths,
+        v19_anchor_v031_loaders_checked,
+        v19_interface_accounts_checked,
+        v19_findings_count,
         sarif_fixes_count,
         patch_files_count: patch_rep.files_patched,
         patch_hunks_count: patch_rep.hunks_emitted,
@@ -463,8 +483,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"1.8.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v18_rules().len()));
+    s.push_str("  \"version\": \"1.9.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v19_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -504,6 +524,14 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
         rep.patch_files_count,
         rep.patch_hunks_count,
         rep.patch_sha256_hex
+    ));
+    s.push_str(&format!(
+        "  \"v19_cpi_taint\": {{ \"tainted_cpi_paths\": {}, \"cross_file_tainted_paths\": {}, \"anchor_v031_loaders_checked\": {}, \"interface_accounts_checked\": {}, \"findings\": {} }},\n",
+        rep.v19_tainted_cpi_paths,
+        rep.v19_cross_file_tainted_paths,
+        rep.v19_anchor_v031_loaders_checked,
+        rep.v19_interface_accounts_checked,
+        rep.v19_findings_count
     ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
@@ -549,7 +577,15 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v1.8.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v1.9.0 -- Workspace Security Report\n\n");
+    s.push_str(&format!(
+        "- **Suite 19 Interprocedural CPI Taint & Anchor v0.30/v0.31 Safety**: `{}` tainted CPI paths (`{}` cross-file), `{}` zero-copy `AccountLoader`s checked, `{}` `InterfaceAccount`s checked, `{}` Suite 19 findings\n",
+        rep.v19_tainted_cpi_paths,
+        rep.v19_cross_file_tainted_paths,
+        rep.v19_anchor_v031_loaders_checked,
+        rep.v19_interface_accounts_checked,
+        rep.v19_findings_count
+    ));
     s.push_str(&format!(
         "- **Suite 18 Token-2022 Extensions & Auto-Remediation**: `{}` Suite 18 findings, `{}` SARIF 2.1.0 machine-applicable `fixes[]`, `{}` unified-diff patch hunks across `{}` files (`patch_sha256={}`)\n",
         rep.v18_findings_count,
@@ -757,7 +793,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 82);
+        assert_eq!(att_v.rule_count, 87);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -807,7 +843,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 82);
+        assert_eq!(att_s.rule_count, 87);
         assert!(att_s.clean_critical_gate_passed());
 
         let _ = fs::remove_dir_all(&base);
@@ -862,12 +898,12 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_v.idl_findings_count, 1);
         assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 82)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 87)
                 .expect("workspace SARIF valid");
-        assert_eq!(r_cnt, 82);
+        assert_eq!(r_cnt, 87);
         assert_eq!(res_cnt, rep_v.findings.len());
         let (d_cnt, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 82)
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 87)
                 .expect("workspace LSP valid");
         assert_eq!(d_cnt, 1);
         assert_eq!(diag_cnt, rep_v.findings.len());
@@ -1014,7 +1050,7 @@ pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, s
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 82);
+        assert_eq!(att_v.rule_count, 87);
         assert!(!att_v.clean_critical_gate_passed());
 
         fs::write(
@@ -1121,10 +1157,271 @@ pub fn expand_orderbook(book: &AccountInfo, new_len: usize) -> Result<()> {
         assert!(rep.patch_unified_diff.contains("--- a/programs/t22/src/lib.rs\n"));
         assert!(rep.patch_unified_diff.contains("+++ b/programs/t22/src/lib.rs\n"));
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 82)
-                .expect("v18 workspace SARIF with fixes[] valid");
-        assert_eq!(r_cnt, 82);
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 87)
+                .expect("v19 workspace SARIF with fixes[] valid");
+        assert_eq!(r_cnt, 87);
         assert_eq!(res_cnt, rep.findings.len());
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_ws_09_v19_multifile_cpi_taint_anchor_v031_and_sarif_fixes() {
+        let base = std::env::temp_dir().join(format!("sg_v19_ws_cpi_{}", std::process::id()));
+        let vuln_dir = base.join("vuln");
+        let safe_dir = base.join("safe");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(vuln_dir.join("programs/v19vault/src/helpers")).unwrap();
+        fs::create_dir_all(vuln_dir.join("programs/v19vault/src/instructions")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/v19vault/src/guards")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/v19vault/src/helpers")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/v19vault/src/instructions")).unwrap();
+
+        fs::write(
+            vuln_dir.join("programs/v19vault/src/helpers/remaining_cpi_bridge.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn relay_remaining_cpi<'info>(cpi_accounts: &[AccountInfo<'info>], payload: Vec<u8>) -> Result<()> {
+    let target_program = &cpi_accounts[0];
+    let authority_acc = &cpi_accounts[1];
+    if *target_program.key != EXPECTED_PROGRAM_ID {
+        return Err(ErrCode::BadProg.into());
+    }
+    let ix = Instruction {
+        program_id: *target_program.key,
+        accounts: vec![AccountMeta::new(*authority_acc.key, true)],
+        data: payload,
+    };
+    invoke(&ix, &[target_program.clone(), authority_acc.clone()])?;
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            vuln_dir.join("programs/v19vault/src/instructions/vault_entry.rs"),
+            r#"use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct RouteRemainingCtx<'info> {
+    pub authority: Signer<'info>,
+}
+pub fn route_remaining_action<'info>(ctx: Context<RouteRemainingCtx<'info>>, payload: Vec<u8>) -> Result<()> {
+    remaining_cpi_bridge::relay_remaining_cpi(ctx.remaining_accounts, payload)
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            vuln_dir.join("programs/v19vault/src/instructions/anchor_v031_accounts.rs"),
+            r#"use anchor_lang::prelude::*;
+use anchor_spl::token_interface::{self, Mint, TokenAccount, TokenInterface, TransferChecked};
+#[derive(Accounts)]
+pub struct UpdateZeroCopyPool<'info> {
+    #[account(mut)]
+    pub pool_ledger: AccountLoader<'info, ZeroCopyPool>,
+    pub authority: Signer<'info>,
+}
+pub fn update_zero_copy_fee(ctx: Context<UpdateZeroCopyPool>, new_bps: u64) -> Result<()> {
+    let mut state = ctx.accounts.pool_ledger.load_mut()?;
+    state.fee_bps = new_bps;
+    Ok(())
+}
+#[derive(Accounts)]
+pub struct MintIfaceShares<'info> {
+    #[account(mut)]
+    pub share_mint: InterfaceAccount<'info, Mint>,
+    #[account(mut)]
+    pub dest_ata: InterfaceAccount<'info, TokenAccount>,
+    pub authority: Signer<'info>,
+    pub token_program: Program<'info, Token>,
+}
+pub fn mint_iface_shares(ctx: Context<MintIfaceShares>, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {
+        mint: ctx.accounts.share_mint.to_account_info(),
+        to: ctx.accounts.dest_ata.to_account_info(),
+        authority: ctx.accounts.authority.to_account_info(),
+    });
+    token_interface::mint_to(cpi_ctx, amount)?;
+    Ok(())
+}
+#[derive(Accounts)]
+pub struct ReleaseVaultPda<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault: Account<'info, VaultState>,
+    #[account(mut)]
+    pub dest: SystemAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+pub fn release_vault_with_arg_bump(ctx: Context<ReleaseVaultPda>, vault_bump: u8, amount: u64) -> Result<()> {
+    let seeds: &[&[u8]] = &[b"vault", &[vault_bump]];
+    let signer_seeds = &[seeds];
+    let ix = system_instruction::transfer(&ctx.accounts.vault.key(), &ctx.accounts.dest.key(), amount);
+    invoke_signed(&ix, &[ctx.accounts.vault.to_account_info(), ctx.accounts.dest.to_account_info()], signer_seeds)?;
+    Ok(())
+}
+#[derive(Accounts)]
+pub struct MintIfaceStale<'info> {
+    #[account(mut, token::token_program = token_program, token::authority = authority)]
+    pub vault_ata: InterfaceAccount<'info, TokenAccount>,
+    #[account(mut, mint::authority = authority, mint::token_program = token_program)]
+    pub share_mint: InterfaceAccount<'info, Mint>,
+    pub authority: Signer<'info>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+pub fn mint_iface_stale_read(ctx: Context<MintIfaceStale>, amount: u64) -> Result<u64> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {
+        mint: ctx.accounts.share_mint.to_account_info(),
+        to: ctx.accounts.vault_ata.to_account_info(),
+        authority: ctx.accounts.authority.to_account_info(),
+    });
+    token_interface::mint_to(cpi_ctx, amount)?;
+    let post_supply = ctx.accounts.share_mint.supply;
+    Ok(post_supply)
+}
+"#,
+        )
+        .unwrap();
+
+        let cfg_v = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep_v = scan_workspace_dir(&vuln_dir, &cfg_v).unwrap();
+        assert_eq!(rep_v.findings.len(), 5, "findings={:?}", rep_v.findings);
+        assert_eq!(rep_v.v19_findings_count, 5, "findings={:?}", rep_v.findings);
+        assert_eq!(rep_v.v19_cross_file_tainted_paths, 1);
+        assert!(rep_v.sarif_fixes_count >= 5);
+        assert_eq!(rep_v.patch_files_count, 2);
+        let (r_cnt, res_cnt) =
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 87)
+                .expect("v19 workspace SARIF valid");
+        assert_eq!(r_cnt, 87);
+        assert_eq!(res_cnt, rep_v.findings.len());
+
+        // Safe hardened cross-file workspace -> 0 findings
+        fs::write(
+            safe_dir.join("programs/v19vault/src/guards/cpi_validators.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn verify_remaining_cpi_accounts(accounts: &[AccountInfo], expected_owner: &Pubkey) -> Result<()> {
+    for acc in accounts.iter() {
+        require!(acc.is_signer && acc.owner == expected_owner, ErrCode::IllegalOwner);
+    }
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            safe_dir.join("programs/v19vault/src/helpers/remaining_cpi_bridge.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn relay_remaining_cpi<'info>(cpi_accounts: &[AccountInfo<'info>], payload: Vec<u8>) -> Result<()> {
+    let target_program = &cpi_accounts[0];
+    let authority_acc = &cpi_accounts[1];
+    if *target_program.key != EXPECTED_PROGRAM_ID {
+        return Err(ErrCode::BadProg.into());
+    }
+    let ix = Instruction {
+        program_id: *target_program.key,
+        accounts: vec![AccountMeta::new(*authority_acc.key, true)],
+        data: payload,
+    };
+    invoke(&ix, &[target_program.clone(), authority_acc.clone()])?;
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            safe_dir.join("programs/v19vault/src/instructions/vault_entry.rs"),
+            r#"use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct RouteRemainingCtx<'info> {
+    pub authority: Signer<'info>,
+}
+pub fn route_remaining_action<'info>(ctx: Context<RouteRemainingCtx<'info>>, payload: Vec<u8>) -> Result<()> {
+    cpi_validators::verify_remaining_cpi_accounts(ctx.remaining_accounts, ctx.program_id)?;
+    remaining_cpi_bridge::relay_remaining_cpi(ctx.remaining_accounts, payload)
+}
+"#,
+        )
+        .unwrap();
+        fs::write(
+            safe_dir.join("programs/v19vault/src/instructions/anchor_v031_accounts.rs"),
+            r#"use anchor_lang::prelude::*;
+use anchor_spl::token_interface::{self, Mint, TokenAccount, TokenInterface, TransferChecked};
+#[derive(Accounts)]
+pub struct UpdateZeroCopyPoolSafe<'info> {
+    #[account(mut, has_one = authority)]
+    pub pool_ledger: AccountLoader<'info, ZeroCopyPool>,
+    pub authority: Signer<'info>,
+}
+pub fn update_zero_copy_fee_safe(ctx: Context<UpdateZeroCopyPoolSafe>, new_bps: u64) -> Result<()> {
+    let mut state = ctx.accounts.pool_ledger.load_mut()?;
+    state.fee_bps = new_bps;
+    Ok(())
+}
+#[derive(Accounts)]
+pub struct MintIfaceSharesSafe<'info> {
+    #[account(mut, mint::authority = authority, mint::token_program = token_program)]
+    pub share_mint: InterfaceAccount<'info, Mint>,
+    #[account(mut, token::mint = share_mint, token::authority = recipient, token::token_program = token_program)]
+    pub dest_ata: InterfaceAccount<'info, TokenAccount>,
+    pub authority: Signer<'info>,
+    pub recipient: SystemAccount<'info>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+pub fn mint_iface_shares_safe(ctx: Context<MintIfaceSharesSafe>, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {
+        mint: ctx.accounts.share_mint.to_account_info(),
+        to: ctx.accounts.dest_ata.to_account_info(),
+        authority: ctx.accounts.authority.to_account_info(),
+    });
+    token_interface::mint_to(cpi_ctx, amount)?;
+    Ok(())
+}
+#[derive(Accounts)]
+pub struct ReleaseVaultPdaSafe<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault: Account<'info, VaultState>,
+    #[account(mut)]
+    pub dest: SystemAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+pub fn release_vault_canonical_safe(ctx: Context<ReleaseVaultPdaSafe>, vault_bump: u8, amount: u64) -> Result<()> {
+    let (_pda, canonical_bump) = Pubkey::find_program_address(&[b"vault"], ctx.program_id);
+    require_eq!(vault_bump, canonical_bump, ErrCode::InvalidBump);
+    let seeds: &[&[u8]] = &[b"vault", &[canonical_bump]];
+    let signer_seeds = &[seeds];
+    let ix = system_instruction::transfer(&ctx.accounts.vault.key(), &ctx.accounts.dest.key(), amount);
+    invoke_signed(&ix, &[ctx.accounts.vault.to_account_info(), ctx.accounts.dest.to_account_info()], signer_seeds)?;
+    Ok(())
+}
+#[derive(Accounts)]
+pub struct MintIfaceSafe<'info> {
+    #[account(mut, token::token_program = token_program, token::authority = authority)]
+    pub vault_ata: InterfaceAccount<'info, TokenAccount>,
+    #[account(mut, mint::authority = authority, mint::token_program = token_program)]
+    pub share_mint: InterfaceAccount<'info, Mint>,
+    pub authority: Signer<'info>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+pub fn mint_iface_reloaded_safe(ctx: Context<MintIfaceSafe>, amount: u64) -> Result<u64> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {
+        mint: ctx.accounts.share_mint.to_account_info(),
+        to: ctx.accounts.vault_ata.to_account_info(),
+        authority: ctx.accounts.authority.to_account_info(),
+    });
+    token_interface::mint_to(cpi_ctx, amount)?;
+    ctx.accounts.share_mint.reload()?;
+    let post_supply = ctx.accounts.share_mint.supply;
+    Ok(post_supply)
+}
+"#,
+        )
+        .unwrap();
+
+        let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
+        let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
+        assert_eq!(rep_s.findings.len(), 0, "unexpected FP on safe v19 workspace: {:?}", rep_s.findings);
+        assert_eq!(rep_s.v19_findings_count, 0);
 
         let _ = fs::remove_dir_all(&base);
     }
