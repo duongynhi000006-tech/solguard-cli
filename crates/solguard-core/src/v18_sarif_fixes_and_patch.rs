@@ -1255,6 +1255,165 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V22-001" => {
+            let sysvar_arg = if let Some(p) = orig_line.find("load_instruction_at_checked(") {
+                let rest = &orig_line[p + "load_instruction_at_checked(".len()..];
+                if let Some(comma) = rest.find(',') {
+                    let after_c = &rest[comma + 1..];
+                    let end = after_c.find(')').unwrap_or(after_c.len());
+                    after_c[..end].trim().to_string()
+                } else {
+                    "&ctx.accounts.instructions_sysvar".to_string()
+                }
+            } else {
+                "&ctx.accounts.instructions_sysvar".to_string()
+            };
+            let ix_var = infer_let_binding_var(&orig_line).unwrap_or_else(|| "ix".to_string());
+            let mut inserted = format!(
+                "{}require!(get_stack_height() == TRANSACTION_LEVEL_STACK_HEIGHT, ProgramError::InvalidInstructionData);\n{}let _cur_ix_idx = load_current_index_checked({})? as usize;\n{}",
+                indent, indent, sysvar_arg, orig_line
+            );
+            if finding.message.contains("ix.program_id") {
+                inserted.push_str(&format!(
+                    "\n{}require_keys_eq!({}.program_id, expected_program_id);",
+                    indent, ix_var
+                ));
+            }
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce top-level `get_stack_height() == TRANSACTION_LEVEL_STACK_HEIGHT` and `load_current_index_checked` anchoring in `{}` (SG-V22-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V22-002" => {
+            let inserted = format!(
+                "{}require!(balance_after >= balance_before.checked_add(flash_fee).ok_or(ProgramError::ArithmeticOverflow)?, ProgramError::InvalidAccountData);\n{}",
+                indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce pre- vs post-repayment vault balance invariant (`balance_after >= balance_before + flash_fee`) in `{}` (SG-V22-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V22-003" => {
+            let mut acct_var: Option<String> = None;
+            for pat in [".try_borrow_mut_lamports", ".lamports.borrow_mut", ".sub_lamports"] {
+                if let Some(pos) = orig_line.find(pat) {
+                    let expr: String = orig_line[..pos]
+                        .chars()
+                        .rev()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
+                        .collect::<String>()
+                        .chars()
+                        .rev()
+                        .collect();
+                    if !expr.is_empty() {
+                        acct_var = Some(expr);
+                        break;
+                    }
+                }
+            }
+            let acct = acct_var.unwrap_or_else(|| "vault_info".to_string());
+            let amt = if let Some(p) = orig_line.find("-=") {
+                orig_line[p + 2..].trim().trim_end_matches(';').trim().to_string()
+            } else if let Some(p) = orig_line.find(".sub_lamports(") {
+                let rest = &orig_line[p + ".sub_lamports(".len()..];
+                let end = rest.find(')').unwrap_or(rest.len());
+                rest[..end].trim().to_string()
+            } else {
+                "amount".to_string()
+            };
+            let inserted = format!(
+                "{}let _min_rent = Rent::get()?.minimum_balance({}.data_len());\n{}let _post_lamports = {}.lamports().checked_sub({}).ok_or(ProgramError::InsufficientFunds)?;\n{}require!(_post_lamports >= _min_rent, ProgramError::InsufficientFunds);\n{}{}.sub_lamports({})?;",
+                indent, acct, indent, acct, amt, indent, indent, acct, amt
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `Rent::get()?.minimum_balance({}.data_len())` floor and `checked_sub` before subtracting lamports in `{}` (SG-V22-003).",
+                    acct, finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V22-004" => {
+            let trimmed = orig_line.trim_start();
+            let inserted = if trimmed.starts_with("pub ") && trimmed.contains(':') {
+                format!(
+                    "{}#[account(constraint = extra_bytes <= MAX_PERMITTED_DATA_INCREASE)]\n{}",
+                    indent, orig_line
+                )
+            } else {
+                format!(
+                    "{}require!(entries.len() <= MAX_ENTRIES && extra_bytes <= MAX_PERMITTED_DATA_INCREASE, ProgramError::InvalidArgument);\n{}",
+                    indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `MAX_PERMITTED_DATA_INCREASE` / `MAX_ENTRIES` upper bound before dynamic account reallocation or persistent `Vec` growth in `{}` (SG-V22-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V22-005" => {
+            let inserted = if orig_line.contains("unix_timestamp + ")
+                || orig_line.contains("clock.slot + ")
+                || orig_line.contains("now + ")
+            {
+                let mut patched = orig_line.clone();
+                if let Some(eq_p) = patched.find('=') {
+                    let lhs = &patched[..=eq_p];
+                    let rhs = patched[eq_p + 1..].trim().trim_end_matches(';').trim();
+                    if let Some(plus_p) = rhs.find(" + ") {
+                        let a = rhs[..plus_p].trim();
+                        let b = rhs[plus_p + 3..].trim();
+                        patched = format!(
+                            "{} {}.checked_add({}).ok_or(ProgramError::ArithmeticOverflow)?;",
+                            lhs, a, b
+                        );
+                    }
+                }
+                patched
+            } else {
+                let mut patched = orig_line.clone();
+                patched = patched.replace("(now - start_ts)", "now.checked_sub(start_ts).ok_or(ProgramError::ArithmeticOverflow)?");
+                patched = patched.replace("(clock.unix_timestamp - start_ts)", "clock.unix_timestamp.checked_sub(start_ts).ok_or(ProgramError::ArithmeticOverflow)?");
+                patched = patched.replace(" / duration", ".checked_div(duration).ok_or(ProgramError::ArithmeticOverflow)?");
+                patched = patched.replace(" / total_duration", ".checked_div(total_duration).ok_or(ProgramError::ArithmeticOverflow)?");
+                format!(
+                    "{}require!(end_ts > start_ts && now >= start_ts, ProgramError::InvalidArgument);\n{}",
+                    indent, patched
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Guard `end_ts > start_ts` / `now >= start_ts` and replace unchecked `Clock` vesting/deadline math with `checked_sub`/`checked_add`/`checked_div` in `{}` (SG-V22-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -1559,7 +1718,7 @@ pub fn emit_unified_diff_patch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v21_rules, analyze_solana_source};
+    use crate::sarif_benchmark::{all_v22_rules, analyze_solana_source};
     use crate::v15_sarif_lsp_exporter::{
         render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
     };
@@ -1722,16 +1881,16 @@ pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount:
         let mut map = BTreeMap::new();
         map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
         let fixes_map = build_sarif_fixes_map(&map, &findings);
-        let rules = all_v21_rules();
+        let rules = all_v22_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
 
         assert!(sarif.contains("\"fixes\": ["));
         assert!(sarif.contains("\"artifactChanges\": ["));
         assert!(sarif.contains("\"deletedRegion\":"));
         assert!(sarif.contains("\"insertedContent\":"));
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 97)
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 102)
             .expect("SARIF with fixes[] must pass strict schema validator");
-        assert_eq!(r_cnt, 97);
+        assert_eq!(r_cnt, 102);
         assert_eq!(res_cnt, findings.len());
     }
 
@@ -1907,10 +2066,10 @@ pub fn deposit_stale_read(ctx: Context<StaleReloadBad>, amount: u64) -> Result<u
             post_v19
         );
 
-        let rules = all_v21_rules();
+        let rules = all_v22_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &pre_v19, &fixes_map);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 97).expect("valid v21 SARIF");
-        assert_eq!(r_cnt, 97);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 102).expect("valid v22 SARIF");
+        assert_eq!(r_cnt, 102);
         assert_eq!(res_cnt, 5);
     }
 
@@ -2084,6 +2243,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V21-005",
                 "programs/v21/src/oracle_superficial.rs",
                 "use anchor_lang::prelude::*;\npub fn read_pyth_v2_superficial(price_update: &PriceUpdateV2, clock: &Clock) -> Result<i64> {\n    let p = price_update.get_price_no_older_than(clock, 30, &FEED_ID)?;\n    let _ignored_conf = p.conf;\n    require!(p.price > 0 && p.exponent <= 0, ErrCode::BadPrice);\n    Ok(p.price)\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v22_fix_13_all_five_suite22_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V22-001",
+                "programs/v22/src/sysvar_checked.rs",
+                "use anchor_lang::prelude::*;\nuse solana_program::sysvar::instructions::load_instruction_at_checked;\n#[derive(Accounts)]\npub struct VerifyRelayerIx<'info> {\n    pub caller: Signer<'info>,\n    #[account(address = sysvar::instructions::ID)]\n    pub instructions_sysvar: UncheckedAccount<'info>,\n}\npub fn verify_relayer_caller_ix(ctx: Context<VerifyRelayerIx>, target_idx: usize) -> Result<()> {\n    let ix = load_instruction_at_checked(target_idx, &ctx.accounts.instructions_sysvar)?;\n    require_keys_eq!(ix.program_id, EXPECTED_RELAYER_ID);\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V22-002",
+                "programs/v22/src/flash_settle.rs",
+                "use anchor_lang::prelude::*;\npub fn flash_repay_settlement(ctx: Context<FlashRepayCtx>, repay_amount: u64) -> Result<()> {\n    let _ = repay_amount;\n    ctx.accounts.pool.flash_loan_active = false;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V22-003",
+                "programs/v22/src/lamport_sweep.rs",
+                "use anchor_lang::prelude::*;\npub fn sweep_protocol_fee(ctx: Context<SweepFeeCtx>, fee_lamports: u64) -> Result<()> {\n    let vault_info = ctx.accounts.vault.to_account_info();\n    let treasury_info = ctx.accounts.treasury.to_account_info();\n    **vault_info.try_borrow_mut_lamports()? -= fee_lamports;\n    **treasury_info.try_borrow_mut_lamports()? += fee_lamports;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V22-004",
+                "programs/v22/src/vec_dos.rs",
+                "use anchor_lang::prelude::*;\npub fn append_order_entries(ctx: Context<OrderBookCtx>, entries: Vec<u64>) -> Result<()> {\n    ctx.accounts.orderbook.entries.extend(entries);\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V22-005",
+                "programs/v22/src/vesting.rs",
+                "use anchor_lang::prelude::*;\npub fn claim_vesting_tranche(ctx: Context<VestingCtx>) -> Result<u64> {\n    let clock = Clock::get()?;\n    let now = clock.unix_timestamp;\n    let start_ts = ctx.accounts.schedule.start_ts;\n    let end_ts = ctx.accounts.schedule.end_ts;\n    let elapsed = (now - start_ts) as u64;\n    let duration = (end_ts - start_ts) as u64;\n    let vested = ctx.accounts.schedule.total_amount * elapsed / duration;\n    Ok(vested)\n}\n",
             ),
         ];
 
