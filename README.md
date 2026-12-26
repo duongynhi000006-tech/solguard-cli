@@ -1,19 +1,23 @@
 # SolGuard CLI (`v1.6.0`) -- Zero-Dependency Pure-Rust Solana Security Analyzer (`72` Rules / `16` Suites), Suite 16 DeFi Oracle/Flash-Loan/CEI/AMM/PDA Guard, Native SARIF Diff PR Gate & `@solguard/verify` SDK
 
 [![Live Interactive Workbench](https://img.shields.io/badge/Live_Workbench-GitHub_Pages-10b981)](https://duongynhi000006-tech.github.io/solguard-cli/)
-[![10-Slide Pitch Deck PDF](https://img.shields.io/badge/Pitch_Deck-10_Slides_PDF-a855f7)](deck/solguard_v15_colosseum_accelerator_deck.pdf)
+[![10-Slide Pitch Deck PDF](https://img.shields.io/badge/Pitch_Deck-10_Slides_PDF-a855f7)](deck/solguard_v16_colosseum_accelerator_deck.pdf)
 [![Product Demo 150s](https://img.shields.io/badge/Product_Demo-150s_YouTube-14f195)](https://youtu.be/RmHduZjUdmw)
 [![Founder Pitch 115s](https://img.shields.io/badge/Founder_Pitch-115s_YouTube-38bdf8)](https://youtu.be/-sfSrBUHJcA)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-- **Live `$0` Interactive GitHub Pages Workbench**: **[https://duongynhi000006-tech.github.io/solguard-cli/](https://duongynhi000006-tech.github.io/solguard-cli/)** (Strict-CSP `default-src 'self'`, `0` CDN, Searchable Rule Catalog, Sealevel + Suite 13..15 Diff Lab, Multi-File Interprocedural Call-Graph & Anchor IDL Comparison, Live Browser `@solguard/verify` `140`-Byte Borsh & WebCrypto/FIPS 180-4 SHA-256 Attestation Decoder)
-- **10-Slide `$250k` Accelerator Pitch Deck (PDF)**: **[`deck/solguard_v15_colosseum_accelerator_deck.pdf`](deck/solguard_v15_colosseum_accelerator_deck.pdf)** (deck & 300-DPI figure specification in [`README_V15_PAGES_AND_DECK.md`](README_V15_PAGES_AND_DECK.md))
+- **Live `$0` Interactive GitHub Pages Workbench**: **[https://duongynhi000006-tech.github.io/solguard-cli/](https://duongynhi000006-tech.github.io/solguard-cli/)** (Strict-CSP `default-src 'self'`, `0` CDN, `72`-Rule Searchable Catalog, Interactive Native `--sarif-diff` PR Regression Gate Inspector, `25`-Class Vulnerable vs Hardened Diff Lab, Multi-File Interprocedural Call-Graph & Anchor IDL Comparison, Live Browser `@solguard/verify` **`33/33`** `140`-Byte Borsh & WebCrypto/FIPS 180-4 SHA-256 Attestation Decoder)
+- **10-Slide `$250k` Accelerator Pitch Deck (PDF)**: **[`deck/solguard_v16_colosseum_accelerator_deck.pdf`](deck/solguard_v16_colosseum_accelerator_deck.pdf)** (`1440x810pt` pure-vector PDF with crisp SVG `v1.6.0` shield; full deck & 300-DPI figure specification in [`README_V16_PAGES_AND_DECK.md`](README_V16_PAGES_AND_DECK.md))
 - **Live Product Demo Video (`150s`, Unlisted)**: **[https://youtu.be/RmHduZjUdmw](https://youtu.be/RmHduZjUdmw)**
 - **Live Founder Pitch Video (`115s`, Unlisted)**: **[https://youtu.be/-sfSrBUHJcA](https://youtu.be/-sfSrBUHJcA)**
 - **Public GitHub Repository**: `https://github.com/duongynhi000006-tech/solguard-cli`
 - **Colosseum Eternal Hackathon Project (`#18310`)**: `https://colosseum.com/arena/projects/solguard-cli`
 - **Author**: Nguyen Quang Huy | **License**: [Apache-2.0](LICENSE)
 - **Hard Engineering Guarantees**: `#![forbid(unsafe_code)]`, **`0` external Rust crate dependencies**, **`0` npm runtime dependencies** in `@solguard/verify`, `0` floating-point math in security/attestation logic, **`0` compiler warnings under `RUSTFLAGS="-D warnings"`**, **`269 / 269` offline Cargo unit tests PASS** (`264` `solguard-core` + `5` `solguard-attest`), **`116 / 116` curated self-test corpus (`100.00%` P/R; preserves all `106/106` v1.5 fixtures with `0` cross-contamination)**, strict structural Rust schema validation for **GitHub Code Scanning SARIF 2.1.0**, **LSP 3.17 JSON**, and **Semantic `--sarif-diff` PR Regression Gate**, and **`5 / 5` `@solguard/verify` WebCrypto tests PASS** across all **`33 / 33`** `140`-byte `SGATTEST` vectors.
+
+![SolGuard CLI v1.6.0 6-Repository Real Solana OSS and Suite 16 DeFi Benchmark (300 DPI)](media/fig1_solguard_v16_6repo_and_suite16_defi_300dpi.png)
+
+![SolGuard CLI v1.6.0 Suite 16, Native SARIF Diff PR Gate and 33-Vector SGATTEST Architecture (300 DPI)](media/fig2_solguard_v16_suite16_sarif_diff_33vectors_300dpi.png)
 
 ---
 
@@ -32,15 +36,15 @@
 ## 2. What Is New in SolGuard v1.6.0 (`67 -> 72` Rules: Suite 16 DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening & Native Semantic `--sarif-diff` PR Regression Gate)
 
 ### A. Suite 16: DeFi Oracle Staleness, Flash-Loan Repayment, CEI Reentrancy, AMM Slippage & PDA Seed Collision (`SG-V16-001..005`)
-Implemented in [`crates/solguard-core/src/v16_defi_oracle_flashloan_analyzer.rs`](crates/solguard-core/src/v16_defi_oracle_flashloan_analyzer.rs) with `0` external crates and `#![forbid(unsafe_code)]`, preserving `100%` of Suites `1..15` (`0` cross-contamination across all `106/106` inherited v1.5 fixtures, **`0` Marinade Suite 14/15/16 FP**, **`0` Kamino Suite 16 FP**, and `0/11` `sealevel-attacks/recommended/` FP):
+Implemented in [`crates/solguard-core/src/v16_defi_oracle_flashloan_analyzer.rs`](crates/solguard-core/src/v16_defi_oracle_flashloan_analyzer.rs) with `0` external crates and `#![forbid(unsafe_code)]`, preserving `100%` of Suites `1..15` (`0` cross-contamination across all `106/106` inherited v1.5 fixtures, **`0` Marinade Suite 14/15/16 FP**, **`0` Kamino Suite 16 FP**, **`0` Whirlpools / Token-2022 Suite 16 FP**, and `0/11` `sealevel-attacks/recommended/` FP):
 
 | Rule ID | Name | Severity | CWE | Attack Surface & Guardrail |
 | :--- | :--- | :---: | :---: | :--- |
-| `SG-V16-001` | `OracleStalenessAndConfidenceBypass` | `CRITICAL` | `CWE-613` | Pyth EMA/Lazer/account feed (`get_ema_price_unchecked`, `price_message.ema_price`, `SolanaPriceAccount`, `PythLazerFeed`) or Switchboard Quote (`SwitchboardQuote`, `OnDemandQuote`) consumed without BOTH freshness/age check AND confidence/deviation bound |
-| `SG-V16-002` | `FlashLoanRepaymentIntrospectionBypass` | `CRITICAL` | `CWE-345` | Flash-loan borrow handler introspecting `sysvar::instructions` omits repay discriminator/program check, post-repay balance delta check, or loops without guarding against duplicate/same-tx nested borrows |
-| `SG-V16-003` | `CeiStateMutationAfterUncheckedCpi` | `CRITICAL` | `CWE-841` | Value-transferring CPI (`token::transfer`, `invoke_signed`, `transfer_checked`) precedes mutable accounting state updates (shares, debt, balances) without a reentrancy lock or Checks-Effects-Interactions ordering |
-| `SG-V16-004` | `AmmSpotPriceAndMissingSlippageFloor` | `HIGH` | `CWE-682` | AMM swap or vault withdrawal/redemption computes spot price from live pool reserves without TWAP/oracle cross-check or omits a positive caller-supplied `min_amount_out` / `max_slippage_bps` floor |
-| `SG-V16-005` | `PdaSeedCollisionAndBumpCanonicalization` | `HIGH` | `CWE-345` | `Pubkey::create_program_address` invoked with caller-supplied bump parameter instead of canonical `find_program_address` / Anchor `bump = ...`, or PDA seeds lack domain separation / owner discriminator (stored canonical account fields such as `state.bump_seed` are recognized as safe) |
+| `SG-V16-001` | `PythSwitchboardOracleStalenessAndConfBypass` | `CRITICAL` | `CWE-613` | Pyth EMA/Lazer/account feed (`get_ema_price_unchecked`, `price_message.ema_price`, `SolanaPriceAccount`, `PythLazerFeed`) or Switchboard Quote (`QuoteVerifier`, `SwitchboardQuote`) consumed without BOTH freshness/age check AND confidence/deviation bound |
+| `SG-V16-002` | `FlashLoanIntrospectionRepaymentBypass` | `CRITICAL` | `CWE-345` | Flash-loan `load_instruction_at_checked` handler verifies program ID but omits sibling-index forward ordering (`load_current_index_checked` + `repay_idx > current_idx`) or borrow-repay amount/balance invariant verification |
+| `SG-V16-003` | `CeiStateMutationAfterUncheckedCpi` | `CRITICAL` | `CWE-841` | Value-transferring CPI (`token::transfer`, `invoke_signed`, `invoke`) precedes mutable accounting state updates (vault, collateral, debt) without a reentrancy lock or Checks-Effects-Interactions ordering |
+| `SG-V16-004` | `AmmSpotPriceManipulationAndMissingSlippageFloor` | `HIGH` | `CWE-682` | AMM swap omits positive `min_amount_out > 0` slippage floor enforcement, or lending/vault collateral valuation prices directly from raw CLMM `sqrt_price_x64` / AMM spot reserve ratios without TWAP or oracle cross-check |
+| `SG-V16-005` | `PdaSeedCollisionAndUnverifiedBumpCanonicalization` | `HIGH` | `CWE-345` | `Pubkey::create_program_address` invoked with caller-supplied bump instead of canonical `find_program_address` / stored canonical account bump (e.g., `state.bump_seed`) or unseparated dynamic seed slices |
 
 ### B. Native Semantic SARIF 2.1.0 Diff PR Regression Gate (`--sarif-diff`), SARIF 2.1.0 & LSP 3.17 Exporters
 Implemented in [`crates/solguard-core/src/v16_sarif_diff_engine.rs`](crates/solguard-core/src/v16_sarif_diff_engine.rs) and [`crates/solguard-core/src/v15_sarif_lsp_exporter.rs`](crates/solguard-core/src/v15_sarif_lsp_exporter.rs) with `0` external crates:
@@ -67,7 +71,7 @@ const { ok, webCryptoVerified, record } = await verifyAttestationReceiptJson(rec
 ```
 
 ### E. Zero-Injection GitHub Composite Action (`action.yml`) With PR Regression Diff Mode
-Root [`action.yml`](action.yml) builds `solguard-v16-cli` offline under `RUSTFLAGS="-D warnings"`, enforces strict `env:`-only input binding (`0` `${{` interpolation inside any `run:` block, `0` `eval`, strict bash arrays, path traversal & sensitive-token guards across `sarif-output`, `base-sarif`, `sarif-diff-output`, `lsp-output`, and `attestation-output`), scans any Solana/Anchor/Pinocchio workspace with Suite 16 + Anchor IDL + interprocedural analysis, optionally executes semantic `--sarif-diff` against `base-sarif` to gate ONLY newly introduced PR regressions, and emits `solguard.sarif.json` (`72` rules), optional `solguard.sarif-diff.json`, optional LSP 3.17 JSON, and `solguard.attest.json` (`140`-byte `SGATTEST`).
+Root [`action.yml`](action.yml) builds `solguard-v16-cli` offline under `RUSTFLAGS="-D warnings"`, enforces strict `env:`-only input binding (`0` `${{` interpolation inside any `run:` block, `0` `eval`, strict bash arrays, path traversal & sensitive-token guards across `sarif-output`, `base-sarif`, `sarif-diff-output`, `lsp-output`, and `attestation-output`; `13/13` adversarial bash negatives blocked `rc=2`), scans any Solana/Anchor/Pinocchio workspace with Suite 16 + Anchor IDL + interprocedural analysis, optionally executes semantic `--sarif-diff` against `base-sarif` to gate ONLY newly introduced PR regressions, and emits `solguard.sarif.json` (`72` rules), optional `solguard.sarif-diff.json`, optional LSP 3.17 JSON, and `solguard.attest.json` (`140`-byte `SGATTEST`).
 
 ---
 
@@ -112,8 +116,8 @@ RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v16-cli --offline -
 node --check packages/solguard-verify-ts/src/index.mjs
 node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-# 5. Run fail-closed v1.6.0 release auditor (read-only by default)
-python3 -O -B -W error scripts/verify_v16_release.py
+# 5. Run fail-closed v1.6.0 Pages, Deck & 300-DPI Figures verifier (read-only by default)
+python3 -O -B -W error scripts/verify_v16_pages_and_deck.py
 ```
 
 *(Reference CI workflow is placed strictly at [ci/solguard-ci.yml](ci/solguard-ci.yml) with zero `.github/workflows/*` files for fine-grained PAT scope compatibility.)*

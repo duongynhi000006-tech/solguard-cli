@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * SolGuard CLI v1.5.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
+ * SolGuard CLI v1.6.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
  *
  * Security invariants:
  * - Pure safe DOM construction (createElement, textContent, replaceChildren) with zero HTML-string injection sinks
  * - Zero dynamic code evaluation or inline event handlers
- * - Zero external network requests (same-origin `./data/v15_benchmark_and_vectors.json` only)
- * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 26/26 `140`-byte `SGATTEST` vectors
+ * - Zero external network requests (same-origin `./data/v16_benchmark_and_vectors.json` only)
+ * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 33/33 `140`-byte `SGATTEST` vectors
  */
 
 import {
@@ -20,8 +20,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** @type {any} */
 let DATA = null;
-let suiteFilterMode = "ALL"; // "ALL" | "SUITE15" | "SUITE14" | "SUITE13"
+let suiteFilterMode = "ALL"; // "ALL" | "SUITE16" | "SUITE15" | "SUITE14" | "SUITE13"
 let inspectorMode = "SARIF"; // "SARIF" | "LSP"
+let diffScenarioId = "legacy_debt"; // "legacy_debt" | "suite16_regression" | "full_remediation"
+let diffFormatMode = "JSON"; // "JSON" | "MARKDOWN"
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -81,19 +83,18 @@ function renderKpis(data) {
   document.getElementById("kpiFilesSub").textContent =
     `${t.total_loc.toLocaleString("en-US")} LOC | ${t.anchor_idl_prod_files_parsed} Drift IDLs (${t.anchor_idl_prod_instructions_checked} ix / ${t.anchor_idl_prod_accounts_checked} accs) | ${t.total_crashes} crashes`;
 
-  document.getElementById("kpiSpeed").textContent =
-    `${t.total_raw_wall_sec.toFixed(2)}s / ${t.total_prod_wall_sec.toFixed(2)}s`;
+  document.getElementById("kpiSpeed").textContent = `${t.total_prod_wall_sec.toFixed(2)}s Prod`;
   document.getElementById("kpiSpeedSub").textContent =
-    `Raw (${t.throughput_files_per_sec} f/s, ${t.throughput_loc_per_sec.toLocaleString("en-US")} LOC/s) / Prod (< 4.0s)`;
+    `${t.total_raw_wall_sec.toFixed(2)}s Raw (${t.throughput_files_per_sec} f/s, ${t.throughput_loc_per_sec.toLocaleString("en-US")} LOC/s) under nice -n 19`;
 
   document.getElementById("kpiNoise").textContent =
     `${t.total_raw_findings.toLocaleString("en-US")} -> ${t.total_prod_findings}`;
   document.getElementById("kpiNoiseSub").textContent =
-    `-${t.corpus_noise_reduction_pct.toFixed(2)}% cut | exact ${t.total_v14_baseline_prod_findings} + ${t.total_v15_suite15_prod_findings} = ${t.total_prod_findings}`;
+    `-${t.corpus_noise_reduction_pct.toFixed(2)}% cut | exact ${t.total_v15_baseline_prod_findings} + ${t.total_v16_suite16_prod_findings} = ${t.total_prod_findings}`;
 
   document.getElementById("kpiRules").textContent = `${st.rules} Rules`;
   document.getElementById("kpiRulesSub").textContent =
-    `${data.analyzer_suites} suites (+5 v1.5) | ${st.fixtures}/${st.fixtures} (100% P/R)`;
+    `${data.analyzer_suites} suites (+5 v1.6) | ${st.fixtures}/${st.fixtures} (100% P/R)`;
 
   document.getElementById("kpiSealevel").textContent =
     `${sv.insecure_classes_caught} / ${sv.insecure_classes_total} (100%)`;
@@ -106,18 +107,18 @@ function renderKpis(data) {
     `${qa.external_crates} crates | ${qa.sgattest_vectors_total}/${qa.sgattest_vectors_total} SGATTEST | attest ${qa.dogfood_attest_findings} findings`;
 
   document.getElementById("footerPinMeta").textContent =
-    `Pinned v1.5.0 Benchmark SHA-256: ${data.pins.v15_benchmark_json_sha256.slice(0, 16)}... | @solguard/verify SHA-256: ${data.pins.solguard_verify_mjs_sha256.slice(0, 16)}...`;
+    `Pinned v1.6.0 Benchmark SHA-256: ${data.pins.v16_benchmark_json_sha256.slice(0, 16)}... | @solguard/verify SHA-256: ${data.pins.solguard_verify_mjs_sha256.slice(0, 16)}...`;
 }
 
-function renderV14VsV15Chart(data) {
-  const host = document.getElementById("chartV14VsV15");
+function renderV15VsV16Chart(data) {
+  const host = document.getElementById("chartV15VsV16");
   const svg = svgEl("svg", { viewBox: "0 0 540 212", width: "540", height: "212" });
   svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 212, fill: "#080d18", rx: 8 }));
   svg.appendChild(
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "PRODUCTION FINDINGS: v1.4 (62 RULES) VS v1.5 (67 RULES, +15 SUITE 15)"
+      "PRODUCTION FINDINGS: v1.5 (67 RULES) VS v1.6 (72 RULES, +2 SUITE 16)"
     )
   );
 
@@ -126,28 +127,28 @@ function renderV14VsV15Chart(data) {
   const maxW = 265;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const w14 = Math.max(4, Math.round((r.v14_prod_findings / maxVal) * maxW));
-    const wDelta = Math.round((r.suite15_prod_delta / maxVal) * maxW);
+    const w15 = Math.max(4, Math.round((r.v15_prod_findings / maxVal) * maxW));
+    const wDelta = Math.round((r.suite16_prod_delta / maxVal) * maxW);
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
-    svg.appendChild(svgEl("rect", { x: barX, y, width: w14, height: 14, fill: "#38bdf8", rx: 3 }));
-    if (r.suite15_prod_delta > 0) {
+    svg.appendChild(svgEl("rect", { x: barX, y, width: w15, height: 14, fill: "#38bdf8", rx: 3 }));
+    if (r.suite16_prod_delta > 0) {
       svg.appendChild(
-        svgEl("rect", { x: barX + w14 + 1, y, width: Math.max(4, wDelta), height: 14, fill: "#14f195", rx: 2 })
+        svgEl("rect", { x: barX + w15 + 1, y, width: Math.max(5, wDelta), height: 14, fill: "#14f195", rx: 2 })
       );
     }
-    const label = r.suite15_prod_delta > 0
-      ? `${r.v14_prod_findings} + ${r.suite15_prod_delta} = ${r.prod_findings}`
+    const label = r.suite16_prod_delta > 0
+      ? `${r.v15_prod_findings} + ${r.suite16_prod_delta} = ${r.prod_findings}`
       : `${r.prod_findings} (+0)`;
     svg.appendChild(
-      svgEl("text", { x: barX + w14 + (r.suite15_prod_delta > 0 ? Math.max(4, wDelta) + 1 : 0) + 8, y: y + 11, fill: "#e2e8f0", "font-size": 11, "font-weight": 700 }, label)
+      svgEl("text", { x: barX + w15 + (r.suite16_prod_delta > 0 ? Math.max(5, wDelta) + 1 : 0) + 8, y: y + 11, fill: "#e2e8f0", "font-size": 11, "font-weight": 700 }, label)
     );
   });
 
   svg.appendChild(svgEl("rect", { x: 14, y: 190, width: 10, height: 8, fill: "#38bdf8", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.4 Baseline (395)"));
+  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.5 Baseline (410)"));
   svg.appendChild(svgEl("rect", { x: 142, y: 190, width: 10, height: 8, fill: "#14f195", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 156, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v1.5 Suite 15 Delta (+15)"));
-  svg.appendChild(svgEl("text", { x: 315, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 }, "Total: 395 + 15 = 410 (0 crashes)"));
+  svg.appendChild(svgEl("text", { x: 156, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v1.6 Suite 16 Delta (+2)"));
+  svg.appendChild(svgEl("text", { x: 315, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 }, "Total: 410 + 2 = 412 (0 crashes)"));
   host.replaceChildren(svg);
 }
 
@@ -159,7 +160,7 @@ function renderNoiseCutChart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "v1.5 CORPUS NOISE REDUCTION (RAW 1,303 -> --exclude-tests 410, -68.53%)"
+      "v1.6 CORPUS NOISE REDUCTION (RAW 1,305 -> --exclude-tests 412, -68.43%)"
     )
   );
 
@@ -195,7 +196,7 @@ function renderRepoTable(data) {
   const tfoot = document.getElementById("repoBenchmarkFoot");
   const rows = [];
 
-  let sumV14 = 0;
+  let sumV15 = 0;
   let sumDelta = 0;
   let sumProd = 0;
   let sumRaw = 0;
@@ -205,8 +206,8 @@ function renderRepoTable(data) {
   let sumIdl = 0;
 
   for (const r of data.repositories) {
-    sumV14 += r.v14_prod_findings;
-    sumDelta += r.suite15_prod_delta;
+    sumV15 += r.v15_prod_findings;
+    sumDelta += r.suite16_prod_delta;
     sumProd += r.prod_findings;
     sumRaw += r.raw_findings;
     sumFns += r.prod_functions;
@@ -236,15 +237,15 @@ function renderRepoTable(data) {
     const cutTxt = r.id === "sealevel_attacks" ? "--" : `-${r.noise_reduction_pct.toFixed(2)}%`;
     tr.appendChild(el("td", "", cutTxt));
     tr.appendChild(el("td", "", `${r.prod_wall_ms.toFixed(2)} ms`));
-    tr.appendChild(el("td", "", String(r.v14_prod_findings)));
+    tr.appendChild(el("td", "", String(r.v15_prod_findings)));
 
     const tdDelta = document.createElement("td");
-    if (r.suite15_prod_delta > 0) {
-      tdDelta.appendChild(el("span", "badge suite14", `+${r.suite15_prod_delta}`));
-      tdDelta.appendChild(document.createTextNode(` ${r.suite15_note}`));
+    if (r.suite16_prod_delta > 0) {
+      tdDelta.appendChild(el("span", "badge suite14", `+${r.suite16_prod_delta}`));
+      tdDelta.appendChild(document.createTextNode(` ${r.suite16_note}`));
     } else {
       tdDelta.appendChild(el("span", "badge ok", "0"));
-      tdDelta.appendChild(document.createTextNode(` ${r.suite15_note}`));
+      tdDelta.appendChild(document.createTextNode(` ${r.suite16_note}`));
     }
     tr.appendChild(tdDelta);
 
@@ -260,10 +261,10 @@ function renderRepoTable(data) {
   footTr.appendChild(el("td", "", `${sumRaw.toLocaleString("en-US")} -> ${sumProd}`));
   footTr.appendChild(el("td", "", `-${data.corpus_totals.corpus_noise_reduction_pct.toFixed(2)}%`));
   footTr.appendChild(el("td", "", `${data.corpus_totals.total_prod_wall_ms.toFixed(2)} ms`));
-  footTr.appendChild(el("td", "", String(sumV14)));
+  footTr.appendChild(el("td", "", String(sumV15)));
   const tdSum = document.createElement("td");
   tdSum.id = "repoBenchmarkSumCell";
-  tdSum.textContent = `+${sumDelta} (${sumV14} + ${sumDelta} = ${sumProd})`;
+  tdSum.textContent = `+${sumDelta} (${sumV15} + ${sumDelta} = ${sumProd})`;
   footTr.appendChild(tdSum);
   tfoot.replaceChildren(footTr);
 }
@@ -306,7 +307,35 @@ function renderSealevelMatrix(data) {
   tbody.replaceChildren(...rows);
 }
 
-function renderSuite15AndInterprocFixtures(data) {
+function renderMultiFileFixtures(data) {
+  const s16Host = document.getElementById("suite16FixturesGrid");
+  const v16f = data.v16_multi_file_fixtures;
+  const v16Vuln = v16f.vulnerable_defi_vault;
+  const v16Safe = v16f.safe_defi_vault;
+
+  const c16V = el("div", "fixture-card vuln");
+  c16V.appendChild(el("h3", "", "fixtures/v16_defi_oracle_flashloan/vulnerable_defi_vault"));
+  const m16V = el("div", "fixture-meta");
+  m16V.appendChild(el("span", "badge crit", `${v16Vuln.total_findings}/5 SG-V16-001..005 Caught`));
+  m16V.appendChild(el("span", "badge med", `${v16Vuln.files_scanned} Rust files (${v16Vuln.total_loc} LOC)`));
+  m16V.appendChild(el("span", "badge med", `3 CRIT / 2 HIGH | SARIF (${v16Vuln.sarif_rules_count}r)`));
+  c16V.appendChild(m16V);
+  const d16V = el("p", "muted-line", "Detects Pyth/Switchboard staleness+conf bypass, flash-loan sibling ordering, CEI post-CPI mutation, AMM spot/slippage, & PDA bump canonicalization. SARIF: ");
+  d16V.appendChild(el("code", "", `${v16Vuln.sarif_sha256.slice(0, 16)}...`));
+  c16V.appendChild(d16V);
+
+  const c16S = el("div", "fixture-card safe");
+  c16S.appendChild(el("h3", "", "fixtures/v16_defi_oracle_flashloan/safe_defi_vault"));
+  const m16S = el("div", "fixture-meta");
+  m16S.appendChild(el("span", "badge ok", `${v16Safe.total_findings} Findings (0 FP)`));
+  m16S.appendChild(el("span", "badge med", `${v16Safe.files_scanned} Rust files (${v16Safe.total_loc} LOC)`));
+  m16S.appendChild(el("span", "badge med", `LSP 3.17: ${v16Safe.lsp_diagnostics_count} diagnostics`));
+  c16S.appendChild(m16S);
+  const d16S = el("p", "muted-line", "Enforces publish_time+conf ratio, load_current_index_checked + repay_idx > current_idx, CEI lock, min_amount_out > 0 + TWAP, & stored canonical bump. SARIF: ");
+  d16S.appendChild(el("code", "", `${v16Safe.sarif_sha256.slice(0, 16)}...`));
+  c16S.appendChild(d16S);
+  s16Host.replaceChildren(c16V, c16S);
+
   const s15Host = document.getElementById("suite15FixturesGrid");
   const v15f = data.v15_multi_file_fixtures;
   const v15Vuln = v15f.vulnerable_idl_t22_vault;
@@ -319,7 +348,7 @@ function renderSuite15AndInterprocFixtures(data) {
   m15V.appendChild(el("span", "badge med", `${v15Vuln.files_scanned} Rust files + ${v15Vuln.anchor_idl_cross_check.idl_files_parsed} Anchor IDL`));
   m15V.appendChild(el("span", "badge med", `SARIF 2.1.0 (${v15Vuln.sarif_results_count}) + LSP 3.17 (${v15Vuln.lsp_diagnostics_count})`));
   c15V.appendChild(m15V);
-  const d15V = el("p", "muted-line", "Cross-checks idl/treasury_v15.json vs Rust #[derive(Accounts)], writable remaining_accounts, Token-2022 mint extensions, close revival, & sysvar::instructions. SARIF: ");
+  const d15V = el("p", "muted-line", "Preserved v1.5 cross-checks idl/treasury_v15.json vs Rust #[derive(Accounts)], writable remaining_accounts, Token-2022 mint extensions, close revival, & sysvar::instructions. SARIF: ");
   d15V.appendChild(el("code", "", `${v15Vuln.sarif_sha256.slice(0, 16)}...`));
   c15V.appendChild(d15V);
 
@@ -330,7 +359,7 @@ function renderSuite15AndInterprocFixtures(data) {
   m15S.appendChild(el("span", "badge med", `${v15Safe.files_scanned} Rust files + ${v15Safe.anchor_idl_cross_check.idl_files_parsed} Anchor IDL`));
   m15S.appendChild(el("span", "badge med", `LSP 3.17: ${v15Safe.lsp_diagnostics_count} diagnostics`));
   c15S.appendChild(m15S);
-  const d15S = el("p", "muted-line", "Exact IDL Signer/writable parity, readonly CPI guards, explicit PermanentDelegate/TransferHook/TransferFeeConfig rejection, CLOSED_ACCOUNT_DISCRIMINATOR wipe, & load_instruction_at_checked + program_id pin. SARIF: ");
+  const d15S = el("p", "muted-line", "Exact IDL Signer/writable parity, readonly CPI guards, explicit PermanentDelegate/TransferHook/TransferFeeConfig rejection, CLOSED_ACCOUNT_DISCRIMINATOR wipe, & load_instruction_at_checked. SARIF: ");
   d15S.appendChild(el("code", "", `${v15Safe.sarif_sha256.slice(0, 16)}...`));
   c15S.appendChild(d15S);
   s15Host.replaceChildren(c15V, c15S);
@@ -365,6 +394,63 @@ function renderSuite15AndInterprocFixtures(data) {
   cardSafe.appendChild(sDesc);
 
   host.replaceChildren(cardVuln, cardSafe);
+}
+
+function wireSarifDiffInspector(data) {
+  const btnLegacy = document.getElementById("btnDiffLegacy");
+  const btnRegress = document.getElementById("btnDiffRegress");
+  const btnFixed = document.getElementById("btnDiffFixed");
+  const btnJson = document.getElementById("btnDiffFmtJson");
+  const btnMd = document.getElementById("btnDiffFmtMd");
+  const badge = document.getElementById("sarifDiffMetaBadge");
+  const pre = document.getElementById("sarifDiffCode");
+
+  const samples = data.sarif_diff_pr_gate_samples;
+  const btns = [
+    ["legacy_debt", btnLegacy],
+    ["suite16_regression", btnRegress],
+    ["full_remediation", btnFixed],
+  ];
+
+  function render() {
+    const item = samples.find((s) => s.id === diffScenarioId) || samples[0];
+    for (const [id, btn] of btns) {
+      btn.className = id === item.id ? "action chip-active-v14" : "action sec";
+    }
+    btnJson.className = diffFormatMode === "JSON" ? "action chip-active-v14" : "action sec";
+    btnMd.className = diffFormatMode === "MARKDOWN" ? "action chip-active-v14" : "action sec";
+
+    const passed = item.exit_code === 0;
+    badge.className = passed ? "badge ok" : "badge crit";
+    badge.dataset.scenario = item.id;
+    badge.dataset.exitCode = String(item.exit_code);
+    badge.dataset.format = diffFormatMode;
+    badge.textContent = passed
+      ? `exit 0 (PASS) | new=${item.new_count} fixed=${item.fixed_count} unchanged=${item.unchanged_count} | ${item.wall_ms.toFixed(2)} ms | SHA ${item.diff_sha256.slice(0, 12)}...`
+      : `exit 1 (BLOCKED) | new=${item.new_count} (${item.gate_breaching_new_count} CRIT) | ${item.wall_ms.toFixed(2)} ms | SHA ${item.diff_sha256.slice(0, 12)}...`;
+
+    if (diffFormatMode === "JSON") {
+      pre.textContent = `$ ${item.command}\n\n${JSON.stringify(item.json_output, null, 2)}`;
+    } else {
+      pre.textContent = `$ ${item.command} --format markdown\n\n${item.markdown_output}`;
+    }
+  }
+
+  for (const [id, btn] of btns) {
+    btn.addEventListener("click", () => {
+      diffScenarioId = id;
+      render();
+    });
+  }
+  btnJson.addEventListener("click", () => {
+    diffFormatMode = "JSON";
+    render();
+  });
+  btnMd.addEventListener("click", () => {
+    diffFormatMode = "MARKDOWN";
+    render();
+  });
+  render();
 }
 
 function wireSarifLspInspector(data) {
@@ -425,7 +511,7 @@ function wireDiffLab(data) {
 
   function show(index) {
     const item = data.diff_lab[index] || data.diff_lab[0];
-    const badgeCls = item.rule.startsWith("SG-V15")
+    const badgeCls = item.rule.startsWith("SG-V16") || item.rule.startsWith("SG-V15")
       ? "badge suite14"
       : item.rule.startsWith("SG-V13")
         ? "badge suite13"
@@ -445,6 +531,7 @@ function wireRuleCatalog(data) {
   const catSelect = document.getElementById("catFilter");
   const sevSelect = document.getElementById("sevFilter");
   const searchInput = document.getElementById("ruleSearch");
+  const suite16Btn = document.getElementById("btnSuite16Only");
   const suite15Btn = document.getElementById("btnSuite15Only");
   const suite14Btn = document.getElementById("btnSuite14Only");
   const suite13Btn = document.getElementById("btnSuite13Only");
@@ -467,6 +554,9 @@ function wireRuleCatalog(data) {
     const cat = catSelect.value;
 
     const filtered = data.rules.filter((r) => {
+      if (suiteFilterMode === "SUITE16" && !r.id.startsWith("SG-V16-")) {
+        return false;
+      }
       if (suiteFilterMode === "SUITE15" && !r.id.startsWith("SG-V15-")) {
         return false;
       }
@@ -495,7 +585,10 @@ function wireRuleCatalog(data) {
 
       const tdId = document.createElement("td");
       tdId.appendChild(el("code", "", r.id));
-      if (r.id.startsWith("SG-V15-")) {
+      if (r.id.startsWith("SG-V16-")) {
+        tdId.appendChild(document.createTextNode(" "));
+        tdId.appendChild(el("span", "badge ok", "v1.6"));
+      } else if (r.id.startsWith("SG-V15-")) {
         tdId.appendChild(document.createTextNode(" "));
         tdId.appendChild(el("span", "badge suite14", "v1.5"));
       } else if (r.id.startsWith("SG-V14-")) {
@@ -531,6 +624,7 @@ function wireRuleCatalog(data) {
 
   function setSuiteFilter(mode) {
     suiteFilterMode = suiteFilterMode === mode ? "ALL" : mode;
+    suite16Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE16");
     suite15Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE15");
     suite14Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE14");
     suite13Btn.classList.toggle("chip-active", suiteFilterMode === "SUITE13");
@@ -540,6 +634,7 @@ function wireRuleCatalog(data) {
   searchInput.addEventListener("input", render);
   sevSelect.addEventListener("change", render);
   catSelect.addEventListener("change", render);
+  suite16Btn.addEventListener("click", () => setSuiteFilter("SUITE16"));
   suite15Btn.addEventListener("click", () => setSuiteFilter("SUITE15"));
   suite14Btn.addEventListener("click", () => setSuiteFilter("SUITE14"));
   suite13Btn.addEventListener("click", () => setSuiteFilter("SUITE13"));
@@ -596,6 +691,7 @@ function wireAttestationLab(data) {
 
   const filterButtons = [
     ["ALL", document.getElementById("attestFilterAll")],
+    ["v1.6", document.getElementById("attestFilterV16")],
     ["v1.5", document.getElementById("attestFilterV15")],
     ["v1.4", document.getElementById("attestFilterV14")],
     ["v1.3", document.getElementById("attestFilterV13")],
@@ -767,25 +863,26 @@ async function bootstrap() {
   cryptoBadge.className = "badge ok";
 
   try {
-    const resp = await fetch("./data/v15_benchmark_and_vectors.json", { cache: "no-store" });
+    const resp = await fetch("./data/v16_benchmark_and_vectors.json", { cache: "no-store" });
     if (!resp.ok) {
       throw new Error(`HTTP ${resp.status} loading telemetry JSON`);
     }
     DATA = await resp.json();
 
     renderKpis(DATA);
-    renderV14VsV15Chart(DATA);
+    renderV15VsV16Chart(DATA);
     renderNoiseCutChart(DATA);
     renderRepoTable(DATA);
     renderSealevelMatrix(DATA);
-    renderSuite15AndInterprocFixtures(DATA);
+    renderMultiFileFixtures(DATA);
+    wireSarifDiffInspector(DATA);
     wireSarifLspInspector(DATA);
     wireDiffLab(DATA);
     wireRuleCatalog(DATA);
     wireAttestationLab(DATA);
 
     statusText.textContent =
-      `Loaded SolGuard v${DATA.version} telemetry (${DATA.rules.length} rules / ${DATA.analyzer_suites} suites, ${DATA.repositories.length} OSS repos, 8 Drift IDLs, ${DATA.attestation_presets.length} pinned 140B SGATTEST presets) -- 0 external calls.`;
+      `Loaded SolGuard v${DATA.version} telemetry (${DATA.rules.length} rules / ${DATA.analyzer_suites} suites, ${DATA.repositories.length} OSS repos, 8 Drift IDLs, 3 --sarif-diff gates, ${DATA.attestation_presets.length} pinned 140B SGATTEST presets) -- 0 external calls.`;
     document.body.dataset.workbenchReady = "true";
   } catch (err) {
     statusBar.classList.add("error");
