@@ -1,5 +1,5 @@
-name: "SolGuard CLI v1.7.0 -- Solana Static Security Scanner, Suite 17 remaining_accounts & CPI Call-Graph Guard + SARIF Diff PR Gate"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (77 rules across 17 suites incl. Suite 17 remaining_accounts Owner/Signer/Writable & Multi-Hop CPI Privilege-Escalation Call-Graph, Token-2022 Transfer-Hook ExtraAccountMetas, Suite 16 DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Native SARIF v2.1.0 + Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v1.8.0 -- Solana Static Security Scanner, Suite 18 Token-2022 Extensions & Realloc Guard + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (82 rules across 18 suites incl. Suite 18 Token-2022 Dangerous Extensions & Realloc/Resize Safety, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 17 remaining_accounts & Multi-Hop CPI Call-Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -35,6 +35,10 @@ inputs:
     description: "Optional output file path for LSP 3.17 IDE diagnostics JSON (empty to skip)"
     required: false
     default: ""
+  patch-output:
+    description: "Optional output file path for deterministic RFC unified-diff autofix patch (--emit-patch, empty to skip)"
+    required: false
+    default: ""
   emit-attestation:
     description: "Emit deterministic 140-byte SGATTEST receipt JSON ('true' or 'false')"
     required: false
@@ -62,17 +66,20 @@ outputs:
   lsp-file:
     description: "Path to the generated LSP 3.17 diagnostics JSON (empty when lsp-output is unset)"
     value: ${{ steps.solguard-scan.outputs.lsp-file }}
+  patch-file:
+    description: "Path to the generated RFC unified-diff autofix patch (empty when patch-output is unset)"
+    value: ${{ steps.solguard-scan.outputs.patch-file }}
   attestation-file:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v17-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v18-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v1.7.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v1.8.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -90,10 +97,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v17-cli \
+          --bin solguard-v18-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v17-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v18-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -103,7 +110,7 @@ runs:
           printf 'cli-bin=%s\n' "${CLI_BIN}" >> "${GITHUB_OUTPUT}"
         fi
 
-    - name: Scan Solana workspace, run optional SARIF diff PR gate & emit SARIF + LSP + 140B attestation
+    - name: Scan Solana workspace, run optional SARIF diff PR gate & emit SARIF + fixes/patch + LSP + 140B attestation
       id: solguard-scan
       shell: bash
       env:
@@ -115,6 +122,7 @@ runs:
         INPUT_BASE_SARIF: ${{ inputs.base-sarif }}
         INPUT_SARIF_DIFF_OUTPUT: ${{ inputs.sarif-diff-output }}
         INPUT_LSP_OUTPUT: ${{ inputs.lsp-output }}
+        INPUT_PATCH_OUTPUT: ${{ inputs.patch-output }}
         INPUT_EMIT_ATTESTATION: ${{ inputs.emit-attestation }}
         INPUT_ATTESTATION_OUTPUT: ${{ inputs.attestation-output }}
         INPUT_PROGRAM_ID: ${{ inputs.program-id }}
@@ -224,6 +232,13 @@ runs:
           EMITTED_LSP="${INPUT_LSP_OUTPUT}"
         fi
 
+        EMITTED_PATCH=""
+        if [ -n "${INPUT_PATCH_OUTPUT}" ]; then
+          validate_safe_rel_path "patch-output" "${INPUT_PATCH_OUTPUT}"
+          ARGS+=(--emit-patch "${INPUT_PATCH_OUTPUT}")
+          EMITTED_PATCH="${INPUT_PATCH_OUTPUT}"
+        fi
+
         EMITTED_ATTEST=""
         if [ "${INPUT_EMIT_ATTESTATION}" = "true" ]; then
           validate_safe_rel_path "attestation-output" "${INPUT_ATTESTATION_OUTPUT}"
@@ -245,7 +260,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v17-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v18-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 
@@ -266,6 +281,7 @@ runs:
           printf 'sarif-file=%s\n' "${INPUT_SARIF_OUTPUT}" >> "${GITHUB_OUTPUT}"
           printf 'sarif-diff-file=%s\n' "${EMITTED_DIFF}" >> "${GITHUB_OUTPUT}"
           printf 'lsp-file=%s\n' "${EMITTED_LSP}" >> "${GITHUB_OUTPUT}"
+          printf 'patch-file=%s\n' "${EMITTED_PATCH}" >> "${GITHUB_OUTPUT}"
           printf 'attestation-file=%s\n' "${EMITTED_ATTEST}" >> "${GITHUB_OUTPUT}"
           printf 'exit-code=%s\n' "${SCAN_RC}" >> "${GITHUB_OUTPUT}"
         fi

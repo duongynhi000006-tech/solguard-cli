@@ -16,9 +16,9 @@ use crate::v15_idl_token2022_analyzer::{parse_json, JsonValue};
 use crate::{sha256_bytes, to_hex_lower};
 use std::collections::BTreeMap;
 
-pub const SARIF_DIFF_SCHEMA_VERSION: &str = "solguard.sarif-diff.v1.7.0";
+pub const SARIF_DIFF_SCHEMA_VERSION: &str = "solguard.sarif-diff.v1.8.0";
 pub const SARIF_DIFF_TOOL_NAME: &str = "SolGuard-CLI";
-pub const SARIF_DIFF_TOOL_VERSION: &str = "1.7.0";
+pub const SARIF_DIFF_TOOL_VERSION: &str = "1.8.0";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DiffFailOn {

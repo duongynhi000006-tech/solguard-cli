@@ -1,0 +1,1332 @@
+// SPDX-License-Identifier: Apache-2.0
+#![forbid(unsafe_code)]
+//! Machine-Applicable OASIS SARIF v2.1.0 `results[].fixes[]` & `--emit-patch` Deterministic
+//! RFC Unified-Diff Remediation Engine (`SolGuard CLI v1.8.0`).
+//!
+//! Synthesizes line-exact, machine-applicable OASIS SARIF 2.1.0 `fix` objects (directly
+//! consumable by GitHub Code Scanning and VS Code SARIF Viewer) AND standard `git apply` /
+//! `patch -p1` unified-diff hunks for high-confidence Solana vulnerabilities:
+//!   - Missing Signer (`SG-SLV-001`, `SG-CPI-002`, `SG-V13-002`, `SG-V14-002`)
+//!   - Missing Owner (`SG-SLV-003`, `SG-PDA-003`, `SG-V17-001`)
+//!   - Unchecked Arithmetic / Rounding / Slippage (`SG-VLT-002`, `SG-PRG-001`, `SG-PRG-002`, `SG-V16-004`, `SG-RCB-001`)
+//!   - Token-2022 `TransferFee` Balance-Delta (`SG-V18-002`, `SG-T22-004`)
+//!   - Token-2022 Dangerous Extensions & Transfer-Hook Guards (`SG-V18-001`, `SG-V18-003`, `SG-V18-004`, `SG-T22-001`, `SG-T22-002`, `SG-T22-005`, `SG-V15-003`, `SG-V17-005`)
+//!   - Account `realloc` / `resize` Zero-Init & Rent-Exemption (`SG-V18-005`, `SG-MEM-001`)
+//!   - Arbitrary CPI Target, Missing Reload, Unverified Sysvar & `remaining_accounts` Guards (`SG-CPI-001`, `SG-CPI-004`, `SG-SLV-008`, `SG-V17-002`, `SG-V17-003`)
+//!
+//! Zero external crates, zero `unsafe`, zero floating-point arithmetic, Pure-ASCII LF output.
+
+use crate::solana_ir::{Finding, Severity};
+use crate::{sha256_bytes, to_hex_lower};
+use std::collections::BTreeMap;
+
+pub const UNIFIED_DIFF_CONTEXT_LINES: usize = 3;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SarifRegion {
+    pub start_line: usize,
+    pub start_column: usize,
+    pub end_line: usize,
+    pub end_column: usize,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SarifReplacement {
+    pub deleted_region: SarifRegion,
+    pub inserted_text: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SarifArtifactChange {
+    pub artifact_uri: String,
+    pub replacements: Vec<SarifReplacement>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SarifFix {
+    pub description: String,
+    pub artifact_changes: Vec<SarifArtifactChange>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PatchEmissionReport {
+    pub files_patched: usize,
+    pub hunks_emitted: usize,
+    pub fixes_applied: usize,
+    pub fixes_skipped_overlap: usize,
+    pub unified_diff: String,
+    pub diff_sha256: String,
+}
+
+fn leading_indent(line: &str) -> String {
+    let mut out = String::new();
+    for ch in line.chars() {
+        if ch == ' ' || ch == '\t' {
+            out.push(ch);
+        } else {
+            break;
+        }
+    }
+    out
+}
+
+fn sanitize_ascii_line(line: &str) -> String {
+    line.chars()
+        .filter(|c| *c != '\r' && *c != '\n')
+        .map(|c| if c.is_ascii() { c } else { '?' })
+        .collect()
+}
+
+fn full_line_region(line_no: usize, orig_line: &str) -> SarifRegion {
+    let ln = if line_no == 0 { 1 } else { line_no };
+    let end_col = orig_line.chars().count().saturating_add(1).max(2);
+    SarifRegion {
+        start_line: ln,
+        start_column: 1,
+        end_line: ln,
+        end_column: end_col,
+    }
+}
+
+fn make_single_line_fix(
+    file_uri: &str,
+    line_no: usize,
+    orig_line: &str,
+    description: String,
+    inserted_text: String,
+) -> SarifFix {
+    SarifFix {
+        description,
+        artifact_changes: vec![SarifArtifactChange {
+            artifact_uri: file_uri.to_string(),
+            replacements: vec![SarifReplacement {
+                deleted_region: full_line_region(line_no, orig_line),
+                inserted_text,
+            }],
+        }],
+    }
+}
+
+fn infer_iter_var(raw_lines: &[&str], line_no: usize) -> String {
+    let start = line_no.saturating_sub(6);
+    let end = line_no.min(raw_lines.len());
+    for ln in raw_lines[start..end].iter().rev() {
+        let trimmed = ln.trim();
+        if let Some(rest) = trimmed.strip_prefix("for ") {
+            if let Some(var) = rest.split_whitespace().next() {
+                let clean = var.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '_');
+                if !clean.is_empty() && clean != "_" {
+                    return clean.to_string();
+                }
+            }
+        }
+    }
+    "acc".to_string()
+}
+
+fn infer_account_ident(orig_line: &str, fallback: &str) -> String {
+    if let Some(pos) = orig_line.find(".resize(") {
+        let before = orig_line[..pos].trim_end();
+        let ident: String = before
+            .chars()
+            .rev()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
+            .collect::<String>()
+            .chars()
+            .rev()
+            .collect();
+        if !ident.is_empty() {
+            return ident;
+        }
+    }
+    if let Some(pos) = orig_line.find(".realloc(") {
+        let before = orig_line[..pos].trim_end();
+        let ident: String = before
+            .chars()
+            .rev()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
+            .collect::<String>()
+            .chars()
+            .rev()
+            .collect();
+        if !ident.is_empty() {
+            return ident;
+        }
+    }
+    fallback.to_string()
+}
+
+fn rewrite_compound_checked_math(orig_line: &str) -> Option<String> {
+    let indent = leading_indent(orig_line);
+    let trimmed = orig_line.trim();
+    if let Some(idx) = trimmed.find(" += ") {
+        let lhs = trimmed[..idx].trim();
+        let rhs = trimmed[idx + 4..].trim().trim_end_matches(';').trim();
+        if !lhs.is_empty() && !rhs.is_empty() && !lhs.starts_with('*') {
+            return Some(format!(
+                "{}{} = {}.checked_add({}).ok_or(ProgramError::ArithmeticOverflow)?;",
+                indent, lhs, lhs, rhs
+            ));
+        }
+    }
+    if let Some(idx) = trimmed.find(" -= ") {
+        let lhs = trimmed[..idx].trim();
+        let rhs = trimmed[idx + 4..].trim().trim_end_matches(';').trim();
+        if !lhs.is_empty() && !rhs.is_empty() && !lhs.starts_with('*') {
+            return Some(format!(
+                "{}{} = {}.checked_sub({}).ok_or(ProgramError::ArithmeticOverflow)?;",
+                indent, lhs, lhs, rhs
+            ));
+        }
+    }
+    None
+}
+
+fn find_line_in_window(raw_lines: &[&str], center_line: usize, needle: &str) -> Option<(usize, String)> {
+    let start = center_line.saturating_sub(1);
+    let end = (center_line + 14).min(raw_lines.len());
+    for idx in start..end {
+        if raw_lines[idx].contains(needle) {
+            return Some((idx + 1, sanitize_ascii_line(raw_lines[idx])));
+        }
+    }
+    None
+}
+
+/// Synthesizes an OASIS SARIF 2.1.0 machine-applicable `SarifFix` for a single finding when
+/// a deterministic, high-confidence remediation exists for the exact source line.
+pub fn synthesize_fix_for_finding(
+    finding: &Finding,
+    raw_lines: &[&str],
+) -> Option<SarifFix> {
+    if raw_lines.is_empty() || finding.line == 0 || finding.line > raw_lines.len() {
+        return None;
+    }
+    let orig_line = sanitize_ascii_line(raw_lines[finding.line - 1]);
+    if orig_line.trim().is_empty() {
+        return None;
+    }
+    let indent = leading_indent(&orig_line);
+
+    match finding.rule_id {
+        // --------------------------------------------------------------------
+        // 1. Missing Signer (SG-SLV-001, SG-CPI-002, SG-V13-002, SG-V14-002)
+        // --------------------------------------------------------------------
+        "SG-SLV-001" | "SG-CPI-002" | "SG-V13-002" | "SG-V14-002" => {
+            if orig_line.contains("AccountInfo<'info>") {
+                let replaced = orig_line.replacen("AccountInfo<'info>", "Signer<'info>", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Enforce Anchor `Signer<'info>` constraint on `{}` to prevent unauthorized invocation ({}).",
+                        finding.symbol, finding.rule_id
+                    ),
+                    replaced,
+                ));
+            }
+            if orig_line.contains("UncheckedAccount<'info>") {
+                let replaced = orig_line.replacen("UncheckedAccount<'info>", "Signer<'info>", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Replace `UncheckedAccount<'info>` with `Signer<'info>` on `{}` ({}).",
+                        finding.symbol, finding.rule_id
+                    ),
+                    replaced,
+                ));
+            }
+            // Pinocchio or native body line: inject runtime `is_signer` guard before the sink
+            if orig_line.trim_start().starts_with("pub fn ") || orig_line.trim_start().starts_with("fn ") {
+                if let Some((ln, body_line)) = find_line_in_window(raw_lines, finding.line + 1, "CpiContext::new_with_signer")
+                    .or_else(|| find_line_in_window(raw_lines, finding.line + 1, "invoke_signed"))
+                    .or_else(|| find_line_in_window(raw_lines, finding.line + 1, "borrow_mut_lamports"))
+                {
+                    let bi = leading_indent(&body_line);
+                    let guard = if finding.rule_id == "SG-V13-002" {
+                        format!(
+                            "{}if !authority.is_signer() || !vault.is_owned_by(program_id) {{ return Err(ProgramError::MissingRequiredSignature.into()); }}\n{}",
+                            bi, body_line
+                        )
+                    } else {
+                        format!(
+                            "{}require!(ctx.accounts.authority.is_signer, ProgramError::MissingRequiredSignature);\n{}",
+                            bi, body_line
+                        )
+                    };
+                    return Some(make_single_line_fix(
+                        &finding.file_uri,
+                        ln,
+                        &body_line,
+                        format!(
+                            "Insert mandatory signer verification prior to privileged operation in `{}` ({}).",
+                            finding.symbol, finding.rule_id
+                        ),
+                        guard,
+                    ));
+                }
+                return None;
+            }
+            let guard = if finding.rule_id == "SG-V13-002" {
+                format!(
+                    "{}if !authority.is_signer() || !vault.is_owned_by(program_id) {{ return Err(ProgramError::MissingRequiredSignature.into()); }}\n{}",
+                    indent, orig_line
+                )
+            } else {
+                format!(
+                    "{}if !authority.is_signer {{ return Err(ProgramError::MissingRequiredSignature.into()); }}\n{}",
+                    indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Insert fail-closed `is_signer` authorization guard before `{}` ({}).",
+                    finding.symbol, finding.rule_id
+                ),
+                guard,
+            ))
+        }
+
+        // --------------------------------------------------------------------
+        // 2. Missing Owner Check (SG-SLV-003, SG-PDA-003, SG-V17-001)
+        // --------------------------------------------------------------------
+        "SG-SLV-003" | "SG-PDA-003" | "SG-V17-001" => {
+            if orig_line.contains("UncheckedAccount<'info>") || orig_line.contains("AccountInfo<'info>") {
+                let inserted = format!(
+                    "{}#[account(owner = crate::ID)]\n{}",
+                    indent, orig_line
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Pin expected program owner via `#[account(owner = crate::ID)]` on `{}` ({}).",
+                        finding.symbol, finding.rule_id
+                    ),
+                    inserted,
+                ));
+            }
+            let acc_var = if finding.rule_id == "SG-V17-001" {
+                infer_iter_var(raw_lines, finding.line)
+            } else {
+                "account".to_string()
+            };
+            let inserted = format!(
+                "{}require_keys_eq!(*{}.owner, *ctx.program_id);\n{}",
+                indent, acc_var, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Verify `{}.owner == ctx.program_id` prior to deserializing raw account data ({}).",
+                    acc_var, finding.rule_id
+                ),
+                inserted,
+            ))
+        }
+
+        // --------------------------------------------------------------------
+        // 3. Unchecked Arithmetic / Rounding / Slippage
+        // --------------------------------------------------------------------
+        "SG-VLT-002" => {
+            if let Some((ln, div_line)) = find_line_in_window(raw_lines, finding.line, ".checked_div(") {
+                let replaced = div_line.replacen(".checked_div(", ".div_ceil(", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    ln,
+                    &div_line,
+                    format!(
+                        "Use protocol-favorable ceiling division `.div_ceil(...)` in `{}` (SG-VLT-002).",
+                        finding.symbol
+                    ),
+                    replaced,
+                ));
+            }
+            if let Some((ln, ceil_line)) = find_line_in_window(raw_lines, finding.line, ".div_ceil(") {
+                let replaced = ceil_line.replacen(".div_ceil(", ".checked_div(", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    ln,
+                    &ceil_line,
+                    format!(
+                        "Use protocol-favorable floor division `.checked_div(...)` for user payout in `{}` (SG-VLT-002).",
+                        finding.symbol
+                    ),
+                    replaced,
+                ));
+            }
+            None
+        }
+        "SG-PRG-001" => {
+            if let Some((ln, f_line)) = find_line_in_window(raw_lines, finding.line, "funding_rate") {
+                let bi = leading_indent(&f_line);
+                let inserted = format!(
+                    "{}\n{}let funding_rate = funding_rate.clamp(-MAX_FUNDING_RATE_BPS, MAX_FUNDING_RATE_BPS);",
+                    f_line, bi
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    ln,
+                    &f_line,
+                    format!(
+                        "Clamp per-interval `funding_rate` within `[-MAX_FUNDING_RATE_BPS, MAX_FUNDING_RATE_BPS]` in `{}` (SG-PRG-001).",
+                        finding.symbol
+                    ),
+                    inserted,
+                ));
+            }
+            None
+        }
+        "SG-PRG-002" | "SG-V16-004" => {
+            if orig_line.contains("min_amount_out: 0") {
+                let replaced = orig_line.replacen("min_amount_out: 0", "min_amount_out", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Replace hardcoded zero `min_amount_out: 0` with caller-validated slippage floor in `{}` ({}).",
+                        finding.symbol, finding.rule_id
+                    ),
+                    replaced,
+                ));
+            }
+            if orig_line.trim_start().starts_with("pub fn ") || orig_line.trim_start().starts_with("fn ") {
+                if let Some((ln, body_line)) = find_line_in_window(raw_lines, finding.line + 1, "amount_out") {
+                    let bi = leading_indent(&body_line);
+                    let inserted = format!(
+                        "{}require!(min_amount_out > 0, ProgramError::InvalidArgument);\n{}",
+                        bi, body_line
+                    );
+                    return Some(make_single_line_fix(
+                        &finding.file_uri,
+                        ln,
+                        &body_line,
+                        format!(
+                            "Enforce positive `min_amount_out > 0` slippage floor in `{}` ({}).",
+                            finding.symbol, finding.rule_id
+                        ),
+                        inserted,
+                    ));
+                }
+                return None;
+            }
+            let inserted = format!(
+                "{}require!(min_amount_out > 0 && amount_out >= min_amount_out, ProgramError::InvalidArgument);\n{}",
+                indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce positive slippage floor `min_amount_out > 0` before executing swap in `{}` ({}).",
+                    finding.symbol, finding.rule_id
+                ),
+                inserted,
+            ))
+        }
+        "SG-RCB-001" => {
+            if let Some(checked) = rewrite_compound_checked_math(&orig_line) {
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Replace unchecked arithmetic with overflow-safe `checked_*` scaling in `{}` (SG-RCB-001).",
+                        finding.symbol
+                    ),
+                    checked,
+                ));
+            }
+            None
+        }
+
+        // --------------------------------------------------------------------
+        // 4. Token-2022 TransferFee Actual-Received Balance-Delta
+        // --------------------------------------------------------------------
+        "SG-V18-002" | "SG-T22-004" => {
+            if orig_line.contains("checked_add(amount)") {
+                let replaced = orig_line.replacen("checked_add(amount)", "checked_add(actual_received)", 1);
+                let inserted = format!(
+                    "{}ctx.accounts.vault_ata.reload()?;\n{}let actual_received = ctx.accounts.vault_ata.amount.checked_sub(balance_before).ok_or(ProgramError::ArithmeticOverflow)?;\n{}",
+                    indent, indent, replaced
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Reload vault token account and credit post-fee `actual_received = balance_after - balance_before` instead of raw `amount` ({}).",
+                        finding.rule_id
+                    ),
+                    inserted,
+                ));
+            }
+            if orig_line.contains("saturating_add(amount)") {
+                let replaced = orig_line.replacen("saturating_add(amount)", "checked_add(actual_received).ok_or(ProgramError::ArithmeticOverflow)?", 1);
+                let inserted = format!(
+                    "{}ctx.accounts.vault_ata.reload()?;\n{}let actual_received = ctx.accounts.vault_ata.amount.checked_sub(balance_before).ok_or(ProgramError::ArithmeticOverflow)?;\n{}",
+                    indent, indent, replaced
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Credit post-fee balance delta `actual_received` with checked arithmetic instead of nominal `amount` ({}).",
+                        finding.rule_id
+                    ),
+                    inserted,
+                ));
+            }
+            if orig_line.contains("+= amount") {
+                let lhs = orig_line
+                    .split("+= amount")
+                    .next()
+                    .unwrap_or("")
+                    .trim();
+                let inserted = format!(
+                    "{}ctx.accounts.vault_ata.reload()?;\n{}let actual_received = ctx.accounts.vault_ata.amount.checked_sub(balance_before).ok_or(ProgramError::ArithmeticOverflow)?;\n{}{} = {}.checked_add(actual_received).ok_or(ProgramError::ArithmeticOverflow)?;",
+                    indent, indent, indent, lhs, lhs
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Replace nominal `+= amount` with post-reload balance-delta `checked_add(actual_received)` ({}).",
+                        finding.rule_id
+                    ),
+                    inserted,
+                ));
+            }
+            if orig_line.contains("balance_after") || orig_line.contains("post_balance") {
+                let inserted = format!(
+                    "{}ctx.accounts.vault_ata.reload()?;\n{}",
+                    indent, orig_line
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    format!(
+                        "Reload token account prior to reading `balance_after` so `TransferFeeConfig` delta reflects post-CPI state ({}).",
+                        finding.rule_id
+                    ),
+                    inserted,
+                ));
+            }
+            let inserted = format!(
+                "{}let balance_before = ctx.accounts.vault_ata.amount;\n{}\n{}ctx.accounts.vault_ata.reload()?;\n{}let actual_received = ctx.accounts.vault_ata.amount.checked_sub(balance_before).ok_or(ProgramError::ArithmeticOverflow)?;",
+                indent, orig_line, indent, indent
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Measure post-transfer balance delta (`balance_after - balance_before` after `.reload()?`) around Token-2022 transfer ({}).",
+                    finding.rule_id
+                ),
+                inserted,
+            ))
+        }
+
+        // --------------------------------------------------------------------
+        // 5. Token-2022 Dangerous Extensions & TransferHook Guards
+        // --------------------------------------------------------------------
+        "SG-V18-001" => {
+            if orig_line.contains("ExtensionType::PermanentDelegate => Ok(())") {
+                let replaced = orig_line.replacen(
+                    "ExtensionType::PermanentDelegate => Ok(())",
+                    "ExtensionType::PermanentDelegate => Err(ProgramError::InvalidAccountData.into())",
+                    1,
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Reject Token-2022 `ExtensionType::PermanentDelegate` instead of returning `Ok(())` (SG-V18-001).".to_string(),
+                    replaced,
+                ));
+            }
+            if orig_line.contains("ExtensionType::DefaultAccountState => Ok(())") {
+                let replaced = orig_line.replacen(
+                    "ExtensionType::DefaultAccountState => Ok(())",
+                    "ExtensionType::DefaultAccountState => Err(ProgramError::InvalidAccountData.into())",
+                    1,
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Reject Token-2022 `ExtensionType::DefaultAccountState` (Frozen) instead of returning `Ok(())` (SG-V18-001).".to_string(),
+                    replaced,
+                ));
+            }
+            let inserted = format!(
+                "{}\n{}if let Ok(pd) = mint.get_extension::<PermanentDelegate>() {{ require!(Option::<Pubkey>::from(pd.delegate).is_none(), ProgramError::InvalidAccountData); }}\n{}if let Ok(das) = mint.get_extension::<DefaultAccountState>() {{ require!(das.state != AccountState::Frozen as u8, ProgramError::InvalidAccountData); }}",
+                orig_line, indent, indent
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                "Enforce rejection of `PermanentDelegate` and `DefaultAccountState::Frozen` on Token-2022 mint (SG-V18-001).".to_string(),
+                inserted,
+            ))
+        }
+        "SG-V18-003" => {
+            let inserted = format!(
+                "{}\n{}require!(mint.get_extension::<MintCloseAuthority>().is_err(), ProgramError::InvalidAccountData);\n{}require!(mint.get_extension::<ConfidentialTransferMint>().is_err(), ProgramError::InvalidAccountData);",
+                orig_line, indent, indent
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                "Reject `MintCloseAuthority` and `ConfidentialTransferMint` extensions before collateral/LP accounting (SG-V18-003).".to_string(),
+                inserted,
+            ))
+        }
+        "SG-V18-004" => {
+            if orig_line.contains("TransferHookAccount") {
+                let inserted = format!(
+                    "{}\n{}require!(bool::from(ext.transferring), ProgramError::InvalidAccountData);",
+                    orig_line, indent
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Assert `bool::from(ext.transferring)` in Transfer-Hook callback to block direct spoofed calls (SG-V18-004).".to_string(),
+                    inserted,
+                ));
+            }
+            let inserted = format!(
+                "{}require!(!vault.reentrancy_locked, ProgramError::InvalidAccountData);\n{}vault.reentrancy_locked = true;\n{}require_keys_eq!(*hook_program.key, transfer_hook::get_program_id(&mint));\n{}ExtraAccountMetaList::check_account_infos::<ExecuteInstruction>(&extra_accounts)?;\n{}",
+                indent, indent, indent, indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                "Verify `transfer_hook::get_program_id`, validate `ExtraAccountMetaList`, and enforce `reentrancy_locked` guard before Transfer-Hook CPI (SG-V18-004).".to_string(),
+                inserted,
+            ))
+        }
+        "SG-T22-001" | "SG-T22-002" | "SG-T22-005" | "SG-V15-003" => {
+            let inserted = format!(
+                "{}require!(mint.get_extension::<PermanentDelegate>().is_err() && mint.get_extension::<TransferHook>().is_err(), ProgramError::InvalidAccountData);\n{}",
+                indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Reject unsafe Token-2022 `PermanentDelegate` and `TransferHook` mint extensions ({}).",
+                    finding.rule_id
+                ),
+                inserted,
+            ))
+        }
+        "SG-V17-005" => {
+            let inserted = format!(
+                "{}let (expected_metas, _) = Pubkey::find_program_address(&[b\"extra-account-metas\", mint.key().as_ref()], &hook_program_id);\n{}require_keys_eq!(extra_account_metas.key(), expected_metas);\n{}",
+                indent, indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                "Derive and pin canonical `[b\"extra-account-metas\", mint.key()]` PDA before trusting hook extra accounts (SG-V17-005).".to_string(),
+                inserted,
+            ))
+        }
+
+        // --------------------------------------------------------------------
+        // 6. Account `realloc` / `resize` Zero-Init & Rent-Exemption
+        // --------------------------------------------------------------------
+        "SG-MEM-001" => {
+            // Check current line AND preceding 1..=4 attribute lines (Anchor `#[account(..., realloc::zero = false)]` sits above the field line)
+            let win_start = finding.line.saturating_sub(5);
+            let win_end = finding.line.min(raw_lines.len());
+            for idx in (win_start..win_end).rev() {
+                let candidate = sanitize_ascii_line(raw_lines[idx]);
+                if candidate.contains("realloc::zero = false") {
+                    let replaced = candidate.replacen("realloc::zero = false", "realloc::zero = true", 1);
+                    return Some(make_single_line_fix(
+                        &finding.file_uri,
+                        idx + 1,
+                        &candidate,
+                        "Enable Anchor `realloc::zero = true` to zero-initialize expanded account memory (SG-MEM-001).".to_string(),
+                        replaced,
+                    ));
+                }
+                if candidate.contains("realloc::zero=false") {
+                    let replaced = candidate.replacen("realloc::zero=false", "realloc::zero=true", 1);
+                    return Some(make_single_line_fix(
+                        &finding.file_uri,
+                        idx + 1,
+                        &candidate,
+                        "Enable Anchor `realloc::zero=true` to zero-initialize expanded account memory (SG-MEM-001).".to_string(),
+                        replaced,
+                    ));
+                }
+            }
+            if orig_line.contains(".realloc(") {
+                let acct = infer_account_ident(&orig_line, "acc");
+                let fixed_call = orig_line.replacen(", false)", ", true)", 1);
+                let inserted = format!(
+                    "{}let min_rent = Rent::get()?.minimum_balance(new_len);\n{}require!({}.lamports() >= min_rent, ProgramError::AccountNotRentExempt);\n{}",
+                    indent, indent, acct, fixed_call
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Enforce `Rent::get()?.minimum_balance(new_len)` and `zero_init = true` on `.realloc()` (SG-MEM-001).".to_string(),
+                    inserted,
+                ));
+            }
+            None
+        }
+        "SG-V18-005" => {
+            let acct = infer_account_ident(&orig_line, "account");
+            if orig_line.contains(".resize(") {
+                let inserted = format!(
+                    "{}require!(new_len.saturating_sub({}.data_len()) <= MAX_PERMITTED_DATA_INCREASE, ProgramError::InvalidRealloc);\n{}let min_rent = Rent::get()?.minimum_balance(new_len);\n{}require!({}.lamports() >= min_rent, ProgramError::AccountNotRentExempt);\n{}",
+                    indent, acct, indent, indent, acct, orig_line
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Enforce `MAX_PERMITTED_DATA_INCREASE` bound and `Rent::get()?.minimum_balance(new_len)` rent floor before `.resize()` (SG-V18-005).".to_string(),
+                    inserted,
+                ));
+            }
+            if orig_line.contains(".realloc(") {
+                let inserted = format!(
+                    "{}{{ let mut data = {}.try_borrow_mut_data()?; if new_len < data.len() {{ data[new_len..].fill(0); }} }}\n{}",
+                    indent, acct, orig_line
+                );
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Zero truncated tail bytes (`data[new_len..].fill(0)`) prior to shrinking `.realloc()` and refunding excess lamports (SG-V18-005).".to_string(),
+                    inserted,
+                ));
+            }
+            None
+        }
+
+        // --------------------------------------------------------------------
+        // 7. Arbitrary CPI Target, Missing Reload, Unverified Sysvar, Remaining Mut
+        // --------------------------------------------------------------------
+        "SG-CPI-001" => {
+            if orig_line.contains("UncheckedAccount<'info>") {
+                let replaced = orig_line.replacen("UncheckedAccount<'info>", "Program<'info, ExpectedProgram>", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Replace `UncheckedAccount<'info>` CPI target with typed `Program<'info, ExpectedProgram>` (SG-CPI-001).".to_string(),
+                    replaced,
+                ));
+            }
+            if orig_line.contains("AccountInfo<'info>") {
+                let replaced = orig_line.replacen("AccountInfo<'info>", "Program<'info, ExpectedProgram>", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Replace raw `AccountInfo<'info>` CPI target with typed `Program<'info, ExpectedProgram>` (SG-CPI-001).".to_string(),
+                    replaced,
+                ));
+            }
+            let inserted = format!(
+                "{}require_keys_eq!(*program.key, EXPECTED_PROGRAM_ID);\n{}",
+                indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                "Pin CPI target program key against `EXPECTED_PROGRAM_ID` before invoking (SG-CPI-001).".to_string(),
+                inserted,
+            ))
+        }
+        "SG-CPI-004" => {
+            let inserted = format!(
+                "{}ctx.accounts.vault_ata.reload()?;\n{}",
+                indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                "Reload deserialized Anchor account via `.reload()?` after CPI mutation before reading balance (SG-CPI-004).".to_string(),
+                inserted,
+            ))
+        }
+        "SG-SLV-008" => {
+            if orig_line.contains("AccountInfo<'info>") {
+                let replaced = orig_line.replacen("AccountInfo<'info>", "Sysvar<'info, Rent>", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Bind sysvar account with typed Anchor `Sysvar<'info, ...>` instead of raw `AccountInfo` (SG-SLV-008).".to_string(),
+                    replaced,
+                ));
+            }
+            if orig_line.contains("UncheckedAccount<'info>") {
+                let replaced = orig_line.replacen("UncheckedAccount<'info>", "Sysvar<'info, Rent>", 1);
+                return Some(make_single_line_fix(
+                    &finding.file_uri,
+                    finding.line,
+                    &orig_line,
+                    "Bind sysvar account with typed Anchor `Sysvar<'info, ...>` instead of `UncheckedAccount` (SG-SLV-008).".to_string(),
+                    replaced,
+                ));
+            }
+            None
+        }
+        "SG-V17-002" => {
+            let acc_var = infer_iter_var(raw_lines, finding.line);
+            let inserted = format!(
+                "{}require!({}.is_writable, ProgramError::InvalidAccountData);\n{}require!(seen_keys.insert({}.key()), ProgramError::InvalidArgument);\n{}",
+                indent, acc_var, indent, acc_var, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Verify `{}.is_writable` and deduplicate keys via `seen_keys.insert(...)` prior to mutable borrow (SG-V17-002).",
+                    acc_var
+                ),
+                inserted,
+            ))
+        }
+        "SG-V17-003" => {
+            let inserted = format!(
+                "{}require_keys_eq!(*callee.key, ALLOWED_CPI_PROGRAM);\n{}",
+                indent, orig_line
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                "Pin dynamic CPI target extracted from `remaining_accounts` against `ALLOWED_CPI_PROGRAM` (SG-V17-003).".to_string(),
+                inserted,
+            ))
+        }
+        _ => None,
+    }
+}
+
+/// Builds a deterministic map `finding.fingerprint_sha256 -> Vec<SarifFix>` for all findings
+/// whose source file is available in `sources_by_uri`.
+pub fn build_sarif_fixes_map(
+    sources_by_uri: &BTreeMap<String, String>,
+    findings: &[Finding],
+) -> BTreeMap<String, Vec<SarifFix>> {
+    let mut lines_cache: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (uri, src) in sources_by_uri {
+        lines_cache.insert(uri.as_str(), src.lines().collect());
+    }
+    let mut out: BTreeMap<String, Vec<SarifFix>> = BTreeMap::new();
+    for f in findings {
+        if let Some(raw_lines) = lines_cache.get(f.file_uri.as_str()) {
+            if let Some(fix) = synthesize_fix_for_finding(f, raw_lines) {
+                out.entry(f.fingerprint_sha256.clone()).or_default().push(fix);
+            }
+        }
+    }
+    out
+}
+
+#[derive(Clone, Debug)]
+struct PlannedLineEdit {
+    new_lines: Vec<String>,
+}
+
+fn severity_rank(s: Severity) -> u8 {
+    match s {
+        Severity::Critical => 0,
+        Severity::High => 1,
+        Severity::Medium => 2,
+        Severity::Low => 3,
+    }
+}
+
+/// Applies non-overlapping single-line `SarifFix` replacements to `source` in-memory,
+/// returning the patched source text and `(applied_count, skipped_overlap_count)`.
+pub fn apply_sarif_fixes_to_source(
+    source: &str,
+    fixes: &[SarifFix],
+) -> Result<(String, usize, usize), String> {
+    let orig_lines: Vec<String> = source.lines().map(sanitize_ascii_line).collect();
+    let trailing_nl = source.ends_with('\n');
+    let mut line_edits: BTreeMap<usize, Vec<String>> = BTreeMap::new();
+    let mut applied = 0usize;
+    let mut skipped = 0usize;
+
+    for fix in fixes {
+        for ac in &fix.artifact_changes {
+            for rep in &ac.replacements {
+                let sl = rep.deleted_region.start_line;
+                let el = rep.deleted_region.end_line;
+                if sl == 0 || sl != el || sl > orig_lines.len() {
+                    return Err(format!(
+                        "Unsupported or out-of-bounds SARIF replacement region {}..={} (total lines={})",
+                        sl,
+                        el,
+                        orig_lines.len()
+                    ));
+                }
+                if line_edits.contains_key(&sl) {
+                    skipped += 1;
+                    continue;
+                }
+                let repl_lines: Vec<String> =
+                    rep.inserted_text.split('\n').map(sanitize_ascii_line).collect();
+                line_edits.insert(sl, repl_lines);
+                applied += 1;
+            }
+        }
+    }
+
+    let mut out_lines: Vec<String> = Vec::with_capacity(orig_lines.len() + applied * 2);
+    for (idx, line) in orig_lines.iter().enumerate() {
+        let ln = idx + 1;
+        if let Some(repl) = line_edits.get(&ln) {
+            out_lines.extend(repl.iter().cloned());
+        } else {
+            out_lines.push(line.clone());
+        }
+    }
+
+    let mut result = out_lines.join("\n");
+    if trailing_nl && !out_lines.is_empty() {
+        result.push('\n');
+    }
+    Ok((result, applied, skipped))
+}
+
+fn emit_file_unified_diff(
+    file_uri: &str,
+    orig_lines: &[String],
+    line_edits: &BTreeMap<usize, PlannedLineEdit>,
+) -> (String, usize) {
+    if line_edits.is_empty() || orig_lines.is_empty() {
+        return (String::new(), 0);
+    }
+
+    // Group sorted 1-based edited lines into contiguous unified-diff hunk spans
+    let edit_lines: Vec<usize> = line_edits.keys().copied().collect();
+    let mut groups: Vec<(usize, usize)> = Vec::new();
+    for ln in edit_lines {
+        let win_start = ln.saturating_sub(UNIFIED_DIFF_CONTEXT_LINES).max(1);
+        let win_end = (ln + UNIFIED_DIFF_CONTEXT_LINES).min(orig_lines.len());
+        if let Some(last) = groups.last_mut() {
+            if win_start <= last.1 + 1 {
+                last.1 = last.1.max(win_end);
+                continue;
+            }
+        }
+        groups.push((win_start, win_end));
+    }
+
+    let mut diff = String::with_capacity(1024);
+    diff.push_str(&format!("--- a/{}\n", file_uri));
+    diff.push_str(&format!("+++ b/{}\n", file_uri));
+
+    let mut cumulative_delta: isize = 0;
+    let mut hunks = 0usize;
+
+    for (h_start, h_end) in groups {
+        let old_start = h_start;
+        let old_count = h_end - h_start + 1;
+        let new_start = ((h_start as isize) + cumulative_delta).max(1) as usize;
+        let mut new_count = 0usize;
+        let mut body = String::new();
+
+        for ln in h_start..=h_end {
+            let old_text = &orig_lines[ln - 1];
+            if let Some(edit) = line_edits.get(&ln) {
+                body.push('-');
+                body.push_str(old_text);
+                body.push('\n');
+                for nl in &edit.new_lines {
+                    body.push('+');
+                    body.push_str(nl);
+                    body.push('\n');
+                    new_count += 1;
+                }
+            } else {
+                body.push(' ');
+                body.push_str(old_text);
+                body.push('\n');
+                new_count += 1;
+            }
+        }
+
+        diff.push_str(&format!(
+            "@@ -{},{} +{},{} @@\n",
+            old_start, old_count, new_start, new_count
+        ));
+        diff.push_str(&body);
+        cumulative_delta += (new_count as isize) - (old_count as isize);
+        hunks += 1;
+    }
+
+    (diff, hunks)
+}
+
+/// Generates a deterministic, Pure-ASCII LF RFC unified-diff patch (`git apply` / `patch -p1`
+/// compatible) covering all machine-applicable fixes across one or more scanned files.
+pub fn emit_unified_diff_patch(
+    sources_by_uri: &BTreeMap<String, String>,
+    findings: &[Finding],
+    fixes_by_fp: &BTreeMap<String, Vec<SarifFix>>,
+) -> PatchEmissionReport {
+    let mut per_file_edits: BTreeMap<String, BTreeMap<usize, PlannedLineEdit>> = BTreeMap::new();
+    let mut fixes_applied = 0usize;
+    let mut fixes_skipped_overlap = 0usize;
+
+    // Prioritize highest-severity findings deterministically when two findings map to the same line
+    let mut ordered_findings: Vec<&Finding> = findings.iter().collect();
+    ordered_findings.sort_by(|a, b| {
+        a.file_uri
+            .cmp(&b.file_uri)
+            .then(severity_rank(a.severity).cmp(&severity_rank(b.severity)))
+            .then(a.line.cmp(&b.line))
+            .then(a.rule_id.cmp(b.rule_id))
+            .then(a.fingerprint_sha256.cmp(&b.fingerprint_sha256))
+    });
+
+    for f in ordered_findings {
+        let Some(fixes) = fixes_by_fp.get(&f.fingerprint_sha256) else {
+            continue;
+        };
+        let Some(fix) = fixes.first() else {
+            continue;
+        };
+        let Some(ac) = fix.artifact_changes.first() else {
+            continue;
+        };
+        let Some(rep) = ac.replacements.first() else {
+            continue;
+        };
+        if rep.deleted_region.start_line == 0
+            || rep.deleted_region.start_line != rep.deleted_region.end_line
+        {
+            continue;
+        }
+        let Some(src) = sources_by_uri.get(&ac.artifact_uri) else {
+            continue;
+        };
+        let total_lines = src.lines().count();
+        if rep.deleted_region.start_line > total_lines {
+            continue;
+        }
+        let file_map = per_file_edits.entry(ac.artifact_uri.clone()).or_default();
+        if file_map.contains_key(&rep.deleted_region.start_line) {
+            fixes_skipped_overlap += 1;
+            continue;
+        }
+        let new_lines: Vec<String> = rep
+            .inserted_text
+            .split('\n')
+            .map(sanitize_ascii_line)
+            .collect();
+        file_map.insert(
+            rep.deleted_region.start_line,
+            PlannedLineEdit { new_lines },
+        );
+        fixes_applied += 1;
+    }
+
+    let mut unified_diff = String::new();
+    let mut files_patched = 0usize;
+    let mut hunks_emitted = 0usize;
+
+    for (uri, edits) in &per_file_edits {
+        if edits.is_empty() {
+            continue;
+        }
+        let Some(src) = sources_by_uri.get(uri) else {
+            continue;
+        };
+        let orig_lines: Vec<String> = src.lines().map(sanitize_ascii_line).collect();
+        let (file_diff, file_hunks) = emit_file_unified_diff(uri, &orig_lines, edits);
+        if file_hunks > 0 {
+            unified_diff.push_str(&file_diff);
+            files_patched += 1;
+            hunks_emitted += file_hunks;
+        }
+    }
+
+    let diff_sha256 = to_hex_lower(&sha256_bytes(unified_diff.as_bytes()));
+    PatchEmissionReport {
+        files_patched,
+        hunks_emitted,
+        fixes_applied,
+        fixes_skipped_overlap,
+        unified_diff,
+        diff_sha256,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::sarif_benchmark::{all_v18_rules, analyze_solana_source};
+    use crate::v15_sarif_lsp_exporter::{
+        render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
+    };
+
+    #[test]
+    fn test_v18_fix_01_missing_signer_roundtrip_eliminates_finding() {
+        let src = "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct AdminOp<'info> {
+    pub authority: AccountInfo<'info>,
+    #[account(mut)]
+    pub vault: Account<'info, VaultState>,
+}
+pub fn update_fee(ctx: Context<AdminOp>, fee_bps: u16) -> Result<()> {
+    ctx.accounts.vault.admin = ctx.accounts.authority.key();
+    ctx.accounts.vault.fee_bps = fee_bps;
+    Ok(())
+}
+";
+        let findings = analyze_solana_source("programs/vault/src/admin.rs", src);
+        assert!(findings.iter().any(|f| f.rule_id == "SG-SLV-001"), "findings={:?}", findings);
+
+        let mut map = BTreeMap::new();
+        map.insert("programs/vault/src/admin.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &findings);
+        assert!(!fixes_map.is_empty());
+
+        let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+        let (patched, applied, skipped) =
+            apply_sarif_fixes_to_source(src, &all_fixes).expect("patch apply ok");
+        assert_eq!(applied, 1);
+        assert_eq!(skipped, 0);
+        assert!(patched.contains("pub authority: Signer<'info>,"));
+
+        let post_findings = analyze_solana_source("programs/vault/src/admin.rs", &patched);
+        assert!(
+            !post_findings.iter().any(|f| f.rule_id == "SG-SLV-001"),
+            "SG-SLV-001 should be eliminated after patch, got {:?}",
+            post_findings
+        );
+    }
+
+    #[test]
+    fn test_v18_fix_02_realloc_zero_false_roundtrip_eliminates_sg_mem_001() {
+        let src = "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct GrowVault<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(mut, realloc = 1024, realloc::payer = payer, realloc::zero = false)]
+    pub vault: Account<'info, VaultState>,
+    pub system_program: Program<'info, System>,
+}
+";
+        let findings = analyze_solana_source("programs/vault/src/grow.rs", src);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].rule_id, "SG-MEM-001");
+
+        let mut map = BTreeMap::new();
+        map.insert("programs/vault/src/grow.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &findings);
+        let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+        let (patched, applied, _) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+        assert_eq!(applied, 1);
+        assert!(patched.contains("realloc::zero = true"));
+
+        let post = analyze_solana_source("programs/vault/src/grow.rs", &patched);
+        assert!(post.is_empty(), "Expected 0 findings after realloc fix, got {:?}", post);
+    }
+
+    #[test]
+    fn test_v18_fix_03_solana2_resize_roundtrip_eliminates_sg_v18_005() {
+        let src = "\
+use anchor_lang::prelude::*;
+pub fn expand_orderbook(book: &AccountInfo, new_len: usize) -> Result<()> {
+    book.resize(new_len)?;
+    Ok(())
+}
+";
+        let findings = analyze_solana_source("programs/book/src/resize.rs", src);
+        assert!(findings.iter().any(|f| f.rule_id == "SG-V18-005"));
+
+        let mut map = BTreeMap::new();
+        map.insert("programs/book/src/resize.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &findings);
+        let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+        let (patched, applied, _) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+        assert_eq!(applied, 1);
+        assert!(patched.contains("MAX_PERMITTED_DATA_INCREASE"));
+        assert!(patched.contains("Rent::get()?.minimum_balance(new_len)"));
+
+        let post = analyze_solana_source("programs/book/src/resize.rs", &patched);
+        assert!(post.is_empty(), "Expected 0 findings after resize fix, got {:?}", post);
+    }
+
+    #[test]
+    fn test_v18_fix_04_transfer_fee_delta_and_unified_diff_rfc_format() {
+        let src = "\
+use anchor_lang::prelude::*;
+use spl_token_2022::extension::{
+    mint_close_authority::MintCloseAuthority,
+    permanent_delegate::PermanentDelegate,
+    transfer_fee::TransferFeeConfig,
+    transfer_hook::TransferHook,
+};
+pub fn deposit_fee_vault(ctx: Context<DepositCtx>, amount: u64, fee: u64) -> Result<()> {
+    let _ = (PermanentDelegate::default(), TransferHook::default(), MintCloseAuthority::default(), TransferFeeConfig::default());
+    let balance_before = ctx.accounts.vault_ata.amount;
+    token_interface::transfer_checked_with_fee(cpi_ctx, amount, 6, fee)?;
+    ctx.accounts.vault.total_deposited = ctx.accounts.vault.total_deposited.checked_add(amount).unwrap();
+    Ok(())
+}
+";
+        let findings = analyze_solana_source("programs/t22/src/fee.rs", src);
+        assert_eq!(findings.len(), 1, "findings={:?}", findings);
+        assert_eq!(findings[0].rule_id, "SG-V18-002");
+
+        let mut map = BTreeMap::new();
+        map.insert("programs/t22/src/fee.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &findings);
+        let patch = emit_unified_diff_patch(&map, &findings, &fixes_map);
+
+        assert_eq!(patch.files_patched, 1);
+        assert_eq!(patch.hunks_emitted, 1);
+        assert_eq!(patch.fixes_applied, 1);
+        assert!(patch.unified_diff.is_ascii());
+        assert!(!patch.unified_diff.contains('\r'));
+        assert!(patch.unified_diff.contains("--- a/programs/t22/src/fee.rs\n"));
+        assert!(patch.unified_diff.contains("+++ b/programs/t22/src/fee.rs\n"));
+        assert!(patch.unified_diff.contains("@@ -9,6 +9,8 @@\n"));
+        assert!(patch.unified_diff.contains("+    ctx.accounts.vault_ata.reload()?;\n"));
+        assert!(patch.unified_diff.contains("actual_received"));
+
+        let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+        let (patched, _, _) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+        let post = analyze_solana_source("programs/t22/src/fee.rs", &patched);
+        assert!(
+            !post.iter().any(|f| f.rule_id == "SG-V18-002"),
+            "SG-V18-002 should be eliminated after balance-delta patch, got {:?}",
+            post
+        );
+    }
+
+    #[test]
+    fn test_v18_fix_05_sarif_210_fixes_array_passes_strict_schema_validator() {
+        let src = "\
+use anchor_lang::prelude::*;
+use spl_token_2022::extension::transfer_hook::TransferHookAccount;
+pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount: u64) -> Result<()> {
+    let acct = StateWithExtensions::<Account>::unpack(source_data)?;
+    let ext = acct.get_extension::<TransferHookAccount>()?;
+    vault.hook_volume = vault.hook_volume.saturating_add(amount);
+    Ok(())
+}
+";
+        let findings = analyze_solana_source("programs/t22/src/hook.rs", src);
+        let mut map = BTreeMap::new();
+        map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &findings);
+        let rules = all_v18_rules();
+        let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
+
+        assert!(sarif.contains("\"fixes\": ["));
+        assert!(sarif.contains("\"artifactChanges\": ["));
+        assert!(sarif.contains("\"deletedRegion\":"));
+        assert!(sarif.contains("\"insertedContent\":"));
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 82)
+            .expect("SARIF with fixes[] must pass strict schema validator");
+        assert_eq!(r_cnt, 82);
+        assert_eq!(res_cnt, findings.len());
+    }
+
+    #[test]
+    fn test_v18_fix_06_deterministic_diff_sha256_and_overlap_handling() {
+        let src = "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct MultiBug<'info> {
+    pub authority: AccountInfo<'info>,
+    pub dex_program: UncheckedAccount<'info>,
+}
+pub fn run_op(ctx: Context<MultiBug>, amount: u64) -> Result<()> {
+    let _auth = ctx.accounts.authority.key();
+    let cpi_ctx = CpiContext::new(ctx.accounts.dex_program.to_account_info(), SwapIx {});
+    swap_cpi(cpi_ctx, amount)
+}
+";
+        let findings = analyze_solana_source("programs/multi/src/lib.rs", src);
+        let mut map = BTreeMap::new();
+        map.insert("programs/multi/src/lib.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &findings);
+
+        let p1 = emit_unified_diff_patch(&map, &findings, &fixes_map);
+        let p2 = emit_unified_diff_patch(&map, &findings, &fixes_map);
+        assert_eq!(p1, p2);
+        assert!(p1.fixes_applied >= 2);
+        assert_eq!(p1.diff_sha256.len(), 64);
+    }
+
+    #[test]
+    fn test_v18_fix_07_vault_rounding_and_perm_delegate_fixes() {
+        let src = "\
+use anchor_lang::prelude::*;
+use spl_token_2022::extension::{BaseStateWithExtensions, ExtensionType, PodStateWithExtensions};
+pub fn initialize_t22_pool(mint_data: &[u8]) -> Result<()> {
+    let mint = PodStateWithExtensions::<PodMint>::unpack(mint_data)?;
+    for ext in mint.get_extension_types()? {
+        match ext {
+            ExtensionType::PermanentDelegate => Ok(()),
+            _ => Ok(()),
+        }?;
+    }
+    Ok(())
+}
+pub fn preview_withdraw(assets: u128, total_shares: u128, tracked_assets: u128) -> u128 {
+    assets.checked_mul(total_shares).unwrap().checked_div(tracked_assets).unwrap()
+}
+";
+        let findings = analyze_solana_source("programs/pool/src/lib.rs", src);
+        let ids: Vec<&str> = findings.iter().map(|f| f.rule_id).collect();
+        assert!(ids.contains(&"SG-V18-001"), "ids={:?}", ids);
+        assert!(ids.contains(&"SG-VLT-002"), "ids={:?}", ids);
+
+        let mut map = BTreeMap::new();
+        map.insert("programs/pool/src/lib.rs".to_string(), src.to_string());
+        let fixes_map = build_sarif_fixes_map(&map, &findings);
+        let patch = emit_unified_diff_patch(&map, &findings, &fixes_map);
+        assert!(patch.unified_diff.contains("ExtensionType::PermanentDelegate => Err(ProgramError::InvalidAccountData.into())"));
+        assert!(patch.unified_diff.contains(".div_ceil("));
+    }
+}

@@ -7,12 +7,13 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v17_rules, analyze_parsed_single_file, json_escape, render_sarif_v2_1_0,
+    all_v18_rules, analyze_parsed_single_file, json_escape,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
-use crate::v15_sarif_lsp_exporter::render_lsp_diagnostics_json;
+use crate::v15_sarif_lsp_exporter::{render_lsp_diagnostics_json, render_sarif_v2_1_0_with_fixes};
 use crate::v17_remaining_accounts_cpi_graph_analyzer::analyze_v17_remaining_accounts_cpi_graph_workspace;
+use crate::v18_sarif_fixes_and_patch::{build_sarif_fixes_map, emit_unified_diff_patch};
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -194,6 +195,12 @@ pub struct WorkspaceScanReport {
     pub v17_max_transitive_depth: usize,
     pub v17_remaining_accounts_handlers: usize,
     pub v17_findings_count: usize,
+    pub v18_findings_count: usize,
+    pub sarif_fixes_count: usize,
+    pub patch_files_count: usize,
+    pub patch_hunks_count: usize,
+    pub patch_unified_diff: String,
+    pub patch_sha256_hex: String,
 }
 
 impl WorkspaceScanReport {
@@ -205,7 +212,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v17_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v18_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -299,6 +306,7 @@ pub fn scan_workspace_dir(
     let mut total_loc = 0usize;
     let mut total_bytes = 0usize;
     let mut parsed_files: Vec<ParsedSource> = Vec::new();
+    let mut sources_by_uri: BTreeMap<String, String> = BTreeMap::new();
     let mut all_findings: Vec<Finding> = Vec::new();
 
     for (rel_posix, abs_path) in discovered {
@@ -316,6 +324,7 @@ pub fn scan_workspace_dir(
         let parsed = ParsedSource::parse(&rel_posix, &src);
         let file_findings = analyze_parsed_single_file(&parsed);
         all_findings.extend(file_findings);
+        sources_by_uri.insert(rel_posix, src);
         parsed_files.push(parsed);
     }
 
@@ -393,10 +402,19 @@ pub fn scan_workspace_dir(
     }
     let files_with_findings = files_with_findings_set.len();
 
-    let sarif_json = render_sarif_v2_1_0(&all_findings);
+    let v18_findings_count = all_findings
+        .iter()
+        .filter(|f| f.rule_id.starts_with("SG-V18-"))
+        .count();
+    let fixes_map = build_sarif_fixes_map(&sources_by_uri, &all_findings);
+    let sarif_fixes_count: usize = fixes_map.values().map(Vec::len).sum();
+    let patch_rep = emit_unified_diff_patch(&sources_by_uri, &all_findings, &fixes_map);
+
+    let rules = all_v18_rules();
+    let sarif_json = render_sarif_v2_1_0_with_fixes(&rules, &all_findings, &fixes_map);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
-    let lsp_json = render_lsp_diagnostics_json(&all_v17_rules(), &all_findings);
+    let lsp_json = render_lsp_diagnostics_json(&rules, &all_findings);
     let lsp_sha256_hex = to_hex_lower(&sha256_bytes(lsp_json.as_bytes()));
 
     Ok(WorkspaceScanReport {
@@ -432,6 +450,12 @@ pub fn scan_workspace_dir(
         v17_max_transitive_depth,
         v17_remaining_accounts_handlers,
         v17_findings_count,
+        v18_findings_count,
+        sarif_fixes_count,
+        patch_files_count: patch_rep.files_patched,
+        patch_hunks_count: patch_rep.hunks_emitted,
+        patch_unified_diff: patch_rep.unified_diff,
+        patch_sha256_hex: patch_rep.diff_sha256,
     })
 }
 
@@ -439,8 +463,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"1.7.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v17_rules().len()));
+    s.push_str("  \"version\": \"1.8.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v18_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -472,6 +496,14 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
         rep.v17_max_transitive_depth,
         rep.v17_remaining_accounts_handlers,
         rep.v17_findings_count
+    ));
+    s.push_str(&format!(
+        "  \"v18_remediation\": {{ \"suite18_findings\": {}, \"sarif_fixes\": {}, \"patch_files\": {}, \"patch_hunks\": {}, \"patch_sha256\": \"{}\" }},\n",
+        rep.v18_findings_count,
+        rep.sarif_fixes_count,
+        rep.patch_files_count,
+        rep.patch_hunks_count,
+        rep.patch_sha256_hex
     ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
@@ -517,7 +549,15 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v1.7.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v1.8.0 -- Workspace Security Report\n\n");
+    s.push_str(&format!(
+        "- **Suite 18 Token-2022 Extensions & Auto-Remediation**: `{}` Suite 18 findings, `{}` SARIF 2.1.0 machine-applicable `fixes[]`, `{}` unified-diff patch hunks across `{}` files (`patch_sha256={}`)\n",
+        rep.v18_findings_count,
+        rep.sarif_fixes_count,
+        rep.patch_hunks_count,
+        rep.patch_files_count,
+        &rep.patch_sha256_hex[..16]
+    ));
     s.push_str(&format!(
         "- **Interprocedural Call Graph**: `{}` functions indexed, `{}` call edges (`{}` cross-file), `{}` Suite 14 findings\n",
         rep.interprocedural_functions_indexed,
@@ -717,7 +757,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 77);
+        assert_eq!(att_v.rule_count, 82);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -767,7 +807,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 77);
+        assert_eq!(att_s.rule_count, 82);
         assert!(att_s.clean_critical_gate_passed());
 
         let _ = fs::remove_dir_all(&base);
@@ -822,12 +862,12 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_v.idl_findings_count, 1);
         assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 77)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 82)
                 .expect("workspace SARIF valid");
-        assert_eq!(r_cnt, 77);
+        assert_eq!(r_cnt, 82);
         assert_eq!(res_cnt, rep_v.findings.len());
         let (d_cnt, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 77)
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 82)
                 .expect("workspace LSP valid");
         assert_eq!(d_cnt, 1);
         assert_eq!(diag_cnt, rep_v.findings.len());
@@ -974,7 +1014,7 @@ pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, s
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 77);
+        assert_eq!(att_v.rule_count, 82);
         assert!(!att_v.clean_critical_gate_passed());
 
         fs::write(
@@ -1035,6 +1075,56 @@ pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, s
         assert_eq!(diff.new_findings.len(), 1);
         assert_eq!(diff.new_findings[0].rule_id, "SG-V17-004");
         assert!(!diff.gate_passed);
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_ws_08_v18_suite18_sarif_fixes_and_unified_patch_workspace_scan() {
+        let base = std::env::temp_dir().join(format!("sg_v18_ws_patch_{}", std::process::id()));
+        let vuln_dir = base.join("vuln");
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(vuln_dir.join("programs/t22/src")).unwrap();
+
+        fs::write(
+            vuln_dir.join("programs/t22/src/lib.rs"),
+            r#"use anchor_lang::prelude::*;
+use spl_token_2022::extension::{BaseStateWithExtensions, ExtensionType, PodStateWithExtensions};
+pub fn initialize_t22_vault(mint_data: &[u8]) -> Result<()> {
+    let mint = PodStateWithExtensions::<PodMint>::unpack(mint_data)?;
+    for ext in mint.get_extension_types()? {
+        match ext {
+            ExtensionType::PermanentDelegate => Ok(()),
+            ExtensionType::TransferHook => Err(ErrCode::HookRejected.into()),
+            ExtensionType::TransferFeeConfig => Err(ErrCode::FeeRejected.into()),
+            ExtensionType::MintCloseAuthority => Err(ErrCode::CloseRejected.into()),
+            _ => Ok(()),
+        }?;
+    }
+    Ok(())
+}
+pub fn expand_orderbook(book: &AccountInfo, new_len: usize) -> Result<()> {
+    book.resize(new_len)?;
+    Ok(())
+}
+"#,
+        )
+        .unwrap();
+
+        let cfg = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep = scan_workspace_dir(&vuln_dir, &cfg).unwrap();
+        assert_eq!(rep.v18_findings_count, 2);
+        assert!(rep.sarif_fixes_count >= 2);
+        assert_eq!(rep.patch_files_count, 1);
+        assert!(rep.patch_hunks_count >= 1);
+        assert!(rep.sarif_json.contains("\"fixes\": ["));
+        assert!(rep.patch_unified_diff.contains("--- a/programs/t22/src/lib.rs\n"));
+        assert!(rep.patch_unified_diff.contains("+++ b/programs/t22/src/lib.rs\n"));
+        let (r_cnt, res_cnt) =
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 82)
+                .expect("v18 workspace SARIF with fixes[] valid");
+        assert_eq!(r_cnt, 82);
+        assert_eq!(res_cnt, rep.findings.len());
 
         let _ = fs::remove_dir_all(&base);
     }

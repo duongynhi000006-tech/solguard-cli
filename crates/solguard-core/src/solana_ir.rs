@@ -73,6 +73,7 @@ pub enum AnalyzerCategory {
     AnchorIdlAndToken2022Hardening,
     DefiOracleFlashLoanReentrancy,
     RemainingAccountsAndCpiGraph,
+    Token2022ExtensionsAndRealloc,
 }
 
 impl AnalyzerCategory {
@@ -95,6 +96,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::AnchorIdlAndToken2022Hardening => "ANCHOR_IDL_AND_TOKEN2022_HARDENING",
             AnalyzerCategory::DefiOracleFlashLoanReentrancy => "DEFI_ORACLE_FLASHLOAN_REENTRANCY",
             AnalyzerCategory::RemainingAccountsAndCpiGraph => "REMAINING_ACCOUNTS_AND_CPI_GRAPH",
+            AnalyzerCategory::Token2022ExtensionsAndRealloc => "TOKEN_2022_EXTENSIONS_AND_REALLOC",
         }
     }
 }

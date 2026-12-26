@@ -6,18 +6,21 @@
 use crate::sarif_benchmark::{json_escape, SARIF_SCHEMA_URI, SARIF_VERSION};
 use crate::solana_ir::{AnalyzerCategory, Finding, RuleDescriptor};
 use crate::v15_idl_token2022_analyzer::{parse_json, JsonValue};
+use crate::v18_sarif_fixes_and_patch::SarifFix;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const SOLGUARD_V17_TOOL_NAME: &str = "SolGuard-CLI";
-pub const SOLGUARD_V17_SEMVER: &str = "1.7.0";
-pub const SOLGUARD_V16_TOOL_NAME: &str = SOLGUARD_V17_TOOL_NAME;
-pub const SOLGUARD_V16_SEMVER: &str = SOLGUARD_V17_SEMVER;
-pub const SOLGUARD_V15_TOOL_NAME: &str = SOLGUARD_V17_TOOL_NAME;
-pub const SOLGUARD_V15_SEMVER: &str = SOLGUARD_V17_SEMVER;
+pub const SOLGUARD_V18_TOOL_NAME: &str = "SolGuard-CLI";
+pub const SOLGUARD_V18_SEMVER: &str = "1.8.0";
+pub const SOLGUARD_V17_TOOL_NAME: &str = SOLGUARD_V18_TOOL_NAME;
+pub const SOLGUARD_V17_SEMVER: &str = SOLGUARD_V18_SEMVER;
+pub const SOLGUARD_V16_TOOL_NAME: &str = SOLGUARD_V18_TOOL_NAME;
+pub const SOLGUARD_V16_SEMVER: &str = SOLGUARD_V18_SEMVER;
+pub const SOLGUARD_V15_TOOL_NAME: &str = SOLGUARD_V18_TOOL_NAME;
+pub const SOLGUARD_V15_SEMVER: &str = SOLGUARD_V18_SEMVER;
 pub const SOLGUARD_INFO_URI: &str = "https://duongynhi000006-tech.github.io/solguard-cli/";
 pub const LSP_PROTOCOL_VERSION: &str = "lsp-3.17";
 
-/// Maps each `AnalyzerCategory` to its canonical SolGuard suite identifier (`Suite-01`..`Suite-17`).
+/// Maps each `AnalyzerCategory` to its canonical SolGuard suite identifier (`Suite-01`..`Suite-18`).
 pub fn suite_label(cat: AnalyzerCategory) -> &'static str {
     match cat {
         AnalyzerCategory::CpiPrivilege => "Suite-01:CPI-Privilege",
@@ -37,6 +40,7 @@ pub fn suite_label(cat: AnalyzerCategory) -> &'static str {
         AnalyzerCategory::AnchorIdlAndToken2022Hardening => "Suite-15:Anchor-IDL-Token2022",
         AnalyzerCategory::DefiOracleFlashLoanReentrancy => "Suite-16:DeFi-Oracle-FlashLoan-Reentrancy",
         AnalyzerCategory::RemainingAccountsAndCpiGraph => "Suite-17:Remaining-Accounts-CPI-Graph",
+        AnalyzerCategory::Token2022ExtensionsAndRealloc => "Suite-18:Token2022-Extensions-Realloc",
     }
 }
 
@@ -57,6 +61,17 @@ pub fn compute_end_column(start_col: usize, snippet: &str) -> usize {
 
 /// Emits a deterministic, Pure-ASCII, GitHub Code Scanning compliant OASIS SARIF v2.1.0 JSON document.
 pub fn render_sarif_v2_1_0_with_rules(rules: &[RuleDescriptor], findings: &[Finding]) -> String {
+    let empty_fixes: BTreeMap<String, Vec<SarifFix>> = BTreeMap::new();
+    render_sarif_v2_1_0_with_fixes(rules, findings, &empty_fixes)
+}
+
+/// Emits a deterministic, Pure-ASCII, GitHub Code Scanning & VS Code SARIF Viewer compliant
+/// OASIS SARIF v2.1.0 JSON document including machine-applicable `results[].fixes[]` when available.
+pub fn render_sarif_v2_1_0_with_fixes(
+    rules: &[RuleDescriptor],
+    findings: &[Finding],
+    fixes_by_fp: &BTreeMap<String, Vec<SarifFix>>,
+) -> String {
     let mut rule_index_map: BTreeMap<&'static str, (usize, &RuleDescriptor)> = BTreeMap::new();
     for (idx, r) in rules.iter().enumerate() {
         rule_index_map.insert(r.id, (idx, r));
@@ -167,6 +182,50 @@ pub fn render_sarif_v2_1_0_with_rules(rules: &[RuleDescriptor], findings: &[Find
             "          \"partialFingerprints\": {{ \"primaryLocationLineHash\": \"{}\" }},\n",
             f.fingerprint_sha256
         ));
+        if let Some(result_fixes) = fixes_by_fp.get(&f.fingerprint_sha256) {
+            if !result_fixes.is_empty() {
+                s.push_str("          \"fixes\": [\n");
+                for (fix_idx, fix) in result_fixes.iter().enumerate() {
+                    let fix_comma = if fix_idx + 1 < result_fixes.len() { "," } else { "" };
+                    s.push_str("            {\n");
+                    s.push_str(&format!(
+                        "              \"description\": {{ \"text\": \"{}\" }},\n",
+                        json_escape(&fix.description)
+                    ));
+                    s.push_str("              \"artifactChanges\": [\n");
+                    for (ac_idx, ac) in fix.artifact_changes.iter().enumerate() {
+                        let ac_comma = if ac_idx + 1 < fix.artifact_changes.len() { "," } else { "" };
+                        s.push_str("                {\n");
+                        s.push_str(&format!(
+                            "                  \"artifactLocation\": {{ \"uri\": \"{}\" }},\n",
+                            json_escape(&ac.artifact_uri)
+                        ));
+                        s.push_str("                  \"replacements\": [\n");
+                        for (rep_idx, rep) in ac.replacements.iter().enumerate() {
+                            let rep_comma = if rep_idx + 1 < ac.replacements.len() { "," } else { "" };
+                            s.push_str("                    {\n");
+                            s.push_str(&format!(
+                                "                      \"deletedRegion\": {{ \"startLine\": {}, \"startColumn\": {}, \"endLine\": {}, \"endColumn\": {} }},\n",
+                                rep.deleted_region.start_line,
+                                rep.deleted_region.start_column,
+                                rep.deleted_region.end_line,
+                                rep.deleted_region.end_column
+                            ));
+                            s.push_str(&format!(
+                                "                      \"insertedContent\": {{ \"text\": \"{}\" }}\n",
+                                json_escape(&rep.inserted_text)
+                            ));
+                            s.push_str(&format!("                    }}{}\n", rep_comma));
+                        }
+                        s.push_str("                  ]\n");
+                        s.push_str(&format!("                }}{}\n", ac_comma));
+                    }
+                    s.push_str("              ]\n");
+                    s.push_str(&format!("            }}{}\n", fix_comma));
+                }
+                s.push_str("          ],\n");
+            }
+        }
         s.push_str(&format!(
             "          \"properties\": {{ \"category\": \"{}\", \"suite\": \"{}\", \"cwe\": \"{}\", \"severity\": \"{}\", \"symbol\": \"{}\" }}\n",
             f.category.as_str(),
@@ -474,6 +533,102 @@ pub fn validate_sarif_v2_1_0_json(
         if !is_valid_cwe_id(r_cwe) {
             return Err(format!("Result {} invalid properties.cwe: {}", idx, r_cwe));
         }
+        if let Some(fixes_val) = res.get("fixes") {
+            let fixes = fixes_val
+                .as_array()
+                .ok_or_else(|| format!("Result {} fixes must be an array", idx))?;
+            for (f_idx, fix) in fixes.iter().enumerate() {
+                let desc = fix
+                    .get("description")
+                    .and_then(|d| d.get("text"))
+                    .and_then(JsonValue::as_str)
+                    .ok_or_else(|| format!("Result {} fix {} missing description.text", idx, f_idx))?;
+                if desc.is_empty() {
+                    return Err(format!("Result {} fix {} empty description.text", idx, f_idx));
+                }
+                let changes = fix
+                    .get("artifactChanges")
+                    .and_then(JsonValue::as_array)
+                    .ok_or_else(|| format!("Result {} fix {} missing artifactChanges", idx, f_idx))?;
+                if changes.is_empty() {
+                    return Err(format!("Result {} fix {} empty artifactChanges", idx, f_idx));
+                }
+                for (c_idx, ch) in changes.iter().enumerate() {
+                    let ch_uri = ch
+                        .get("artifactLocation")
+                        .and_then(|a| a.get("uri"))
+                        .and_then(JsonValue::as_str)
+                        .ok_or_else(|| {
+                            format!(
+                                "Result {} fix {} change {} missing artifactLocation.uri",
+                                idx, f_idx, c_idx
+                            )
+                        })?;
+                    if ch_uri.is_empty() {
+                        return Err(format!(
+                            "Result {} fix {} change {} empty artifactLocation.uri",
+                            idx, f_idx, c_idx
+                        ));
+                    }
+                    let reps = ch
+                        .get("replacements")
+                        .and_then(JsonValue::as_array)
+                        .ok_or_else(|| {
+                            format!(
+                                "Result {} fix {} change {} missing replacements",
+                                idx, f_idx, c_idx
+                            )
+                        })?;
+                    if reps.is_empty() {
+                        return Err(format!(
+                            "Result {} fix {} change {} empty replacements",
+                            idx, f_idx, c_idx
+                        ));
+                    }
+                    for (r_idx, rep) in reps.iter().enumerate() {
+                        let dreg = rep.get("deletedRegion").ok_or_else(|| {
+                            format!(
+                                "Result {} fix {} change {} rep {} missing deletedRegion",
+                                idx, f_idx, c_idx, r_idx
+                            )
+                        })?;
+                        let rsl = dreg
+                            .get("startLine")
+                            .and_then(JsonValue::as_i64)
+                            .ok_or_else(|| format!("Result {} fix {} missing deletedRegion.startLine", idx, f_idx))?;
+                        let rsc = dreg
+                            .get("startColumn")
+                            .and_then(JsonValue::as_i64)
+                            .ok_or_else(|| format!("Result {} fix {} missing deletedRegion.startColumn", idx, f_idx))?;
+                        let rel = dreg
+                            .get("endLine")
+                            .and_then(JsonValue::as_i64)
+                            .ok_or_else(|| format!("Result {} fix {} missing deletedRegion.endLine", idx, f_idx))?;
+                        let rec = dreg
+                            .get("endColumn")
+                            .and_then(JsonValue::as_i64)
+                            .ok_or_else(|| format!("Result {} fix {} missing deletedRegion.endColumn", idx, f_idx))?;
+                        if rsl < 1 || rsc < 1 || rel < rsl || (rel == rsl && rec < rsc) {
+                            return Err(format!(
+                                "Result {} fix {} invalid deletedRegion ({}:{}..{}:{})",
+                                idx, f_idx, rsl, rsc, rel, rec
+                            ));
+                        }
+                        if rep
+                            .get("insertedContent")
+                            .and_then(|ic| ic.get("text"))
+                            .and_then(JsonValue::as_str)
+                            .is_none()
+                        {
+                            return Err(format!(
+                                "Result {} fix {} missing insertedContent.text",
+                                idx, f_idx
+                            ));
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Ok((rules.len(), results.len()))
@@ -603,49 +758,49 @@ pub fn validate_lsp_diagnostics_json(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v17_rules, run_corpus_benchmark};
+    use crate::sarif_benchmark::{all_v18_rules, run_corpus_benchmark};
 
     #[test]
     fn test_v15_exporter_01_full_corpus_sarif_v2_1_0_strict_schema_valid() {
         let rep = run_corpus_benchmark();
-        let rules = all_v17_rules();
+        let rules = all_v18_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &rep.all_findings);
         let (n_rules, n_results) =
-            validate_sarif_v2_1_0_json(&sarif, 77).expect("SARIF must satisfy strict schema");
-        assert_eq!(n_rules, 77);
+            validate_sarif_v2_1_0_json(&sarif, 82).expect("SARIF must satisfy strict schema");
+        assert_eq!(n_rules, 82);
         assert_eq!(n_results, rep.all_findings.len());
-        assert!(n_results >= 69);
+        assert!(n_results >= 74);
     }
 
     #[test]
     fn test_v15_exporter_02_full_corpus_lsp_317_strict_schema_valid() {
         let rep = run_corpus_benchmark();
-        let rules = all_v17_rules();
+        let rules = all_v18_rules();
         let lsp = render_lsp_diagnostics_json(&rules, &rep.all_findings);
         let (n_docs, n_diags) =
-            validate_lsp_diagnostics_json(&lsp, 77).expect("LSP JSON must satisfy strict schema");
-        assert!(n_docs >= 69);
+            validate_lsp_diagnostics_json(&lsp, 82).expect("LSP JSON must satisfy strict schema");
+        assert!(n_docs >= 74);
         assert_eq!(n_diags, rep.all_findings.len());
     }
 
     #[test]
     fn test_v15_exporter_03_negative_schema_tamper_rejected() {
         let rep = run_corpus_benchmark();
-        let rules = all_v17_rules();
+        let rules = all_v18_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &rep.all_findings);
 
         // Tamper 1: wrong ruleIndex binding
         let bad_idx = sarif.replacen("\"ruleIndex\": 0,", "\"ruleIndex\": 1,", 1);
-        assert!(validate_sarif_v2_1_0_json(&bad_idx, 77).is_err());
+        assert!(validate_sarif_v2_1_0_json(&bad_idx, 82).is_err());
 
         // Tamper 2: invalid SARIF version
         let bad_ver = sarif.replacen("\"version\": \"2.1.0\"", "\"version\": \"2.0.0\"", 1);
-        assert!(validate_sarif_v2_1_0_json(&bad_ver, 77).is_err());
+        assert!(validate_sarif_v2_1_0_json(&bad_ver, 82).is_err());
 
         // Tamper 3: invalid LSP severity
         let lsp = render_lsp_diagnostics_json(&rules, &rep.all_findings);
         let bad_sev = lsp.replacen("\"severity\": 1,", "\"severity\": 9,", 1);
-        assert!(validate_lsp_diagnostics_json(&bad_sev, 77).is_err());
+        assert!(validate_lsp_diagnostics_json(&bad_sev, 82).is_err());
 
         // Tamper 4: mismatched LSP diagnostics_count
         let bad_cnt = lsp.replacen(
@@ -653,27 +808,27 @@ mod tests {
             "\"diagnostics_count\": 999,",
             1,
         );
-        assert!(validate_lsp_diagnostics_json(&bad_cnt, 77).is_err());
+        assert!(validate_lsp_diagnostics_json(&bad_cnt, 82).is_err());
     }
 
     #[test]
     fn test_v15_exporter_04_empty_findings_sarif_and_lsp_valid() {
-        let rules = all_v17_rules();
+        let rules = all_v18_rules();
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &[]);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 77).expect("empty SARIF valid");
-        assert_eq!(r_cnt, 77);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 82).expect("empty SARIF valid");
+        assert_eq!(r_cnt, 82);
         assert_eq!(res_cnt, 0);
 
         let lsp = render_lsp_diagnostics_json(&rules, &[]);
-        let (d_cnt, diag_cnt) = validate_lsp_diagnostics_json(&lsp, 77).expect("empty LSP valid");
+        let (d_cnt, diag_cnt) = validate_lsp_diagnostics_json(&lsp, 82).expect("empty LSP valid");
         assert_eq!(d_cnt, 0);
         assert_eq!(diag_cnt, 0);
     }
 
     #[test]
-    fn test_v15_exporter_05_all_77_rules_have_valid_cwe_and_security_severity_in_sarif() {
-        let rules = all_v17_rules();
-        assert_eq!(rules.len(), 77);
+    fn test_v15_exporter_05_all_82_rules_have_valid_cwe_and_security_severity_in_sarif() {
+        let rules = all_v18_rules();
+        assert_eq!(rules.len(), 82);
         let sarif = render_sarif_v2_1_0_with_rules(&rules, &[]);
         let root = parse_json(&sarif).expect("valid SARIF JSON");
         let sarif_rules = root
@@ -685,7 +840,7 @@ mod tests {
             .and_then(|d| d.get("rules"))
             .and_then(JsonValue::as_array)
             .expect("rules array");
-        assert_eq!(sarif_rules.len(), 77);
+        assert_eq!(sarif_rules.len(), 82);
         for r in sarif_rules {
             let props = r.get("properties").expect("properties");
             let cwe = props.get("cwe").and_then(JsonValue::as_str).expect("cwe");
@@ -698,5 +853,31 @@ mod tests {
                 .expect("security-severity");
             assert!(matches!(sec, "9.8" | "8.5" | "6.5" | "3.5"), "bad score {}", sec);
         }
+    }
+
+    #[test]
+    fn test_v18_exporter_06_tampered_sarif_fixes_rejected_fail_closed() {
+        let rules = all_v18_rules();
+        let src = "\
+use anchor_lang::prelude::*;
+#[derive(Accounts)]
+pub struct GrowBad<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(mut, realloc = 1024, realloc::payer = payer, realloc::zero = false)]
+    pub vault: Account<'info, VaultState>,
+    pub system_program: Program<'info, System>,
+}
+";
+        let findings = crate::sarif_benchmark::analyze_solana_source("grow.rs", src);
+        let mut src_map = BTreeMap::new();
+        src_map.insert("grow.rs".to_string(), src.to_string());
+        let fixes = crate::v18_sarif_fixes_and_patch::build_sarif_fixes_map(&src_map, &findings);
+        let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes);
+        validate_sarif_v2_1_0_json(&sarif, 82).expect("valid SARIF with fixes");
+
+        // Tamper deletedRegion startLine to 0 -> must fail closed
+        let bad_fix = sarif.replacen("\"deletedRegion\": { \"startLine\": 6,", "\"deletedRegion\": { \"startLine\": 0,", 1);
+        assert!(validate_sarif_v2_1_0_json(&bad_fix, 82).is_err());
     }
 }

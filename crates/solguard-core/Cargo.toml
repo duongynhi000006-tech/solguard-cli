@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v1.7.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (77 Rules across 17 Suites incl. remaining_accounts Owner/Signer/Writable & Multi-Hop CPI Privilege-Escalation Call-Graph, Token-2022 Transfer-Hook ExtraAccountMetas, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Native SARIF 2.1.0 + Semantic Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v1.8.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (82 Rules across 18 Suites incl. Suite 18 Token-2022 Dangerous Extensions & Realloc/Resize Safety + Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 17 remaining_accounts & Multi-Hop CPI Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Native SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v17-cli"
-path = "src/bin/solguard_v17_cli.rs"
+name = "solguard-v18-cli"
+path = "src/bin/solguard_v18_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }
