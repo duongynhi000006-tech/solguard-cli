@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v2.3.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v2.4.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 24 Token-2022 Deep Real-OSS Triage (`SG-V24-001..005`: Transfer Hook Signer-Propagation &
+//! `ExtraAccountMetaList` PDA Pinning, `PermanentDelegate`/`DefaultAccountState` Governance Drain,
+//! TransferFee/`InterestBearingConfig`/`ScaledUiAmountConfig` Dust Rounding & BPS Overflow,
+//! Retained `MintCloseAuthority`/`FreezeAuthority` on Immutable Pools, and Confidential-Transfer
+//! TLV Length & Extension-Order Desync) (`112` Rules / `24` Suites),
 //! Suite 23 CPI Return-Data Program-ID Spoof, Versioned-Tx ALT Mutable-Authority/Deactivation,
 //! Durable Nonce Advance Ordering/Authority, Token-2022 `spl_transfer_hook_interface`
-//! Reentrancy/ExtraAccountMetaList & Shared-PDA Anchor `init_if_needed` Revival/Dust DoS
-//! (`107` Rules / `23` Suites),
+//! Reentrancy/ExtraAccountMetaList & Shared-PDA Anchor `init_if_needed` Revival/Dust DoS,
 //! Suite 22 Flash-Loan Vault/Exchange-Rate Invariant, Checked `sysvar::instructions`
 //! Relative-Index/Stack-Height Spoof, Partial Lamport Rent-Exemption, Unbounded Account
 //! `realloc()` / Dynamic `Vec` DoS & `Clock` Vesting/Deadline Math,
@@ -53,6 +57,7 @@ pub mod v20_token2022_transfer_hook_and_pda_collision_analyzer;
 pub mod v21_post_cpi_reload_perm_delegate_and_remaining_accounts_analyzer;
 pub mod v22_flashloan_ix_introspection_and_realloc_analyzer;
 pub mod v23_alt_return_data_nonce_and_transfer_hook_analyzer;
+pub mod v24_token2022_deep_triage_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

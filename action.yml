@@ -1,5 +1,5 @@
-name: "SolGuard CLI v2.3.0 -- Solana Static Security Scanner, Suite 23 CPI Return-Data / ALT / Durable Nonce / Transfer-Hook & Shared init_if_needed + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (107 rules across 23 suites incl. Suite 23 CPI Return-Data Program-ID Spoofing, Versioned-Tx ALT Mutable-Authority/Deactivation Spoof, Durable Nonce Advance Ordering/Authority Bypass, Token-2022 spl_transfer_hook_interface Reentrancy & ExtraAccountMetaList PDA Spoof & Shared-PDA Anchor init_if_needed Revival/Dust-Seeding DoS, Suite 22 Flash-Loan Vault/Exchange-Rate Invariant, Checked sysvar::instructions Relative-Index/Stack-Height Spoof, Partial Lamport Rent-Exemption, Unbounded Account realloc/Dynamic Vec DoS & Clock Vesting/Deadline Math, Suite 21 Post-CPI Stale Account Reload, Token-2022 Permanent Delegate & TransferFee Mint Acceptance, ctx.remaining_accounts Owner/Key/Signer Escalation, Account Closure Revival Dust Wipe & Pyth/Switchboard Conf-Ratio/Slot Staleness, Suite 20 Token-2022 Transfer-Hook/Confidential-Transfer, Cross-Instruction PDA Seed Prefix Collision, Versioned-Tx ALT Authority & Sysvar Instructions Introspection, Suite 19 Interprocedural Cross-Program CPI Taint & Anchor v0.30/v0.31 AccountLoader/InterfaceAccount Safety, Suite 18 Token-2022 Dangerous Extensions & Realloc/Resize Safety, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 17 remaining_accounts & Multi-Hop CPI Call-Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v2.4.0 -- Solana Static Security Scanner, Suite 24 Token-2022 Deep Real-OSS Triage + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (112 rules across 24 suites incl. Suite 24 Token-2022 Deep Real-OSS Triage: Transfer Hook Signer-Propagation & ExtraAccountMetaList PDA, PermanentDelegate/DefaultAccountState Governance Drain, TransferFee/InterestBearing/ScaledUiAmount Dust Truncation, Retained MintClose/Freeze Authority & Confidential Transfer TLV Length/Order Desync, Suite 23 CPI Return-Data/ALT/Nonce/Transfer-Hook/init_if_needed, Suite 22 Flash-Loan/Checked Sysvar/Lamport Rent/Realloc/Clock, Suite 21 Post-CPI Reload/T22/remaining_accounts/Closure/Oracle, Suite 20 T22 Transfer-Hook/CT/PDA/ALT/Sysvar, Suite 19 Interprocedural CPI Taint & Anchor v0.30/v0.31 Safety, Suite 18 Token-2022 Extensions & Realloc + Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 17 remaining_accounts & Multi-Hop CPI Call-Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v23-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v24-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v2.3.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v2.4.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -97,10 +97,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v23-cli \
+          --bin solguard-v24-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v23-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v24-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -271,7 +271,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v23-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v24-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 

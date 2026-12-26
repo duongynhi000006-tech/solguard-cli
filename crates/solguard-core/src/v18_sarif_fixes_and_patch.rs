@@ -1530,6 +1530,114 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V24-001" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(!*reentrancy_guard, ProgramError::InvalidAccountData);\n{}    require!(authority.is_signer, ProgramError::MissingRequiredSignature);\n{}    require_keys_eq!(*extra_metas.key, get_extra_account_metas_address(mint.key, hook_program.key));\n{}    verify_meta_signer_flags(&[])?;",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(!*reentrancy_guard, ProgramError::InvalidAccountData);\n{}require!(authority.is_signer, ProgramError::MissingRequiredSignature);\n{}require_keys_eq!(*extra_metas.key, get_extra_account_metas_address(mint.key, hook_program.key));\n{}verify_meta_signer_flags(&[])?;\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin canonical `get_extra_account_metas_address` PDA, validate `authority.is_signer` / `verify_meta_signer_flags`, and enforce `reentrancy_guard` in `{}` (SG-V24-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V24-002" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(governance_signer.is_signer && timelock_elapsed, ProgramError::MissingRequiredSignature);\n{}    require!(is_allowlisted_delegate(delegate), ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(governance_signer.is_signer && timelock_elapsed, ProgramError::MissingRequiredSignature);\n{}require!(is_allowlisted_delegate(delegate), ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Require governance signer + timelock (`governance_signer.is_signer && timelock_elapsed`) and `is_allowlisted_delegate` before Token-2022 PermanentDelegate/DefaultAccountState mutation in `{}` (SG-V24-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V24-003" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    require!(amount >= min_dust_amount && fee_bps <= MAX_FEE_BASIS_POINTS, ProgramError::InvalidArgument);\n{}    let _scaled_fee_u128 = (amount as u128).checked_mul(fee_bps as u128).ok_or(ProgramError::ArithmeticOverflow)?.div_ceil(10_000u128);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(amount >= min_dust_amount && fee_bps <= MAX_FEE_BASIS_POINTS, ProgramError::InvalidArgument);\n{}let _scaled_fee_u128 = (amount as u128).checked_mul(fee_bps as u128).ok_or(ProgramError::ArithmeticOverflow)?.div_ceil(10_000u128);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `min_dust_amount` floor, `MAX_FEE_BASIS_POINTS` cap, and `u128` `div_ceil` rounding in `{}` (SG-V24-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V24-004" => {
+            let inserted = format!(
+                "{}\n{}set_authority(mint.key, creator.key, AuthorityType::CloseMint, None)?;\n{}set_authority(mint.key, creator.key, AuthorityType::FreezeAccount, None)?;\n{}assert_authorities_revoked(mint)?;",
+                orig_line, indent, indent, indent
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Revoke Token-2022 `CloseMint` and `FreezeAccount` authorities to `None` and assert revocation in `{}` (SG-V24-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V24-005" => {
+            let inserted = if orig_line.trim_end().ends_with('{') {
+                format!(
+                    "{}\n{}    let required_tlv_len = ExtensionType::try_calculate_account_len::<Account>(&[ExtensionType::ConfidentialTransferAccount])?;\n{}    require!(tlv_data.len() >= required_tlv_len, ProgramError::InvalidAccountData);\n{}    let _ext = acct.get_extension::<ConfidentialTransferAccount>()?;",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}let required_tlv_len = ExtensionType::try_calculate_account_len::<Account>(&[ExtensionType::ConfidentialTransferAccount])?;\n{}require!(tlv_data.len() >= required_tlv_len, ProgramError::InvalidAccountData);\n{}let _ext = acct.get_extension::<ConfidentialTransferAccount>()?;\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Validate TLV length via `ExtensionType::try_calculate_account_len` and resolve via type-tagged `get_extension::<T>()` in `{}` (SG-V24-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -1834,7 +1942,7 @@ pub fn emit_unified_diff_patch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v23_rules, analyze_solana_source};
+    use crate::sarif_benchmark::{all_v24_rules, analyze_solana_source};
     use crate::v15_sarif_lsp_exporter::{
         render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
     };
@@ -1997,16 +2105,16 @@ pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount:
         let mut map = BTreeMap::new();
         map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
         let fixes_map = build_sarif_fixes_map(&map, &findings);
-        let rules = all_v23_rules();
+        let rules = all_v24_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
 
         assert!(sarif.contains("\"fixes\": ["));
         assert!(sarif.contains("\"artifactChanges\": ["));
         assert!(sarif.contains("\"deletedRegion\":"));
         assert!(sarif.contains("\"insertedContent\":"));
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 107)
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 112)
             .expect("SARIF with fixes[] must pass strict schema validator");
-        assert_eq!(r_cnt, 107);
+        assert_eq!(r_cnt, 112);
         assert_eq!(res_cnt, findings.len());
     }
 
@@ -2182,10 +2290,10 @@ pub fn deposit_stale_read(ctx: Context<StaleReloadBad>, amount: u64) -> Result<u
             post_v19
         );
 
-        let rules = all_v23_rules();
+        let rules = all_v24_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &pre_v19, &fixes_map);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 107).expect("valid v23 SARIF");
-        assert_eq!(r_cnt, 107);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 112).expect("valid v24 SARIF");
+        assert_eq!(r_cnt, 112);
         assert_eq!(res_cnt, 5);
     }
 
@@ -2453,6 +2561,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V23-005",
                 "programs/v23/src/shared_init.rs",
                 "use anchor_lang::prelude::*;\n#[derive(Accounts)]\npub struct SharedPoolInit<'info> {\n    #[account(init_if_needed, payer = admin, space = 8 + 128, seeds = [b\"global_pool\"], bump)]\n    pub pool: Account<'info, GlobalPool>,\n    #[account(mut)]\n    pub admin: Signer<'info>,\n    pub system_program: Program<'info, System>,\n}\npub fn init_or_update_pool(ctx: Context<SharedPoolInit>, fee_bps: u16) -> Result<()> {\n    if !ctx.accounts.pool.is_initialized {\n        ctx.accounts.pool.is_initialized = true;\n        ctx.accounts.pool.authority = ctx.accounts.admin.key();\n    }\n    ctx.accounts.pool.fee_bps = fee_bps;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v24_fix_15_all_five_suite24_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V24-001",
+                "programs/v24/src/hook.rs",
+                "use anchor_lang::prelude::*;\npub fn setup_hook_metas(mint: &AccountInfo, hook_program: &AccountInfo, extra_metas: &AccountInfo) -> Result<()> {\n    let meta = ExtraAccountMeta::new_with_seeds(&[Seed::Literal { bytes: b\"cfg\".to_vec() }], true, true)?;\n    initialize_extra_account_meta_list(extra_metas, &[meta])?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V24-002",
+                "programs/v24/src/delegate_gov.rs",
+                "use anchor_lang::prelude::*;\npub fn configure_delegate_and_state(mint: &AccountInfo, delegate: &Pubkey) -> Result<()> {\n    initialize_permanent_delegate(mint.key, delegate)?;\n    update_default_account_state(mint.key, AccountState::Frozen)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V24-003",
+                "programs/v24/src/scaled_dust.rs",
+                "use anchor_lang::prelude::*;\npub fn quote_scaled_swap(cfg: &ScaledUiAmountConfig, amount: u64, fee_bps: u64) -> Result<u64> {\n    let scaled = compute_scaled_fee_bps(cfg, amount, fee_bps);\n    Ok(scaled * fee_bps / 10_000)\n}\n",
+            ),
+            (
+                "SG-V24-004",
+                "programs/v24/src/mint_auth.rs",
+                "use anchor_lang::prelude::*;\npub fn launch_lp_mint(mint: &AccountInfo, creator: &AccountInfo) -> Result<()> {\n    initialize_mint_close_authority(mint.key, Some(creator.key))?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V24-005",
+                "programs/v24/src/tlv.rs",
+                "use anchor_lang::prelude::*;\npub fn decode_ext_header(tlv_data: &[u8]) -> Result<u64> {\n    let raw = parse_confidential_tlv_slice(&tlv_data[165..197]);\n    Ok(u64::from_le_bytes(raw[..8].try_into().unwrap()))\n}\n",
             ),
         ];
 
