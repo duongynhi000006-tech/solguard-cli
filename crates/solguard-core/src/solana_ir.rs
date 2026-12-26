@@ -76,6 +76,7 @@ pub enum AnalyzerCategory {
     Token2022ExtensionsAndRealloc,
     CrossProgramCpiTaintAndAnchorV031,
     Token2022TransferHookAndPdaCollision,
+    PostCpiReloadPermDelegateAndRemainingAccounts,
 }
 
 impl AnalyzerCategory {
@@ -101,6 +102,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::Token2022ExtensionsAndRealloc => "TOKEN_2022_EXTENSIONS_AND_REALLOC",
             AnalyzerCategory::CrossProgramCpiTaintAndAnchorV031 => "CROSS_PROGRAM_CPI_TAINT_AND_ANCHOR_V031",
             AnalyzerCategory::Token2022TransferHookAndPdaCollision => "TOKEN_2022_TRANSFER_HOOK_AND_PDA_COLLISION",
+            AnalyzerCategory::PostCpiReloadPermDelegateAndRemainingAccounts => "POST_CPI_RELOAD_PERM_DELEGATE_AND_REMAINING_ACCOUNTS",
         }
     }
 }

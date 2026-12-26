@@ -7,7 +7,7 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v20_rules, analyze_parsed_single_file, json_escape,
+    all_v21_rules, analyze_parsed_single_file, json_escape,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
@@ -16,6 +16,7 @@ use crate::v17_remaining_accounts_cpi_graph_analyzer::analyze_v17_remaining_acco
 use crate::v18_sarif_fixes_and_patch::{build_sarif_fixes_map, emit_unified_diff_patch};
 use crate::v19_cpi_taint_and_anchor_v031_analyzer::analyze_v19_cpi_taint_and_anchor_v031_workspace;
 use crate::v20_token2022_transfer_hook_and_pda_collision_analyzer::analyze_v20_token2022_transfer_hook_and_pda_collision_workspace;
+use crate::v21_post_cpi_reload_perm_delegate_and_remaining_accounts_analyzer::analyze_v21_post_cpi_perm_delegate_remaining_workspace;
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -210,6 +211,12 @@ pub struct WorkspaceScanReport {
     pub v20_alt_sites_checked: usize,
     pub v20_sysvar_ix_sites_checked: usize,
     pub v20_findings_count: usize,
+    pub v21_post_cpi_sites_checked: usize,
+    pub v21_t22_mint_accept_sites_checked: usize,
+    pub v21_remaining_priv_sites_checked: usize,
+    pub v21_closure_revival_sites_checked: usize,
+    pub v21_oracle_ratio_sites_checked: usize,
+    pub v21_findings_count: usize,
     pub sarif_fixes_count: usize,
     pub patch_files_count: usize,
     pub patch_hunks_count: usize,
@@ -226,7 +233,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v20_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v21_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -402,6 +409,16 @@ pub fn scan_workspace_dir(
     let v20_findings_count = v20_rep.findings.len();
     all_findings.extend(v20_rep.findings);
 
+    // Suite 21 (SG-V21-001..005): Whole-workspace Post-CPI Reload, T22 PermDelegate/TransferFee Mint, remaining_accounts Escalation, Closure Revival & Oracle Conf-Ratio/Slot
+    let v21_rep = analyze_v21_post_cpi_perm_delegate_remaining_workspace(&parsed_files);
+    let v21_post_cpi_sites_checked = v21_rep.post_cpi_sites_checked;
+    let v21_t22_mint_accept_sites_checked = v21_rep.t22_mint_accept_sites_checked;
+    let v21_remaining_priv_sites_checked = v21_rep.remaining_priv_sites_checked;
+    let v21_closure_revival_sites_checked = v21_rep.closure_revival_sites_checked;
+    let v21_oracle_ratio_sites_checked = v21_rep.oracle_ratio_sites_checked;
+    let v21_findings_count = v21_rep.findings.len();
+    all_findings.extend(v21_rep.findings);
+
     all_findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -444,7 +461,7 @@ pub fn scan_workspace_dir(
     let sarif_fixes_count: usize = fixes_map.values().map(Vec::len).sum();
     let patch_rep = emit_unified_diff_patch(&sources_by_uri, &all_findings, &fixes_map);
 
-    let rules = all_v20_rules();
+    let rules = all_v21_rules();
     let sarif_json = render_sarif_v2_1_0_with_fixes(&rules, &all_findings, &fixes_map);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
@@ -497,6 +514,12 @@ pub fn scan_workspace_dir(
         v20_alt_sites_checked,
         v20_sysvar_ix_sites_checked,
         v20_findings_count,
+        v21_post_cpi_sites_checked,
+        v21_t22_mint_accept_sites_checked,
+        v21_remaining_priv_sites_checked,
+        v21_closure_revival_sites_checked,
+        v21_oracle_ratio_sites_checked,
+        v21_findings_count,
         sarif_fixes_count,
         patch_files_count: patch_rep.files_patched,
         patch_hunks_count: patch_rep.hunks_emitted,
@@ -509,8 +532,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"2.0.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v20_rules().len()));
+    s.push_str("  \"version\": \"2.1.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v21_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -569,6 +592,15 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
         rep.v20_sysvar_ix_sites_checked,
         rep.v20_findings_count
     ));
+    s.push_str(&format!(
+        "  \"v21_post_cpi_remaining\": {{ \"post_cpi_sites\": {}, \"t22_mint_accept_sites\": {}, \"remaining_priv_sites\": {}, \"closure_revival_sites\": {}, \"oracle_ratio_sites\": {}, \"findings\": {} }},\n",
+        rep.v21_post_cpi_sites_checked,
+        rep.v21_t22_mint_accept_sites_checked,
+        rep.v21_remaining_priv_sites_checked,
+        rep.v21_closure_revival_sites_checked,
+        rep.v21_oracle_ratio_sites_checked,
+        rep.v21_findings_count
+    ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
         "  \"by_severity\": {{ \"CRITICAL\": {}, \"HIGH\": {}, \"MEDIUM\": {}, \"LOW\": {} }},\n",
@@ -613,7 +645,16 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v2.0.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v2.1.0 -- Workspace Security Report\n\n");
+    s.push_str(&format!(
+        "- **Suite 21 Post-CPI Reload, T22 Mint Accept, Remaining Escalation, Closure Revival & Oracle Ratio**: `{}` post-CPI sites, `{}` T22 mint sites, `{}` remaining-priv sites, `{}` closure-revival sites, `{}` oracle-ratio sites, `{}` Suite 21 findings\n",
+        rep.v21_post_cpi_sites_checked,
+        rep.v21_t22_mint_accept_sites_checked,
+        rep.v21_remaining_priv_sites_checked,
+        rep.v21_closure_revival_sites_checked,
+        rep.v21_oracle_ratio_sites_checked,
+        rep.v21_findings_count
+    ));
     s.push_str(&format!(
         "- **Suite 20 Token-2022 Transfer-Hook, Confidential-Transfer, PDA Collision, ALT & Sysvar**: `{}` hook sites, `{}` confidential sites, `{}` PDA seed sites (`{}` cross-ix collisions), `{}` ALT sites, `{}` sysvar-ix sites, `{}` Suite 20 findings\n",
         rep.v20_transfer_hook_sites_checked,
@@ -839,7 +880,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 92);
+        assert_eq!(att_v.rule_count, 97);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -889,7 +930,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 92);
+        assert_eq!(att_s.rule_count, 97);
         assert!(att_s.clean_critical_gate_passed());
 
         let _ = fs::remove_dir_all(&base);
@@ -944,12 +985,12 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_v.idl_findings_count, 1);
         assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 92)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 97)
                 .expect("workspace SARIF valid");
-        assert_eq!(r_cnt, 92);
+        assert_eq!(r_cnt, 97);
         assert_eq!(res_cnt, rep_v.findings.len());
         let (d_cnt, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 92)
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 97)
                 .expect("workspace LSP valid");
         assert_eq!(d_cnt, 1);
         assert_eq!(diag_cnt, rep_v.findings.len());
@@ -1096,7 +1137,7 @@ pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, s
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 92);
+        assert_eq!(att_v.rule_count, 97);
         assert!(!att_v.clean_critical_gate_passed());
 
         fs::write(
@@ -1203,9 +1244,9 @@ pub fn expand_orderbook(book: &AccountInfo, new_len: usize) -> Result<()> {
         assert!(rep.patch_unified_diff.contains("--- a/programs/t22/src/lib.rs\n"));
         assert!(rep.patch_unified_diff.contains("+++ b/programs/t22/src/lib.rs\n"));
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 92)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 97)
                 .expect("v20 workspace SARIF with fixes[] valid");
-        assert_eq!(r_cnt, 92);
+        assert_eq!(r_cnt, 97);
         assert_eq!(res_cnt, rep.findings.len());
 
         let _ = fs::remove_dir_all(&base);
@@ -1336,9 +1377,9 @@ pub fn mint_iface_stale_read(ctx: Context<MintIfaceStale>, amount: u64) -> Resul
         assert!(rep_v.sarif_fixes_count >= 5);
         assert_eq!(rep_v.patch_files_count, 2);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 92)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 97)
                 .expect("v20 workspace SARIF valid");
-        assert_eq!(r_cnt, 92);
+        assert_eq!(r_cnt, 97);
         assert_eq!(res_cnt, rep_v.findings.len());
 
         // Safe hardened cross-file workspace -> 0 findings
@@ -1538,9 +1579,9 @@ pub fn authorize_via_prev_instruction(ix_sysvar: &AccountInfo) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 92)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 97)
                 .expect("valid v20 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 92);
+        assert_eq!(r_cnt, 97);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -1604,6 +1645,164 @@ pub fn authorize_via_prev_instruction(ix_sysvar: &AccountInfo, expected_program_
         let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
         assert_eq!(rep_s.findings.len(), 0, "unexpected FP on safe v20 workspace: {:?}", rep_s.findings);
         assert_eq!(rep_s.v20_findings_count, 0);
+
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn test_ws_11_v21_suite21_post_cpi_t22_mint_remaining_closure_oracle_workspace() {
+        let base = std::env::temp_dir().join(format!(
+            "solguard_v21_ws_{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&base);
+        let vuln_dir = base.join("vuln");
+        let safe_dir = base.join("safe");
+        fs::create_dir_all(vuln_dir.join("programs/v21_vault/src/instructions")).unwrap();
+        fs::create_dir_all(safe_dir.join("programs/v21_vault/src/instructions")).unwrap();
+
+        fs::write(
+            vuln_dir.join("programs/v21_vault/src/instructions/post_cpi_and_t22_mint.rs"),
+            r#"use anchor_lang::prelude::*;
+use anchor_spl::token_interface::{Mint, TokenInterface};
+#[derive(Accounts)]
+pub struct VaultMintCtx<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault_state: Account<'info, VaultState>,
+    pub token_program: Program<'info, Token>,
+}
+#[derive(Accounts)]
+pub struct OnboardT22MintCtx<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault_cfg: Account<'info, VaultConfig>,
+    pub mint: InterfaceAccount<'info, Mint>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+pub fn execute_staking_emission(ctx: Context<VaultMintCtx>, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {});
+    token::mint_to(cpi_ctx, amount)?;
+    let post_assets = ctx.accounts.vault_state.total_assets;
+    require!(post_assets >= amount, ErrCode::Slippage);
+    Ok(())
+}
+pub fn enable_token_mint(ctx: Context<OnboardT22MintCtx>) -> Result<()> {
+    ctx.accounts.vault_cfg.collateral_mint = ctx.accounts.mint.key();
+    Ok(())
+}
+"#,
+        ).unwrap();
+        fs::write(
+            vuln_dir.join("programs/v21_vault/src/instructions/remaining_and_closure.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn rotate_treasury_from_extra(ctx: Context<RotateCtx>) -> Result<()> {
+    let extra_auth = &ctx.remaining_accounts[0];
+    ctx.accounts.config.authority = extra_auth.key();
+    Ok(())
+}
+pub fn settle_and_drain_escrow(escrow: &AccountInfo, dest: &AccountInfo) -> Result<()> {
+    let lamports = escrow.lamports();
+    escrow.sub_lamports(lamports)?;
+    dest.add_lamports(lamports)?;
+    Ok(())
+}
+"#,
+        ).unwrap();
+        fs::write(
+            vuln_dir.join("programs/v21_vault/src/instructions/oracle_conf_and_slot.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn price_collateral_from_pull(msg: &PriceFeedMessage, amount: u64) -> Result<u128> {
+    let px = msg.price as u128;
+    Ok(px.saturating_mul(amount as u128))
+}
+"#,
+        ).unwrap();
+
+        let cfg = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep = scan_workspace_dir(&vuln_dir, &cfg).unwrap();
+        assert_eq!(rep.v21_findings_count, 5, "findings={:?}", rep.findings);
+        assert_eq!(rep.findings.len(), 5, "unexpected non-v21 findings: {:?}", rep.findings);
+        assert_eq!(rep.sarif_fixes_count, 5);
+        assert_eq!(rep.patch_files_count, 3);
+        let (r_cnt, res_cnt) =
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 97)
+                .expect("valid v21 workspace SARIF with fixes[]");
+        assert_eq!(r_cnt, 97);
+        assert_eq!(res_cnt, 5);
+
+        fs::write(
+            safe_dir.join("programs/v21_vault/src/instructions/post_cpi_and_t22_mint.rs"),
+            r#"use anchor_lang::prelude::*;
+use anchor_spl::token_interface::{Mint, TokenInterface};
+#[derive(Accounts)]
+pub struct VaultMintSafeCtx<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault_state: Account<'info, VaultState>,
+    pub token_program: Program<'info, Token>,
+}
+#[derive(Accounts)]
+pub struct OnboardT22MintSafeCtx<'info> {
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault_cfg: Account<'info, VaultConfig>,
+    pub mint: InterfaceAccount<'info, Mint>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+pub fn execute_staking_emission(ctx: Context<VaultMintSafeCtx>, amount: u64) -> Result<()> {
+    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {});
+    token::mint_to(cpi_ctx, amount)?;
+    ctx.accounts.vault_state.reload()?;
+    let post_assets = ctx.accounts.vault_state.total_assets;
+    require!(post_assets >= amount, ErrCode::Slippage);
+    Ok(())
+}
+pub fn enable_token_mint(ctx: Context<OnboardT22MintSafeCtx>) -> Result<()> {
+    if let Ok(pd) = mint_ext.get_extension::<PermanentDelegate>() {
+        require!(Option::<Pubkey>::from(pd.delegate).is_none(), ErrCode::PermDelegate);
+    }
+    require!(mint_ext.get_extension::<TransferFeeConfig>().is_err(), ErrCode::TransferFee);
+    ctx.accounts.vault_cfg.collateral_mint = ctx.accounts.mint.key();
+    Ok(())
+}
+"#,
+        ).unwrap();
+        fs::write(
+            safe_dir.join("programs/v21_vault/src/instructions/remaining_and_closure.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn rotate_treasury_from_extra(ctx: Context<RotateCtx>, expected_key: Pubkey) -> Result<()> {
+    let extra_auth = &ctx.remaining_accounts[0];
+    require!(extra_auth.owner == ctx.program_id && extra_auth.key() == expected_key && extra_auth.is_signer, ErrCode::Unauthorized);
+    ctx.accounts.config.authority = extra_auth.key();
+    Ok(())
+}
+pub fn settle_and_drain_escrow(escrow: &AccountInfo, dest: &AccountInfo) -> Result<()> {
+    let lamports = escrow.lamports();
+    **escrow.try_borrow_mut_lamports()? = 0;
+    escrow.try_borrow_mut_data()?.fill(0);
+    escrow.assign(&system_program::ID);
+    escrow.resize(0)?;
+    **dest.try_borrow_mut_lamports()? += lamports;
+    Ok(())
+}
+"#,
+        ).unwrap();
+        fs::write(
+            safe_dir.join("programs/v21_vault/src/instructions/oracle_conf_and_slot.rs"),
+            r#"use anchor_lang::prelude::*;
+pub fn price_collateral_from_pull(msg: &PriceFeedMessage, clock: &Clock, amount: u64) -> Result<u128> {
+    require!((msg.conf as u128).saturating_mul(10_000) <= (msg.price.unsigned_abs() as u128).saturating_mul(MAX_CONF_BPS) && clock.slot.saturating_sub(msg.publish_slot) <= MAX_STALE_SLOTS, ErrCode::BadOracle);
+    let px = msg.price as u128;
+    Ok(px.saturating_mul(amount as u128))
+}
+"#,
+        ).unwrap();
+
+        let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
+        let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
+        assert_eq!(rep_s.findings.len(), 0, "unexpected FP on safe v21 workspace: {:?}", rep_s.findings);
+        assert_eq!(rep_s.v21_findings_count, 0);
 
         let _ = fs::remove_dir_all(&base);
     }

@@ -1086,6 +1086,175 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V21-001" => {
+            let mut target_acct: Option<String> = None;
+            for fld in [".amount", ".supply", ".total_assets", ".reserve_balance", ".delegated_amount"] {
+                if let Some(pos) = orig_line.find(fld) {
+                    let expr: String = orig_line[..pos]
+                        .chars()
+                        .rev()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
+                        .collect::<String>()
+                        .chars()
+                        .rev()
+                        .collect();
+                    if !expr.is_empty() {
+                        target_acct = Some(expr);
+                        break;
+                    }
+                }
+            }
+            let acct_expr = target_acct?;
+            let inserted = format!("{}{}.reload()?;\n{}", indent, acct_expr, orig_line);
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Call `{}.reload()?;` after CPI before reading cached post-CPI state in `{}` (SG-V21-001).",
+                    acct_expr, finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V21-002" => {
+            let (patched_orig, ext_var) = if let Some(raw_v) = infer_let_binding_var(&orig_line) {
+                let clean_v = raw_v.trim_start_matches('_');
+                let v = if clean_v.is_empty() { "mint_ext" } else { clean_v };
+                let p_line = if raw_v.starts_with('_') {
+                    orig_line.replacen(&format!("let {}", raw_v), &format!("let {}", v), 1)
+                } else {
+                    orig_line.clone()
+                };
+                (p_line, v.to_string())
+            } else {
+                (orig_line.clone(), "mint_ext".to_string())
+            };
+            let inserted = if orig_line.contains("StateWithExtensions") {
+                format!(
+                    "{}\n{}if let Ok(pd) = {}.get_extension::<PermanentDelegate>() {{ require!(Option::<Pubkey>::from(pd.delegate).is_none(), ProgramError::InvalidAccountData); }}\n{}require!({}.get_extension::<TransferFeeConfig>().is_err(), ProgramError::InvalidAccountData);",
+                    patched_orig, indent, ext_var, indent, ext_var
+                )
+            } else {
+                format!(
+                    "{}if let Ok(pd) = {}.get_extension::<PermanentDelegate>() {{ require!(Option::<Pubkey>::from(pd.delegate).is_none(), ProgramError::InvalidAccountData); }}\n{}require!({}.get_extension::<TransferFeeConfig>().is_err(), ProgramError::InvalidAccountData);\n{}",
+                    indent, ext_var, indent, ext_var, patched_orig
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Reject Token-2022 `PermanentDelegate` and `TransferFeeConfig` extensions before onboarding mint in `{}` (SG-V21-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V21-003" => {
+            let rem_var = infer_let_binding_var(&orig_line)
+                .or_else(|| {
+                    let tr = orig_line.trim_start();
+                    let rest = tr.strip_prefix("for ")?;
+                    let ident: String = rest
+                        .chars()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                        .collect();
+                    if ident.is_empty() { None } else { Some(ident) }
+                })?;
+            let inserted = format!(
+                "{}\n{}require!({}.owner == ctx.program_id && {}.key() == expected_key && {}.is_signer, ProgramError::IllegalOwner);",
+                orig_line, indent, rem_var, rem_var, rem_var
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `.owner`, `.key()`, and `.is_signer` validation on `ctx.remaining_accounts` element `{}` in `{}` (SG-V21-003).",
+                    rem_var, finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V21-004" => {
+            let mut acct_var: Option<String> = None;
+            for pat in [".try_borrow_mut_lamports", ".lamports.borrow_mut", ".set_lamports", ".sub_lamports"] {
+                if let Some(pos) = orig_line.find(pat) {
+                    let expr: String = orig_line[..pos]
+                        .chars()
+                        .rev()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
+                        .collect::<String>()
+                        .chars()
+                        .rev()
+                        .collect();
+                    if !expr.is_empty() {
+                        acct_var = Some(expr);
+                        break;
+                    }
+                }
+            }
+            let acct = acct_var?;
+            let inserted = format!(
+                "{}\n{}{}.try_borrow_mut_data()?.fill(0);\n{}{}.assign(&system_program::ID);\n{}{}.resize(0)?;",
+                orig_line, indent, acct, indent, acct, indent, acct
+            );
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Zero account data (`fill(0)`), reassign owner to `system_program::ID`, and shrink (`resize(0)`) on `{}` to prevent dust-revival in `{}` (SG-V21-004).",
+                    acct, finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V21-005" => {
+            let mut price_var: Option<String> = None;
+            for fld in [".conf", ".price"] {
+                if let Some(pos) = orig_line.find(fld) {
+                    let expr: String = orig_line[..pos]
+                        .chars()
+                        .rev()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.')
+                        .collect::<String>()
+                        .chars()
+                        .rev()
+                        .collect();
+                    if !expr.is_empty() {
+                        price_var = Some(expr);
+                        break;
+                    }
+                }
+            }
+            let pvar = price_var
+                .or_else(|| infer_let_binding_var(&orig_line))
+                .unwrap_or_else(|| "msg".to_string());
+            let guard_stmt = format!(
+                "{}require!(({}.conf as u128).saturating_mul(10_000) <= ({}.price.unsigned_abs() as u128).saturating_mul(MAX_CONF_BPS) && clock.slot.saturating_sub({}.publish_slot) <= MAX_STALE_SLOTS, ProgramError::InvalidAccountData);",
+                indent, pvar, pvar, pvar
+            );
+            let inserted = if orig_line.trim_start().starts_with("pub fn ") || orig_line.trim_start().starts_with("fn ") {
+                format!("{}\n{}", orig_line, guard_stmt)
+            } else if orig_line.trim_start().starts_with("let ") && !orig_line.contains(".price") && !orig_line.contains(".conf") {
+                format!("{}\n{}", orig_line, guard_stmt)
+            } else {
+                format!("{}\n{}", guard_stmt, orig_line)
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce proportional `{}.conf / {}.price` ceiling (`MAX_CONF_BPS`) and `publish_slot` staleness bound in `{}` (SG-V21-005).",
+                    pvar, pvar, finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -1390,7 +1559,7 @@ pub fn emit_unified_diff_patch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v20_rules, analyze_solana_source};
+    use crate::sarif_benchmark::{all_v21_rules, analyze_solana_source};
     use crate::v15_sarif_lsp_exporter::{
         render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
     };
@@ -1553,16 +1722,16 @@ pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount:
         let mut map = BTreeMap::new();
         map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
         let fixes_map = build_sarif_fixes_map(&map, &findings);
-        let rules = all_v20_rules();
+        let rules = all_v21_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
 
         assert!(sarif.contains("\"fixes\": ["));
         assert!(sarif.contains("\"artifactChanges\": ["));
         assert!(sarif.contains("\"deletedRegion\":"));
         assert!(sarif.contains("\"insertedContent\":"));
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 92)
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 97)
             .expect("SARIF with fixes[] must pass strict schema validator");
-        assert_eq!(r_cnt, 92);
+        assert_eq!(r_cnt, 97);
         assert_eq!(res_cnt, findings.len());
     }
 
@@ -1738,10 +1907,10 @@ pub fn deposit_stale_read(ctx: Context<StaleReloadBad>, amount: u64) -> Result<u
             post_v19
         );
 
-        let rules = all_v20_rules();
+        let rules = all_v21_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &pre_v19, &fixes_map);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 92).expect("valid v20 SARIF");
-        assert_eq!(r_cnt, 92);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 97).expect("valid v21 SARIF");
+        assert_eq!(r_cnt, 97);
         assert_eq!(res_cnt, 5);
     }
 
@@ -1863,6 +2032,58 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V20-005",
                 "programs/v20/src/sysvar.rs",
                 "use anchor_lang::prelude::*;\npub fn authorize_via_prev_instruction(ix_sysvar: &AccountInfo) -> Result<()> {\n    require!(sysvar::instructions::check_id(ix_sysvar.key), ProgramError::InvalidAccountData);\n    let prev_ix = get_instruction_relative(-1, ix_sysvar)?;\n    require!(prev_ix.data.starts_with(&[0x55, 0xaa, 0x01, 0x02]), ProgramError::InvalidInstructionData);\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v21_fix_12_all_five_suite21_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V21-001",
+                "programs/v21/src/reload.rs",
+                "use anchor_lang::prelude::*;\n#[derive(Accounts)]\npub struct VaultMintCtx<'info> {\n    pub authority: Signer<'info>,\n    #[account(mut, has_one = authority)]\n    pub vault_state: Account<'info, VaultState>,\n    pub token_program: Program<'info, Token>,\n}\npub fn execute_vault_mint(ctx: Context<VaultMintCtx>, amount: u64) -> Result<()> {\n    let cpi_ctx = CpiContext::new(ctx.accounts.token_program.to_account_info(), MintTo {});\n    token::mint_to(cpi_ctx, amount)?;\n    let post_assets = ctx.accounts.vault_state.total_assets;\n    require!(post_assets >= amount, ErrCode::Slippage);\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V21-002",
+                "programs/v21/src/t22_mint.rs",
+                "use anchor_lang::prelude::*;\nuse anchor_spl::token_interface::{Mint, TokenInterface};\n#[derive(Accounts)]\npub struct OnboardT22MintCtx<'info> {\n    pub authority: Signer<'info>,\n    #[account(mut, has_one = authority)]\n    pub vault_cfg: Account<'info, VaultConfig>,\n    pub mint: InterfaceAccount<'info, Mint>,\n    pub token_program: Interface<'info, TokenInterface>,\n}\npub fn enable_token_mint(ctx: Context<OnboardT22MintCtx>) -> Result<()> {\n    ctx.accounts.vault_cfg.collateral_mint = ctx.accounts.mint.key();\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V21-003",
+                "programs/v21/src/remaining.rs",
+                "use anchor_lang::prelude::*;\npub fn rotate_treasury_from_extra(ctx: Context<RotateCtx>) -> Result<()> {\n    let extra_auth = &ctx.remaining_accounts[0];\n    ctx.accounts.config.authority = extra_auth.key();\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V21-004",
+                "programs/v21/src/settle.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_and_drain_escrow(escrow: &AccountInfo, dest: &AccountInfo) -> Result<()> {\n    let lamports = escrow.lamports();\n    escrow.sub_lamports(lamports)?;\n    dest.add_lamports(lamports)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V21-005",
+                "programs/v21/src/oracle.rs",
+                "use anchor_lang::prelude::*;\npub fn price_collateral_from_pull(msg: &PriceFeedMessage, amount: u64) -> Result<u128> {\n    let px = msg.price as u128;\n    Ok(px.saturating_mul(amount as u128))\n}\n",
+            ),
+            (
+                "SG-V21-005",
+                "programs/v21/src/oracle_superficial.rs",
+                "use anchor_lang::prelude::*;\npub fn read_pyth_v2_superficial(price_update: &PriceUpdateV2, clock: &Clock) -> Result<i64> {\n    let p = price_update.get_price_no_older_than(clock, 30, &FEED_ID)?;\n    let _ignored_conf = p.conf;\n    require!(p.price > 0 && p.exponent <= 0, ErrCode::BadPrice);\n    Ok(p.price)\n}\n",
             ),
         ];
 
