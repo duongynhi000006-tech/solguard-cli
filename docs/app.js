@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * SolGuard CLI v1.9.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
+ * SolGuard CLI v2.0.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
  *
  * Security invariants:
  * - Pure safe DOM construction (createElement, textContent, replaceChildren) with zero HTML-string injection sinks
  * - Zero dynamic code evaluation or inline event handlers
- * - Zero external network requests (same-origin `./data/v19_benchmark_and_vectors.json` only)
- * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 54/54 `140`-byte `SGATTEST` vectors
+ * - Zero external network requests (same-origin `./data/v20_benchmark_and_vectors.json` only)
+ * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 61/61 `140`-byte `SGATTEST` vectors
  */
 
 import {
@@ -20,10 +20,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** @type {any} */
 let DATA = null;
-let suiteFilterMode = "ALL"; // "ALL" | "SUITE19" | "SUITE18" | "SUITE17" | "SUITE16" | "SUITE15" | "SUITE14" | "SUITE13"
+let suiteFilterMode = "ALL"; // "ALL" | "SUITE20" | "SUITE19" | "SUITE18" | "SUITE17" | "SUITE16" | "SUITE15" | "SUITE14" | "SUITE13"
 let patchMode = "DIFF"; // "DIFF" | "FIXES"
 let inspectorMode = "SARIF"; // "SARIF" | "LSP"
-let diffScenarioId = "legacy_debt"; // "legacy_debt" | "suite19_regression" | "full_remediation"
+let diffScenarioId = "legacy_debt"; // "legacy_debt" | "suite20_regression" | "full_remediation"
 let diffFormatMode = "JSON"; // "JSON" | "MARKDOWN"
 
 function el(tag, className, text) {
@@ -83,29 +83,28 @@ function renderKpis(data) {
   document.getElementById("kpiFiles").textContent = t.total_rs_files.toLocaleString("en-US") + " Files";
   document.getElementById("kpiFilesSub").textContent =
     t.total_loc.toLocaleString("en-US") + " LOC | " + t.total_prod_files + " prod files | "
-    + t.v19_prod_anchor_v031_loaders_checked + " Loaders | "
-    + t.v19_prod_interface_accounts_checked + " Interfaces | " + t.total_crashes + " crashes";
+    + t.v20_prod_pda_seed_sites + " PDA sites (0 x-ix FP) | " + t.total_crashes + " crashes";
 
   document.getElementById("kpiFixes").textContent =
     t.total_prod_sarif_fixes + " Fixes / " + t.total_prod_patch_hunks + " Hunks";
   document.getElementById("kpiFixesSub").textContent =
-    t.total_prod_patch_files + " prod files | 6/6 repos PASS + Suite 19 real patch -p1 5 -> 0";
+    t.total_prod_patch_files + " prod files | 6/6 repos PASS + Suite 20 real patch -p1 5 -> 0";
 
   document.getElementById("kpiNoise").textContent =
     t.total_raw_findings.toLocaleString("en-US") + " -> " + t.total_prod_findings;
   document.getElementById("kpiNoiseSub").textContent =
-    "-" + t.corpus_noise_reduction_pct.toFixed(2) + "% cut | " + t.total_v18_baseline_prod_findings
-    + " + " + t.total_v19_suite19_prod_findings + " = " + t.total_prod_findings
+    "-" + t.corpus_noise_reduction_pct.toFixed(2) + "% cut | " + t.total_v19_baseline_prod_findings
+    + " + " + t.total_v20_suite20_prod_findings + " = " + t.total_prod_findings
     + " in " + t.total_prod_wall_sec.toFixed(2) + "s (" + t.throughput_loc_per_sec.toLocaleString("en-US") + " LOC/s)";
 
   document.getElementById("kpiRules").textContent = st.rules + " Rules";
   document.getElementById("kpiRulesSub").textContent =
-    data.analyzer_suites + " suites (+5 v1.9) | " + st.fixtures + "/" + st.fixtures + " self-test (100% P/R)";
+    data.analyzer_suites + " suites (+5 v2.0) | " + st.fixtures + "/" + st.fixtures + " self-test (100% P/R)";
 
   document.getElementById("kpiSealevel").textContent =
     sv.insecure_classes_caught + " / " + sv.insecure_classes_total + " (100%)";
   document.getElementById("kpiSealevelSub").textContent =
-    sv.recommended_false_positives + " / " + sv.insecure_classes_total + " recommended/ FP | 0 Marinade/Whirlpools/T22 S19 FP";
+    sv.recommended_false_positives + " / " + sv.insecure_classes_total + " recommended/ FP | 0 Kamino S20 / 0 Marinade S14..20 FP";
 
   document.getElementById("kpiTests").textContent =
     qa.cargo_tests_passed + " Rust + " + qa.ts_sdk_tests_passed + " TS";
@@ -114,12 +113,12 @@ function renderKpis(data) {
     + " SGATTEST | attest " + qa.dogfood_attest_findings + " findings";
 
   document.getElementById("footerPinMeta").textContent =
-    "Pinned v1.9.0 Benchmark SHA-256: " + data.pins.v19_benchmark_json_sha256.slice(0, 16)
+    "Pinned v2.0.0 Benchmark SHA-256: " + data.pins.v20_benchmark_json_sha256.slice(0, 16)
     + "... | @solguard/verify SHA-256: " + data.pins.solguard_verify_mjs_sha256.slice(0, 16) + "...";
 }
 
-function renderV18VsV19Chart(data) {
-  const host = document.getElementById("chartV18VsV19");
+function renderV19VsV20Chart(data) {
+  const host = document.getElementById("chartV19VsV20");
   const ct = data.corpus_totals;
   const svg = svgEl("svg", { viewBox: "0 0 540 212", width: "540", height: "212" });
   svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 212, fill: "#080d18", rx: 8 }));
@@ -127,32 +126,32 @@ function renderV18VsV19Chart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "PRODUCTION FINDINGS: v1.8 (82 RULES) VS v1.9 (" + data.rules_count + " RULES, +" + ct.total_v19_suite19_prod_findings + " SUITE 19)"
+      "PRODUCTION FINDINGS: v1.9 (87 RULES) VS v2.0 (" + data.rules_count + " RULES, +" + ct.total_v20_suite20_prod_findings + " SUITE 20)"
     )
   );
 
   const maxVal = Math.max(...data.repositories.map((r) => r.prod_findings)) + 14;
   const barX = 128;
-  const maxW = 260;
+  const maxW = 256;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const w18 = Math.max(4, Math.round((r.v18_prod_findings / maxVal) * maxW));
-    const wDelta = Math.round((r.suite19_prod_delta / maxVal) * maxW);
+    const w19 = Math.max(4, Math.round((r.v19_prod_findings / maxVal) * maxW));
+    const wDelta = Math.round((r.suite20_prod_delta / maxVal) * maxW);
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
-    svg.appendChild(svgEl("rect", { x: barX, y, width: w18, height: 14, fill: "#38bdf8", rx: 3 }));
-    if (r.suite19_prod_delta > 0) {
+    svg.appendChild(svgEl("rect", { x: barX, y, width: w19, height: 14, fill: "#38bdf8", rx: 3 }));
+    if (r.suite20_prod_delta > 0) {
       svg.appendChild(
-        svgEl("rect", { x: barX + w18 + 1, y, width: Math.max(6, wDelta), height: 14, fill: "#14f195", rx: 2 })
+        svgEl("rect", { x: barX + w19 + 1, y, width: Math.max(6, wDelta), height: 14, fill: "#14f195", rx: 2 })
       );
     }
-    const label = r.suite19_prod_delta > 0
-      ? r.v18_prod_findings + " + " + r.suite19_prod_delta + " = " + r.prod_findings
+    const label = r.suite20_prod_delta > 0
+      ? r.v19_prod_findings + " + " + r.suite20_prod_delta + " = " + r.prod_findings
       : r.prod_findings + " (+0)";
     svg.appendChild(
       svgEl(
         "text",
         {
-          x: barX + w18 + (r.suite19_prod_delta > 0 ? Math.max(6, wDelta) + 1 : 0) + 8,
+          x: barX + w19 + (r.suite20_prod_delta > 0 ? Math.max(6, wDelta) + 1 : 0) + 8,
           y: y + 11,
           fill: "#e2e8f0",
           "font-size": 11,
@@ -164,14 +163,14 @@ function renderV18VsV19Chart(data) {
   });
 
   svg.appendChild(svgEl("rect", { x: 14, y: 190, width: 10, height: 8, fill: "#38bdf8", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.8 Baseline (" + ct.total_v18_baseline_prod_findings + ")"));
+  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v1.9 Baseline (" + ct.total_v19_baseline_prod_findings + ")"));
   svg.appendChild(svgEl("rect", { x: 144, y: 190, width: 10, height: 8, fill: "#14f195", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 158, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v1.9 Suite 19 (+" + ct.total_v19_suite19_prod_findings + ")"));
+  svg.appendChild(svgEl("text", { x: 158, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v2.0 Suite 20 (+" + ct.total_v20_suite20_prod_findings + ")"));
   svg.appendChild(
     svgEl(
       "text",
       { x: 310, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 },
-      "Total: " + ct.total_v18_baseline_prod_findings + " + " + ct.total_v19_suite19_prod_findings + " = " + ct.total_prod_findings + " (" + ct.total_crashes + " crashes)"
+      "Total: " + ct.total_v19_baseline_prod_findings + " + " + ct.total_v20_suite20_prod_findings + " = " + ct.total_prod_findings + " (" + ct.total_crashes + " crashes)"
     )
   );
   host.replaceChildren(svg);
@@ -186,21 +185,21 @@ function renderFixesAndHunksChart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "v1.9 AUTOFIX REMEDIATION: " + ct.total_prod_sarif_fixes + " SARIF fixes[] / " + ct.total_prod_patch_hunks + " HUNKS (" + ct.total_prod_patch_files + " FILES, 6/6 PASS)"
+      "v2.0 AUTOFIX REMEDIATION: " + ct.total_prod_sarif_fixes + " SARIF fixes[] / " + ct.total_prod_patch_hunks + " HUNKS (" + ct.total_prod_patch_files + " FILES, 6/6 PASS)"
     )
   );
 
-  const maxV = Math.max(...data.repositories.map((r) => r.v19_sarif_fixes)) + 8;
+  const maxV = Math.max(...data.repositories.map((r) => r.v20_sarif_fixes)) + 8;
   const barX = 128;
   const maxW = 240;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const wFix = Math.max(6, Math.round((r.v19_sarif_fixes / maxV) * maxW));
-    const wHunk = Math.max(5, Math.round((r.v19_patch_hunks / maxV) * maxW));
+    const wFix = Math.max(6, Math.round((r.v20_sarif_fixes / maxV) * maxW));
+    const wHunk = Math.max(5, Math.round((r.v20_patch_hunks / maxV) * maxW));
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
     svg.appendChild(svgEl("rect", { x: barX, y: y - 1, width: wFix, height: 7, fill: "#a855f7", rx: 2 }));
     svg.appendChild(svgEl("rect", { x: barX, y: y + 8, width: wHunk, height: 7, fill: "#14f195", rx: 2 }));
-    const note = r.v19_sarif_fixes + " fixes / " + r.v19_patch_hunks + " hunks (" + r.v19_patch_files + "f) PASS";
+    const note = r.v20_sarif_fixes + " fixes / " + r.v20_patch_hunks + " hunks (" + r.v20_patch_files + "f) PASS";
     svg.appendChild(
       svgEl(
         "text",
@@ -218,7 +217,7 @@ function renderFixesAndHunksChart(data) {
     svgEl(
       "text",
       { x: 316, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 },
-      "6/6 PASS + Suite 19 5 -> 0"
+      "6/6 PASS + Suite 20 5 -> 0"
     )
   );
   host.replaceChildren(svg);
@@ -229,7 +228,7 @@ function renderRepoTable(data) {
   const tfoot = document.getElementById("repoBenchmarkFoot");
   const rows = [];
 
-  let sumV18 = 0;
+  let sumV19 = 0;
   let sumDelta = 0;
   let sumProd = 0;
   let sumRaw = 0;
@@ -238,13 +237,13 @@ function renderRepoTable(data) {
   let sumPatchFiles = 0;
 
   for (const r of data.repositories) {
-    sumV18 += r.v18_prod_findings;
-    sumDelta += r.suite19_prod_delta;
+    sumV19 += r.v19_prod_findings;
+    sumDelta += r.suite20_prod_delta;
     sumProd += r.prod_findings;
     sumRaw += r.raw_findings;
-    sumFixes += r.v19_sarif_fixes;
-    sumHunks += r.v19_patch_hunks;
-    sumPatchFiles += r.v19_patch_files;
+    sumFixes += r.v20_sarif_fixes;
+    sumHunks += r.v20_patch_hunks;
+    sumPatchFiles += r.v20_patch_files;
 
     const tr = document.createElement("tr");
 
@@ -265,20 +264,20 @@ function renderRepoTable(data) {
     tr.appendChild(el("td", "", cutTxt));
 
     const tdFix = document.createElement("td");
-    tdFix.appendChild(document.createTextNode(r.v19_sarif_fixes + " / " + r.v19_patch_hunks + " (" + r.v19_patch_files + "f) "));
-    tdFix.appendChild(el("span", "badge ok", r.v19_patch_dry_run_ok ? "PASS" : "FAIL"));
+    tdFix.appendChild(document.createTextNode(r.v20_sarif_fixes + " / " + r.v20_patch_hunks + " (" + r.v20_patch_files + "f) "));
+    tdFix.appendChild(el("span", "badge ok", r.v20_patch_dry_run_ok ? "PASS" : "FAIL"));
     tr.appendChild(tdFix);
 
     tr.appendChild(el("td", "", r.prod_wall_ms.toFixed(2) + " ms"));
-    tr.appendChild(el("td", "", String(r.v18_prod_findings)));
+    tr.appendChild(el("td", "", String(r.v19_prod_findings)));
 
     const tdDelta = document.createElement("td");
-    if (r.suite19_prod_delta > 0) {
-      tdDelta.appendChild(el("span", "badge suite14", "+" + r.suite19_prod_delta));
-      tdDelta.appendChild(document.createTextNode(" " + r.suite19_note));
+    if (r.suite20_prod_delta > 0) {
+      tdDelta.appendChild(el("span", "badge suite14", "+" + r.suite20_prod_delta));
+      tdDelta.appendChild(document.createTextNode(" " + r.suite20_note));
     } else {
       tdDelta.appendChild(el("span", "badge ok", "0"));
-      tdDelta.appendChild(document.createTextNode(" " + r.suite19_note));
+      tdDelta.appendChild(document.createTextNode(" " + r.suite20_note));
     }
     tr.appendChild(tdDelta);
 
@@ -294,10 +293,10 @@ function renderRepoTable(data) {
   footTr.appendChild(el("td", "", "-" + data.corpus_totals.corpus_noise_reduction_pct.toFixed(2) + "%"));
   footTr.appendChild(el("td", "", sumFixes + " / " + sumHunks + " (" + sumPatchFiles + "f, 6/6 PASS)"));
   footTr.appendChild(el("td", "", data.corpus_totals.total_prod_wall_ms.toFixed(2) + " ms"));
-  footTr.appendChild(el("td", "", String(sumV18)));
+  footTr.appendChild(el("td", "", String(sumV19)));
   const tdSum = document.createElement("td");
   tdSum.id = "repoBenchmarkSumCell";
-  tdSum.textContent = "+" + sumDelta + " (" + sumV18 + " + " + sumDelta + " = " + sumProd + ")";
+  tdSum.textContent = "+" + sumDelta + " (" + sumV19 + " + " + sumDelta + " = " + sumProd + ")";
   footTr.appendChild(tdSum);
   tfoot.replaceChildren(footTr);
 }
@@ -341,38 +340,63 @@ function renderSealevelMatrix(data) {
 }
 
 function renderMultiFileFixtures(data) {
+  const s20Host = document.getElementById("suite20FixturesGrid");
+  const v20f = data.v20_multi_file_fixtures;
+  const v20Vuln = v20f.vulnerable_v20_vault;
+  const v20Safe = v20f.safe_v20_vault;
+
+  const c20V = el("div", "fixture-card vuln");
+  c20V.appendChild(el("h3", "", "fixtures/v20_token2022_hook_pda_alt_sysvar/vulnerable_v20_vault"));
+  const m20V = el("div", "fixture-meta");
+  m20V.appendChild(el("span", "badge crit", v20Vuln.total_findings + "/5 SG-V20-001..005 Caught"));
+  m20V.appendChild(el("span", "badge ok", v20Vuln.v18_remediation.sarif_fixes + "/5 SARIF fixes[] | " + v20Vuln.v18_remediation.patch_hunks + " hunks | real patch -p1: 5 -> " + v20Vuln.post_patch_total_findings));
+  m20V.appendChild(el("span", "badge med", v20Vuln.files_scanned + " Rust files (" + v20Vuln.total_loc + " LOC) | 3 CRIT / 2 HIGH"));
+  c20V.appendChild(m20V);
+  const d20V = el(
+    "p",
+    "muted-line",
+    "Detects Token-2022 transfer-hook reentrancy/ExtraAccountMetaList spoof, Confidential-Transfer disabled auditor/ZK bypass, cross-ix PDA seed-prefix collision, Versioned-Tx ALT unchecked authority, & Sysvar Instructions introspection bypass; real GNU patch -p1 eliminates all 5 findings (5 -> 0). Patch SHA-256: "
+  );
+  d20V.appendChild(el("code", "", v20Vuln.v18_remediation.patch_sha256.slice(0, 16) + "..."));
+  c20V.appendChild(d20V);
+
+  const c20S = el("div", "fixture-card safe");
+  c20S.appendChild(el("h3", "", "fixtures/v20_token2022_hook_pda_alt_sysvar/safe_v20_vault"));
+  const m20S = el("div", "fixture-meta");
+  m20S.appendChild(el("span", "badge ok", v20Safe.total_findings + " Findings (0 FP)"));
+  m20S.appendChild(el("span", "badge med", v20Safe.files_scanned + " Rust files (" + v20Safe.total_loc + " LOC)"));
+  m20S.appendChild(el("span", "badge med", "LSP 3.17: " + v20Safe.lsp_diagnostics_count + " diagnostics"));
+  c20S.appendChild(m20S);
+  const d20S = el(
+    "p",
+    "muted-line",
+    "Canonical get_extra_account_metas_address + reentrancy_guard, auditor_elgamal_pubkey.is_some() + verify_proof_context, unique length-prefixed PDA domains, pinned table.meta.authority + active slot, & TRANSACTION_LEVEL_STACK_HEIGHT + prev_ix.program_id checks. SARIF: "
+  );
+  d20S.appendChild(el("code", "", v20Safe.sarif_sha256.slice(0, 16) + "..."));
+  c20S.appendChild(d20S);
+  s20Host.replaceChildren(c20V, c20S);
+
   const s19Host = document.getElementById("suite19FixturesGrid");
   const v19f = data.v19_multi_file_fixtures;
   const v19Vuln = v19f.vulnerable_cpi_anchor_v031_vault;
   const v19Safe = v19f.safe_cpi_anchor_v031_vault;
-
   const c19V = el("div", "fixture-card vuln");
   c19V.appendChild(el("h3", "", "fixtures/v19_cpi_taint_and_anchor_v031/vulnerable_cpi_anchor_v031_vault"));
   const m19V = el("div", "fixture-meta");
   m19V.appendChild(el("span", "badge crit", v19Vuln.total_findings + "/5 SG-V19-001..005 Caught"));
-  m19V.appendChild(el("span", "badge ok", v19Vuln.v18_remediation.sarif_fixes + "/5 SARIF fixes[] | " + v19Vuln.v18_remediation.patch_hunks + " hunks | real patch -p1: 5 -> " + v19Vuln.post_patch_total_findings));
-  m19V.appendChild(el("span", "badge med", v19Vuln.files_scanned + " Rust files (" + v19Vuln.total_loc + " LOC) | 4 CRIT / 1 HIGH"));
+  m19V.appendChild(el("span", "badge ok", v19Vuln.v18_remediation.sarif_fixes + "/5 fixes[] | " + v19Vuln.v18_remediation.patch_hunks + " hunks | real patch -p1: 5 -> " + v19Vuln.post_patch_total_findings));
+  m19V.appendChild(el("span", "badge med", v19Vuln.files_scanned + " files (" + v19Vuln.total_loc + " LOC)"));
   c19V.appendChild(m19V);
-  const d19V = el(
-    "p",
-    "muted-line",
-    "Detects cross-file remaining_accounts CPI taint (depth <= 6), AccountLoader unchecked auth, InterfaceAccount unchecked TokenInterface/authority, invoke_signed non-canonical caller bump, & post-CPI stale InterfaceAccount read; real GNU patch -p1 eliminates all 5 findings (5 -> 0). Patch SHA-256: "
-  );
+  const d19V = el("p", "muted-line", "Preserved v1.9 cross-file CPI taint (depth <= 6), AccountLoader auth, InterfaceAccount program/auth, non-canonical invoke_signed bump, & post-CPI reload. Patch: ");
   d19V.appendChild(el("code", "", v19Vuln.v18_remediation.patch_sha256.slice(0, 16) + "..."));
   c19V.appendChild(d19V);
-
   const c19S = el("div", "fixture-card safe");
   c19S.appendChild(el("h3", "", "fixtures/v19_cpi_taint_and_anchor_v031/safe_cpi_anchor_v031_vault"));
   const m19S = el("div", "fixture-meta");
   m19S.appendChild(el("span", "badge ok", v19Safe.total_findings + " Findings (0 FP)"));
-  m19S.appendChild(el("span", "badge med", v19Safe.files_scanned + " Rust files (" + v19Safe.total_loc + " LOC)"));
-  m19S.appendChild(el("span", "badge med", "LSP 3.17: " + v19Safe.lsp_diagnostics_count + " diagnostics"));
+  m19S.appendChild(el("span", "badge med", v19Safe.files_scanned + " files (" + v19Safe.total_loc + " LOC)"));
   c19S.appendChild(m19S);
-  const d19S = el(
-    "p",
-    "muted-line",
-    "Cross-file remaining_accounts guard helpers, has_one = authority + key checks on AccountLoader, Interface<TokenInterface> + mint::authority pins, canonical Pubkey::find_program_address bump verification, & .reload()? after CPI. SARIF: "
-  );
+  const d19S = el("p", "muted-line", "Preserved hardened cross-file CPI guards, has_one = authority AccountLoader, Interface<TokenInterface>, canonical bump, & .reload()?. SARIF: ");
   d19S.appendChild(el("code", "", v19Safe.sarif_sha256.slice(0, 16) + "..."));
   c19S.appendChild(d19S);
   s19Host.replaceChildren(c19V, c19S);
@@ -499,14 +523,14 @@ function renderMultiFileFixtures(data) {
   host.replaceChildren(cardVuln, cardSafe);
 }
 
-function wireV19PatchInspector(data) {
-  const select = document.getElementById("v19PatchPresetSelect");
+function wireV20PatchInspector(data) {
+  const select = document.getElementById("v20PatchPresetSelect");
   const btnDiff = document.getElementById("btnPatchModeDiff");
   const btnFixes = document.getElementById("btnPatchModeFixes");
-  const badge = document.getElementById("v19PatchMetaBadge");
-  const pre = document.getElementById("v19PatchCode");
+  const badge = document.getElementById("v20PatchMetaBadge");
+  const pre = document.getElementById("v20PatchCode");
 
-  const samples = data.v19_patch_inspector_samples;
+  const samples = data.v20_patch_inspector_samples;
   const opts = samples.map((s) => {
     const opt = el("option", "", s.title);
     opt.value = s.id;
@@ -556,7 +580,7 @@ function wireSarifDiffInspector(data) {
   const samples = data.sarif_diff_pr_gate_samples;
   const btns = [
     ["legacy_debt", btnLegacy],
-    ["suite19_regression", btnRegress],
+    ["suite20_regression", btnRegress],
     ["full_remediation", btnFixed],
   ];
 
@@ -659,9 +683,9 @@ function wireDiffLab(data) {
 
   function show(index) {
     const item = data.diff_lab[index] || data.diff_lab[0];
-    const badgeCls = item.rule.startsWith("SG-V19")
+    const badgeCls = item.rule.startsWith("SG-V20")
       ? "badge ok"
-      : item.rule.startsWith("SG-V18") || item.rule.startsWith("SG-V17") || item.rule.startsWith("SG-V16") || item.rule.startsWith("SG-V15")
+      : item.rule.startsWith("SG-V19") || item.rule.startsWith("SG-V18") || item.rule.startsWith("SG-V17") || item.rule.startsWith("SG-V16") || item.rule.startsWith("SG-V15")
         ? "badge suite14"
         : item.rule.startsWith("SG-V13")
           ? "badge suite13"
@@ -681,6 +705,7 @@ function wireRuleCatalog(data) {
   const catSelect = document.getElementById("catFilter");
   const sevSelect = document.getElementById("sevFilter");
   const searchInput = document.getElementById("ruleSearch");
+  const suite20Btn = document.getElementById("btnSuite20Only");
   const suite19Btn = document.getElementById("btnSuite19Only");
   const suite18Btn = document.getElementById("btnSuite18Only");
   const suite17Btn = document.getElementById("btnSuite17Only");
@@ -707,6 +732,9 @@ function wireRuleCatalog(data) {
     const cat = catSelect.value;
 
     const filtered = data.rules.filter((r) => {
+      if (suiteFilterMode === "SUITE20" && !r.id.startsWith("SG-V20-")) {
+        return false;
+      }
       if (suiteFilterMode === "SUITE19" && !r.id.startsWith("SG-V19-")) {
         return false;
       }
@@ -747,9 +775,12 @@ function wireRuleCatalog(data) {
 
       const tdId = document.createElement("td");
       tdId.appendChild(el("code", "", r.id));
-      if (r.id.startsWith("SG-V19-")) {
+      if (r.id.startsWith("SG-V20-")) {
         tdId.appendChild(document.createTextNode(" "));
-        tdId.appendChild(el("span", "badge ok", "v1.9"));
+        tdId.appendChild(el("span", "badge ok", "v2.0"));
+      } else if (r.id.startsWith("SG-V19-")) {
+        tdId.appendChild(document.createTextNode(" "));
+        tdId.appendChild(el("span", "badge suite14", "v1.9"));
       } else if (r.id.startsWith("SG-V18-")) {
         tdId.appendChild(document.createTextNode(" "));
         tdId.appendChild(el("span", "badge suite14", "v1.8"));
@@ -795,6 +826,7 @@ function wireRuleCatalog(data) {
 
   function setSuiteFilter(mode) {
     suiteFilterMode = suiteFilterMode === mode ? "ALL" : mode;
+    suite20Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE20");
     suite19Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE19");
     suite18Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE18");
     suite17Btn.classList.toggle("chip-active-v14", suiteFilterMode === "SUITE17");
@@ -808,6 +840,7 @@ function wireRuleCatalog(data) {
   searchInput.addEventListener("input", render);
   sevSelect.addEventListener("change", render);
   catSelect.addEventListener("change", render);
+  suite20Btn.addEventListener("click", () => setSuiteFilter("SUITE20"));
   suite19Btn.addEventListener("click", () => setSuiteFilter("SUITE19"));
   suite18Btn.addEventListener("click", () => setSuiteFilter("SUITE18"));
   suite17Btn.addEventListener("click", () => setSuiteFilter("SUITE17"));
@@ -868,6 +901,7 @@ function wireAttestationLab(data) {
 
   const filterButtons = [
     ["ALL", document.getElementById("attestFilterAll")],
+    ["v2.0", document.getElementById("attestFilterV20")],
     ["v1.9", document.getElementById("attestFilterV19")],
     ["v1.8", document.getElementById("attestFilterV18")],
     ["v1.7", document.getElementById("attestFilterV17")],
@@ -1040,19 +1074,19 @@ async function bootstrap() {
   cryptoBadge.className = "badge ok";
 
   try {
-    const resp = await fetch("./data/v19_benchmark_and_vectors.json", { cache: "no-store" });
+    const resp = await fetch("./data/v20_benchmark_and_vectors.json", { cache: "no-store" });
     if (!resp.ok) {
       throw new Error("HTTP " + resp.status + " loading telemetry JSON");
     }
     DATA = await resp.json();
 
     renderKpis(DATA);
-    renderV18VsV19Chart(DATA);
+    renderV19VsV20Chart(DATA);
     renderFixesAndHunksChart(DATA);
     renderRepoTable(DATA);
     renderSealevelMatrix(DATA);
     renderMultiFileFixtures(DATA);
-    wireV19PatchInspector(DATA);
+    wireV20PatchInspector(DATA);
     wireSarifDiffInspector(DATA);
     wireSarifLspInspector(DATA);
     wireDiffLab(DATA);
@@ -1062,7 +1096,7 @@ async function bootstrap() {
     statusText.textContent =
       "Loaded SolGuard v" + DATA.version + " telemetry (" + DATA.rules.length + " rules / " + DATA.analyzer_suites
       + " suites, " + DATA.repositories.length + " OSS repos, " + DATA.corpus_totals.total_prod_sarif_fixes
-      + " SARIF fixes / " + DATA.corpus_totals.total_prod_patch_hunks + " hunks 6/6 PASS + Suite 19 5 -> 0, "
+      + " SARIF fixes / " + DATA.corpus_totals.total_prod_patch_hunks + " hunks 6/6 PASS + Suite 20 5 -> 0, "
       + DATA.attestation_presets.length + " pinned 140B SGATTEST presets) -- 0 external calls.";
     document.body.dataset.workbenchReady = "true";
   } catch (err) {

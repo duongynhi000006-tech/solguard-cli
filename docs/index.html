@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SolGuard CLI v1.9.0 -- Cross-Program CPI Taint, Anchor v0.30/v0.31 Safety, 5-&gt;0 Autofix &amp; 140-Byte Attestation Workbench</title>
+<title>SolGuard CLI v2.0.0 -- Token-2022 Transfer-Hook/CT, Cross-Ix PDA, ALT/Sysvar Safety, 5-&gt;0 Autofix &amp; 140-Byte Attestation Workbench</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="stylesheet" href="./styles.css">
 </head>
@@ -13,104 +13,104 @@
   <header class="site-header">
     <div class="title-block">
       <div class="brand-title-row">
-        <img id="headerLogoImg" class="brand-logo-img" src="./media/logo_solguard_v13_1024x1024.png" width="1024" height="1024" alt="SolGuard CLI v1.9.0 Shield Logo">
+        <img id="headerLogoImg" class="brand-logo-img" src="./media/logo_solguard_v13_1024x1024.png" width="1024" height="1024" alt="SolGuard CLI v2.0.0 Shield Logo">
         <div>
-          <h1>SolGuard CLI v1.9.0 -- Cross-Program CPI Taint, Anchor v0.31 Safety, 5-&gt;0 Autofix &amp; 140-Byte Attestation Workbench</h1>
-          <p class="sub">Pure-Rust 87-Rule Solana / Anchor v0.30-v0.31 / Pinocchio Analyzer (19 Suites, Suite 19 Interprocedural Cross-File CPI Taint depth &lt;= 6 + AccountLoader / InterfaceAccount + Machine-Applicable SARIF fixes[] &amp; --emit-patch 6/6 PASS + Suite 19 real patch -p1 5 -&gt; 0) &middot; #![forbid(unsafe_code)] &middot; 0 External Crates &middot; @solguard/verify (54/54 Vectors)</p>
+          <h1>SolGuard CLI v2.0.0 -- Token-2022 Hook/CT, Cross-Ix PDA, ALT/Sysvar Safety, 5-&gt;0 Autofix &amp; 140-Byte Attestation Workbench</h1>
+          <p class="sub">Pure-Rust 92-Rule Solana / Anchor v0.30-v0.31 / Pinocchio Analyzer (20 Suites, Suite 20 Token-2022 Transfer-Hook/CT + Cross-Ix PDA Seed Collision + Versioned-Tx ALT + Sysvar Anti-CPI + Machine-Applicable SARIF fixes[] &amp; --emit-patch 6/6 PASS + Suite 20 real patch -p1 5 -&gt; 0) &middot; #![forbid(unsafe_code)] &middot; 0 External Crates &middot; @solguard/verify (61/61 Vectors)</p>
         </div>
       </div>
       <div class="header-links">
-        <a href="https://github.com/duongynhi000006-tech/solguard-cli" target="_blank" rel="noopener noreferrer">GitHub Repository (solguard-cli @cc7e3002)</a>
+        <a href="https://github.com/duongynhi000006-tech/solguard-cli" target="_blank" rel="noopener noreferrer">GitHub Repository (solguard-cli v2.0.0)</a>
         <a href="https://colosseum.com/arena/projects/solguard-cli" target="_blank" rel="noopener noreferrer">Colosseum Eternal Project #18310</a>
-        <a id="hdrDeckLink" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v19_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">10-Slide v1.9 Pure-Vector Deck PDF</a>
+        <a id="hdrDeckLink" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v20_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">10-Slide v2.0 Pure-Vector Deck PDF</a>
         <a id="hdrDemoVideoLink" href="https://youtu.be/Y7F8NCtf-t8" target="_blank" rel="noopener noreferrer">Product Demo (150s, Unlisted)</a>
         <a id="hdrPitchVideoLink" href="https://youtu.be/-sfSrBUHJcA" target="_blank" rel="noopener noreferrer">Founder Pitch (115s, Unlisted)</a>
-        <a id="hdrBenchReportLink" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/BENCHMARK_V19_REPORT.md" target="_blank" rel="noopener noreferrer">v1.9.0 Benchmark Report</a>
-        <a href="./data/v19_benchmark_and_vectors.json" target="_blank" rel="noopener noreferrer">Pinned v1.9.0 Telemetry JSON</a>
+        <a id="hdrBenchReportLink" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/BENCHMARK_V20_REPORT.md" target="_blank" rel="noopener noreferrer">v2.0.0 Benchmark Report</a>
+        <a href="./data/v20_benchmark_and_vectors.json" target="_blank" rel="noopener noreferrer">Pinned v2.0.0 Telemetry JSON</a>
       </div>
     </div>
     <div class="pills">
       <span class="pill">Strict CSP default-src &apos;self&apos; &middot; 0 CDN</span>
       <span class="pill purple">Colosseum Eternal &middot; Project #18310</span>
-      <span class="pill cyan">v1.9.0 &middot; 87 Rules &middot; 19 Suites</span>
+      <span class="pill cyan">v2.0.0 &middot; 92 Rules &middot; 20 Suites</span>
       <span class="pill amber">Devnet Deploy: false (Pending Faucet SOL)</span>
     </div>
   </header>
 
   <div id="appStatusBar" class="status-bar" role="status" aria-live="polite">
-    <span id="appStatusText">Loading pinned SolGuard v1.9.0 telemetry &amp; @solguard/verify module...</span>
+    <span id="appStatusText">Loading pinned SolGuard v2.0.0 telemetry &amp; @solguard/verify module...</span>
     <span id="appWebCryptoBadge" class="badge med">Verifier: initializing</span>
   </div>
 
-  <section class="grid-kpi" aria-label="Key v1.9.0 Metrics">
+  <section class="grid-kpi" aria-label="Key v2.0.0 Metrics">
     <div class="card">
       <div class="k">Real Solana OSS Corpus</div>
       <div class="v teal" id="kpiFiles">1,049 Files</div>
-      <div class="s" id="kpiFilesSub">402,710 LOC &middot; 708 prod files &middot; 153 Loaders &middot; 466 Interfaces &middot; 0 crashes</div>
+      <div class="s" id="kpiFilesSub">402,710 LOC &middot; 708 prod files &middot; 53 PDA sites (0 x-ix FP) &middot; 0 crashes</div>
     </div>
     <div class="card">
       <div class="k">SARIF fixes[] &amp; --emit-patch</div>
-      <div class="v teal" id="kpiFixes">212 Fixes / 188 Hunks</div>
-      <div class="s" id="kpiFixesSub">76 prod files &middot; 6/6 repos PASS + Suite 19 real patch -p1 5 -&gt; 0</div>
+      <div class="v teal" id="kpiFixes">239 Fixes / 211 Hunks</div>
+      <div class="s" id="kpiFixesSub">80 prod files &middot; 6/6 repos PASS + Suite 20 real patch -p1 5 -&gt; 0</div>
     </div>
     <div class="card">
-      <div class="k">Noise Cut &amp; Suite 19 Delta</div>
-      <div class="v" id="kpiNoise">1,395 -&gt; 436</div>
-      <div class="s" id="kpiNoiseSub">-68.75% cut &middot; 425 + 11 = 436 in 3.39s (67,343 LOC/s)</div>
+      <div class="k">Noise Cut &amp; Suite 20 Delta</div>
+      <div class="v" id="kpiNoise">1,449 -&gt; 463</div>
+      <div class="s" id="kpiNoiseSub">-68.05% cut &middot; 436 + 27 = 463 in 2.74s (75,502 LOC/s)</div>
     </div>
     <div class="card">
       <div class="k">Active Security Rules</div>
-      <div class="v" id="kpiRules">87 Rules</div>
-      <div class="s" id="kpiRulesSub">19 suites (+5 v1.9) &middot; 146/146 self-test (100% P/R)</div>
+      <div class="v" id="kpiRules">92 Rules</div>
+      <div class="s" id="kpiRulesSub">20 suites (+5 v2.0) &middot; 156/156 self-test (100% P/R)</div>
     </div>
     <div class="card">
       <div class="k">Sealevel Attacks Recall</div>
       <div class="v teal" id="kpiSealevel">11 / 11 (100%)</div>
-      <div class="s" id="kpiSealevelSub">0 / 11 recommended/ FP &middot; 0 Marinade/Whirlpools/T22 S19 FP</div>
+      <div class="s" id="kpiSealevelSub">0 / 11 recommended/ FP &middot; 0 Kamino S20 / 0 Marinade S14..20 FP</div>
     </div>
     <div class="card">
       <div class="k">Offline Tests &amp; 140B Vectors</div>
-      <div class="v" id="kpiTests">342 Rust + 5 TS</div>
-      <div class="s" id="kpiTestsSub">0 crates &middot; 54/54 SGATTEST &middot; attest 0 findings</div>
+      <div class="v" id="kpiTests">352 Rust + 5 TS</div>
+      <div class="s" id="kpiTestsSub">0 crates &middot; 61/61 SGATTEST &middot; attest 0 findings</div>
     </div>
   </section>
 
   <section class="video-deck-strip" aria-label="Judge Demo Videos and Pitch Deck">
     <div class="strip-text">
-      <strong>Colosseum Eternal Judge Kit (v1.9.0 @cc7e3002):</strong> Watch the Product Demo (150s, Unlisted) and Founder Pitch (115s, Unlisted), open the 10-Slide v1.9 Pure-Vector $250k Accelerator Pitch Deck PDF (0 rasters), or inspect the v1.9.0 6-Repo Suite 19 &amp; 5 -&gt; 0 Autofix Benchmark Report.
+      <strong>Colosseum Eternal Judge Kit (v2.0.0 Core Pin 4a7ccf07):</strong> Watch the Product Demo (150s, Unlisted) and Founder Pitch (115s, Unlisted), open the 10-Slide v2.0 Pure-Vector $250k Accelerator Pitch Deck PDF (0 rasters), or inspect the v2.0.0 6-Repo Suite 20 &amp; 5 -&gt; 0 Autofix Benchmark Report.
     </div>
     <div class="strip-actions">
       <a class="action-link teal" href="https://youtu.be/Y7F8NCtf-t8" target="_blank" rel="noopener noreferrer">Product Demo (150s)</a>
       <a class="action-link purple" href="https://youtu.be/-sfSrBUHJcA" target="_blank" rel="noopener noreferrer">Founder Pitch (115s)</a>
-      <a class="action-link" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v19_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">Open 10-Slide v1.9 Deck PDF</a>
-      <a class="action-link sec" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/BENCHMARK_V19_REPORT.md" target="_blank" rel="noopener noreferrer">BENCHMARK_V19_REPORT.md</a>
-      <a class="action-link sec" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/README_V19_PAGES_AND_DECK.md" target="_blank" rel="noopener noreferrer">v1.9 Pages &amp; Deck Spec</a>
+      <a class="action-link" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v20_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">Open 10-Slide v2.0 Deck PDF</a>
+      <a class="action-link sec" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/BENCHMARK_V20_REPORT.md" target="_blank" rel="noopener noreferrer">BENCHMARK_V20_REPORT.md</a>
+      <a class="action-link sec" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/README_V20_PAGES_AND_DECK.md" target="_blank" rel="noopener noreferrer">v2.0 Pages &amp; Deck Spec</a>
     </div>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Workbench Sections">
-    <button class="tab active" id="btn-bench" type="button" role="tab" aria-selected="true" data-pane="bench">1. 6-Repo v1.9 Benchmark &amp; 300-DPI Figures</button>
-    <button class="tab" id="btn-rules" type="button" role="tab" aria-selected="false" data-pane="rules">2. 87-Rule Catalog, Suite 19, 5-&gt;0 Fixes &amp; Diff Lab</button>
-    <button class="tab" id="btn-attest" type="button" role="tab" aria-selected="false" data-pane="attest">3. @solguard/verify 54x 140B SGATTEST Lab</button>
+    <button class="tab active" id="btn-bench" type="button" role="tab" aria-selected="true" data-pane="bench">1. 6-Repo v2.0 Benchmark &amp; 300-DPI Figures</button>
+    <button class="tab" id="btn-rules" type="button" role="tab" aria-selected="false" data-pane="rules">2. 92-Rule Catalog, Suite 20, 5-&gt;0 Fixes &amp; Diff Lab</button>
+    <button class="tab" id="btn-attest" type="button" role="tab" aria-selected="false" data-pane="attest">3. @solguard/verify 61x 140B SGATTEST Lab</button>
     <button class="tab" id="btn-cicd" type="button" role="tab" aria-selected="false" data-pane="cicd">4. Composite Action (--emit-patch), SARIF &amp; CLI</button>
-    <button class="tab" id="btn-media" type="button" role="tab" aria-selected="false" data-pane="media">5. Demo Videos, v1.9 Deck &amp; Media Kit</button>
+    <button class="tab" id="btn-media" type="button" role="tab" aria-selected="false" data-pane="media">5. Demo Videos, v2.0 Deck &amp; Media Kit</button>
   </nav>
 
   <section id="pane-bench" class="pane active" role="tabpanel" aria-labelledby="btn-bench">
     <div class="grid-2">
       <div class="card">
-        <h2>v1.8 (82 Rules, 425) vs v1.9 (87 Rules, +11 Suite 19 = 436)</h2>
-        <div id="chartV18VsV19" class="chart-host" role="img" aria-label="v1.8 vs v1.9 production findings comparison"></div>
+        <h2>v1.9 (87 Rules, 436) vs v2.0 (92 Rules, +27 Suite 20 = 463)</h2>
+        <div id="chartV19VsV20" class="chart-host" role="img" aria-label="v1.9 vs v2.0 production findings comparison"></div>
       </div>
       <div class="card">
         <h2>Machine-Applicable SARIF fixes[] &amp; --emit-patch Hunks (6/6 PASS + 5 -&gt; 0)</h2>
-        <div id="chartFixesAndHunks" class="chart-host" role="img" aria-label="v1.9 SARIF fixes and unified-diff patch hunks across 6 Solana repos"></div>
+        <div id="chartFixesAndHunks" class="chart-host" role="img" aria-label="v2.0 SARIF fixes and unified-diff patch hunks across 6 Solana repos"></div>
       </div>
     </div>
 
     <div class="card card-spaced">
-      <h2>Live v1.9.0 6-Repository Real Solana OSS, Suite 19 &amp; Autofix Patch Benchmark (1,049 .rs Files / 402,710 LOC, 0 Crashes)</h2>
-      <p class="muted-line">All 6 repositories statically scanned with Suite 19 Interprocedural Cross-File CPI Taint (depth &lt;= 6, 1 real 3-hop Drift path) &amp; Anchor v0.30/v0.31 Safety (153 AccountLoaders &amp; 466 InterfaceAccounts checked), Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] (212 fixes) + --emit-patch RFC unified diffs (188 hunks across 76 files, 6/6 GNU patch --dry-run -p1 PASS + Suite 19 real patch -p1 5 -&gt; 0), Suite 17 CPI Call-Graph (12,305 edges / 9,228 x-file / depth 5 / 163 handlers), and Anchor IDL cross-verification (8 real Drift IDLs / 124 instructions / 610 accounts) inside an unprivileged network-isolated read-only Linux sandbox (0 untrusted code executed).</p>
+      <h2>Live v2.0.0 6-Repository Real Solana OSS, Suite 20 &amp; Autofix Patch Benchmark (1,049 .rs Files / 402,710 LOC, 0 Crashes)</h2>
+      <p class="muted-line">All 6 repositories statically scanned with Suite 20 Token-2022 Transfer-Hook/Confidential-Transfer, Cross-Instruction PDA Seed-Prefix Collision (53 production PDA sites verified with 0 cross-instruction FPs), Versioned-Tx ALT Authority &amp; Sysvar Instructions Introspection, Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] (239 fixes) + --emit-patch RFC unified diffs (211 hunks across 80 files, 6/6 GNU patch --dry-run -p1 PASS + Suites 19 &amp; 20 real patch -p1 5 -&gt; 0), Suite 17 CPI Call-Graph (12,305 edges / 9,228 x-file / depth 5 / 163 handlers), and Anchor IDL cross-verification (8 real Drift IDLs / 124 instructions / 610 accounts) inside an unprivileged network-isolated read-only Linux sandbox (0 untrusted code executed).</p>
       <div class="table-scroll">
         <table id="repoBenchmarkTable">
           <thead>
@@ -122,8 +122,8 @@
               <th>Noise Cut</th>
               <th>SARIF fixes[] / Hunks (patch -p1)</th>
               <th>Prod Wall (ms)</th>
-              <th>v1.8 Prod</th>
-              <th>Suite 19 Delta</th>
+              <th>v1.9 Prod</th>
+              <th>Suite 20 Delta</th>
             </tr>
           </thead>
           <tbody id="repoBenchmarkBody"></tbody>
@@ -132,39 +132,39 @@
       </div>
 
       <div id="candidTriageBox" class="triage-note">
-        <strong>Candid Audit Triage Note:</strong> All static, interprocedural, Anchor IDL, Suite 16 DeFi, Suite 17 <code>remaining_accounts</code> / Transfer-Hook, Suite 18 Token-2022 / <code>AccountInfo::resize()</code>, and Suite 19 Cross-File CPI Taint / Anchor v0.30-v0.31 <code>AccountLoader</code> / <code>InterfaceAccount</code> hits reported on mature, third-party audited Solana codebases
+        <strong>Candid Audit Triage Note:</strong> All static, interprocedural, Anchor IDL, Suite 16 DeFi, Suite 17 <code>remaining_accounts</code> / Transfer-Hook, Suite 18 Token-2022 / <code>AccountInfo::resize()</code>, Suite 19 Cross-File CPI Taint / Anchor v0.30-v0.31 <code>AccountLoader</code>, and Suite 20 Token-2022 Transfer-Hook / Confidential-Transfer / PDA / ALT / Sysvar <code>Instructions</code> hits reported on mature, third-party audited Solana codebases
         (<code>Orca Whirlpools</code>, <code>Token-2022</code>, <code>Drift v2</code>, <code>Kamino klend</code>, <code>Marinade</code>)
-        are <strong>heuristic static audit candidates</strong> requiring developer triage (such as Drift <code>controller/token.rs</code> relying on SPL Token-2022 runtime validation or Kamino <code>InitLendingMarket</code> one-time init paths) -- <strong>not claimed zero-day exploits</strong>.
-        This benchmark verifies real-world parser, call-graph, Anchor IDL, and Suite 14..19 resilience (<code>0</code> crashes across <code>402,710</code> LOC),
-        <code>3.39 s</code> prod / <code>5.98 s</code> raw throughput (<code>67,343</code> LOC/s), <code>0</code> Marinade Suite 14..19 FP, <code>0</code> Whirlpools / Token-2022 Suite 19 FP, <code>11/11</code> Sealevel
-        <code>insecure/</code> recall with <code>0/11</code> <code>recommended/</code> false positives, <code>6/6</code> GNU <code>patch --dry-run -p1</code> clean applicability across <code>212</code> SARIF <code>fixes[]</code> / <code>188</code> hunks / <code>76</code> files + Suite 19 real <code>patch -p1</code> <code>5 -&gt; 0</code> finding elimination, and deterministic OASIS SARIF v2.1.0 + Semantic SARIF Diff + LSP 3.17 + <code>140</code>-byte <code>SGATTEST</code> generation.
+        are <strong>heuristic static audit candidates</strong> requiring developer triage (such as <code>solana-program/token-2022</code> internal confidential-transfer instruction handlers verifying ZK ElGamal proofs in adjacent modules, Whirlpools/Drift outer transfer-hook wrappers relying on SPL Token-2022 runtime validation, or <code>token-2022</code> internal <code>get_instruction_relative</code> split-proof helpers) -- <strong>not claimed zero-day exploits</strong>.
+        This benchmark verifies real-world parser, call-graph, Anchor IDL, and Suite 14..20 resilience (<code>0</code> crashes across <code>402,710</code> LOC),
+        <code>2.74 s</code> prod / <code>5.33 s</code> raw throughput (<code>75,502</code> LOC/s), <code>0</code> Marinade Suite 14..20 FP, <code>0</code> Kamino Suite 20 FP, <code>0</code> cross-instruction PDA FPs across <code>53</code> production PDA sites, <code>11/11</code> Sealevel
+        <code>insecure/</code> recall with <code>0/11</code> <code>recommended/</code> false positives, <code>6/6</code> GNU <code>patch --dry-run -p1</code> clean applicability across <code>239</code> SARIF <code>fixes[]</code> / <code>211</code> hunks / <code>80</code> files + Suites 19 &amp; 20 real <code>patch -p1</code> <code>5 -&gt; 0</code> finding elimination, and deterministic OASIS SARIF v2.1.0 + Semantic SARIF Diff + LSP 3.17 + <code>140</code>-byte <code>SGATTEST</code> generation.
       </div>
     </div>
 
     <div class="card card-spaced">
       <div class="flex-between">
         <div>
-          <h2>Pinned v1.9.0 300-DPI Publication Figures (6-Repo Suite 19 &amp; SARIF Fixes / 5 -&gt; 0 Patch &amp; 54-Vector SGATTEST)</h2>
+          <h2>Pinned v2.0.0 300-DPI Publication Figures (6-Repo Suite 20 &amp; SARIF Fixes / 5 -&gt; 0 Patch &amp; 61-Vector SGATTEST)</h2>
           <p class="muted-line">Embedded directly from pinned same-origin 300-DPI assets (3600x2100 px, exact PNG pHYs 11811x11811 px/m) -- zero external CDNs.</p>
         </div>
         <div class="controls tight">
-          <a class="action-link sec" href="./media/fig1_solguard_v19_6repo_suite19_and_fixes_300dpi.png" target="_blank" rel="noopener noreferrer">Full v1.9 Fig 1 PNG</a>
-          <a class="action-link sec" href="./media/fig2_solguard_v19_patch_5to0_and_54vectors_300dpi.png" target="_blank" rel="noopener noreferrer">Full v1.9 Fig 2 PNG</a>
+          <a class="action-link sec" href="./media/fig1_solguard_v20_6repo_suite20_and_fixes_300dpi.png" target="_blank" rel="noopener noreferrer">Full v2.0 Fig 1 PNG</a>
+          <a class="action-link sec" href="./media/fig2_solguard_v20_patch_5to0_and_61vectors_300dpi.png" target="_blank" rel="noopener noreferrer">Full v2.0 Fig 2 PNG</a>
         </div>
       </div>
       <div class="media-grid-2">
         <figure class="figure-frame">
-          <img id="benchFig1Img" class="figure-img" src="./media/fig1_solguard_v19_6repo_suite19_and_fixes_300dpi.png" width="3600" height="2100" alt="SolGuard CLI v1.9.0 6-Repository Real Solana OSS, Suite 19 Delta and SARIF Fixes 300-DPI Figure">
+          <img id="benchFig1Img" class="figure-img" src="./media/fig1_solguard_v20_6repo_suite20_and_fixes_300dpi.png" width="3600" height="2100" alt="SolGuard CLI v2.0.0 6-Repository Real Solana OSS, Suite 20 Delta and SARIF Fixes 300-DPI Figure">
           <figcaption class="figure-caption">
-            <span><strong>Figure 1 (v1.9, 300 DPI):</strong> 6-repo real Solana OSS plate (1,049 files, 402,710 LOC, exact 425 + 11 = 436 prod in 3.39s, -68.75%, 212 SARIF fixes[] / 188 patch hunks across 76 files, 153 Loaders / 466 Interfaces, 0 Marinade/Whirlpools/T22 Suite 19 FP).</span>
-            <code id="fig1PinCode">3b311d0a...</code>
+            <span><strong>Figure 1 (v2.0, 300 DPI):</strong> 6-repo real Solana OSS plate (1,049 files, 402,710 LOC, exact 436 + 27 = 463 prod in 2.74s, -68.05%, 239 SARIF fixes[] / 211 patch hunks across 80 files, 53 PDA sites 0 x-ix FP, 0 Kamino S20 / 0 Marinade S14..20 FP).</span>
+            <code id="fig1PinCode">d5ff3c42...</code>
           </figcaption>
         </figure>
         <figure class="figure-frame">
-          <img id="benchFig2Img" class="figure-img" src="./media/fig2_solguard_v19_patch_5to0_and_54vectors_300dpi.png" width="3600" height="2100" alt="SolGuard CLI v1.9.0 Real 5 to 0 Remediation Patches, Native SARIF Diff PR Gate and 54-Vector SGATTEST 300-DPI Figure">
+          <img id="benchFig2Img" class="figure-img" src="./media/fig2_solguard_v20_patch_5to0_and_61vectors_300dpi.png" width="3600" height="2100" alt="SolGuard CLI v2.0.0 Real 5 to 0 Remediation Patches, Native SARIF Diff PR Gate and 61-Vector SGATTEST 300-DPI Figure">
           <figcaption class="figure-caption">
-            <span><strong>Figure 2 (v1.9, 300 DPI):</strong> 6/6 GNU <code>patch --dry-run -p1</code> PASS + Suite 19 real <code>patch -p1</code> <code>5 -&gt; 0</code>, <code>--sarif-diff</code> PR gate (rc=0/1/0), 140B <code>SGATTEST</code> (<code>rule_count=87</code>) &amp; 54/54 parity (v1.2..v1.9).</span>
-            <code id="fig2PinCode">ed090848...</code>
+            <span><strong>Figure 2 (v2.0, 300 DPI):</strong> 6/6 GNU <code>patch --dry-run -p1</code> PASS + Suite 20 real <code>patch -p1</code> <code>5 -&gt; 0</code>, <code>--sarif-diff</code> PR gate (rc=0/1/0), 140B <code>SGATTEST</code> (<code>rule_count=92</code>) &amp; 61/61 parity (v1.2..v2.0).</span>
+            <code id="fig2PinCode">eeb675eb...</code>
           </figcaption>
         </figure>
       </div>
@@ -188,11 +188,11 @@
       </div>
 
       <div id="honestDevnetBox" class="disclosure">
-        <strong>Honest Solana Devnet Scope Disclosure:</strong> All <code>342/342</code> Rust Cargo workspace tests (<code>337</code> core +
+        <strong>Honest Solana Devnet Scope Disclosure:</strong> All <code>352/352</code> Rust Cargo workspace tests (<code>347</code> core +
         <code>5</code> attest, <code>0</code> crates, <code>RUSTFLAGS="-D warnings"</code>), <code>5/5</code> <code>@solguard/verify</code> TS/ESM
-        tests (<code>0</code> npm deps, <code>54/54</code> <code>SGATTEST</code> vectors), <code>146/146</code> self-test corpus (<code>100.00%</code> P/R),
-        <code>6</code>-repo <code>1,049</code>-file benchmarks (<code>425 + 11 = 436</code> prod candidates in <code>3.39s</code>, <code>212</code> SARIF <code>fixes[]</code> / <code>188</code> hunks across <code>76</code> files with <code>6/6</code> <code>patch --dry-run -p1</code> PASS + Suite 19 real <code>patch -p1</code> <code>5 -&gt; 0</code>, <code>153</code> Loaders, <code>466</code> Interfaces, <code>12,305</code> CPI edges, <code>8</code> real Drift IDLs), native <code>--sarif-diff</code> PR gate scenarios (<code>rc=0/1/0</code>), and dogfood <code>crates/solguard-attest</code> self-scan
-        (<code>0</code> findings, <code>15</code> functions, <code>11</code> interproc edges, <code>14</code> CPI edges, <code>flags=0x01</code>, <code>rule_count=87</code>, <code>c92b0c39...</code>) are verified offline.
+        tests (<code>0</code> npm deps, <code>61/61</code> <code>SGATTEST</code> vectors), <code>156/156</code> self-test corpus (<code>100.00%</code> P/R),
+        <code>6</code>-repo <code>1,049</code>-file benchmarks (<code>436 + 27 = 463</code> prod candidates in <code>2.74s</code>, <code>239</code> SARIF <code>fixes[]</code> / <code>211</code> hunks across <code>80</code> files with <code>6/6</code> <code>patch --dry-run -p1</code> PASS + Suites 19 &amp; 20 real <code>patch -p1</code> <code>5 -&gt; 0</code>, <code>53</code> production PDA sites with <code>0</code> cross-ix FP, <code>12,305</code> CPI edges, <code>8</code> real Drift IDLs), native <code>--sarif-diff</code> PR gate scenarios (<code>rc=0/1/0</code>), and dogfood <code>crates/solguard-attest</code> self-scan
+        (<code>0</code> findings, <code>15</code> functions, <code>11</code> interproc edges, <code>14</code> CPI edges, <code>flags=0x01</code>, <code>rule_count=92</code>, <code>8fd9d18e...</code>) are verified offline.
         <code>devnet_program_deployed = false</code> and <code>live_mainnet_program_deployed = false</code>.
         Prepared ephemeral Devnet deployer pubkey: <code>DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm</code>
         (pending free Devnet SOL faucet funding; cluster <code>requestAirdrop</code> returned HTTP 410 Gone; 0 fabricated TX hashes).
@@ -202,9 +202,10 @@
 
   <section id="pane-rules" class="pane" role="tabpanel" aria-labelledby="btn-rules">
     <div class="card card-spaced">
-      <h2>New in v1.9.0: Suite 19 Cross-File CPI Taint &amp; Anchor v0.31 Fixtures (Real patch -p1: 5 -&gt; 0!) + Preserved Suites 18..14 Proofs</h2>
-      <p class="muted-line">Suite 19 (<code>SG-V19-001..005</code>) catches 5/5 interprocedural cross-file <code>remaining_accounts</code> CPI taint (<code>depth &lt;= 6</code>), Anchor 0.30/0.31 zero-copy <code>AccountLoader</code> unchecked authority, <code>InterfaceAccount</code> unchecked <code>TokenInterface</code>/authority, non-canonical <code>invoke_signed</code> caller bump, and post-CPI stale <code>InterfaceAccount</code> reads while emitting <code>5/5</code> machine-applicable SARIF <code>fixes[]</code> &amp; <code>5</code> unified-diff hunks across <code>2</code> files whose real GNU <code>patch -p1</code> reduces findings from <strong>5 to 0</strong> (<code>348a1837...</code>) with 0 FP on hardened controls, preserving Suites 18, 17, 16, 15, and 14 bit-for-bit.</p>
-      <div id="suite19FixturesGrid" class="interproc-grid"></div>
+      <h2>New in v2.0.0: Suite 20 Token-2022 Hook/CT, Cross-Ix PDA, ALT &amp; Sysvar Fixtures (Real patch -p1: 5 -&gt; 0!) + Preserved Suites 19..14 Proofs</h2>
+      <p class="muted-line">Suite 20 (<code>SG-V20-001..005</code>) catches 5/5 Token-2022 transfer-hook reentrancy / <code>ExtraAccountMetaList</code> PDA spoofing, Confidential-Transfer disabled <code>auditor_elgamal_pubkey</code> / missing ZK ElGamal <code>ProofContextState</code>, cross-instruction PDA seed-prefix collision, Versioned-Tx ALT missing authority/active-slot checks, and Sysvar <code>Instructions</code> introspection missing <code>program_id</code> / <code>TRANSACTION_LEVEL_STACK_HEIGHT</code> while emitting <code>5/5</code> machine-applicable SARIF <code>fixes[]</code> &amp; <code>3</code> unified-diff hunks across <code>3</code> files whose real GNU <code>patch -p1</code> reduces findings from <strong>5 to 0</strong> (<code>8c6d279c...</code>) with 0 FP on hardened controls, preserving Suites 19, 18, 17, 16, 15, and 14 bit-for-bit.</p>
+      <div id="suite20FixturesGrid" class="interproc-grid"></div>
+      <div id="suite19FixturesGrid" class="interproc-grid mt-14"></div>
       <div id="suite18FixturesGrid" class="interproc-grid mt-14"></div>
       <div id="suite17FixturesGrid" class="interproc-grid mt-14"></div>
       <div id="suite16FixturesGrid" class="interproc-grid mt-14"></div>
@@ -214,23 +215,23 @@
 
     <div class="card card-spaced">
       <h2>Interactive Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] &amp; --emit-patch Unified-Diff Inspector (6/6 PASS + 5 -&gt; 0)</h2>
-      <p class="muted-line">Inspect deterministic RFC unified-diff patches (verified via real GNU <code>patch --dry-run -p1</code> across all 6 production Solana OSS repos plus real <code>patch -p1</code> <code>5 -&gt; 0</code> finding elimination on Suite 19) and native GitHub Code Scanning / VS Code SARIF 2.1.0 <code>results[].fixes[]</code> payloads.</p>
+      <p class="muted-line">Inspect deterministic RFC unified-diff patches (verified via real GNU <code>patch --dry-run -p1</code> across all 6 production Solana OSS repos plus real <code>patch -p1</code> <code>5 -&gt; 0</code> finding elimination on Suite 20) and native GitHub Code Scanning / VS Code SARIF 2.1.0 <code>results[].fixes[]</code> payloads.</p>
       <div class="controls">
-        <label for="v19PatchPresetSelect"><strong>Verified v1.9 Patch Target:</strong></label>
-        <select id="v19PatchPresetSelect"></select>
+        <label for="v20PatchPresetSelect"><strong>Verified v2.0 Patch Target:</strong></label>
+        <select id="v20PatchPresetSelect"></select>
         <button id="btnPatchModeDiff" class="action chip-active-v14" type="button">--emit-patch Unified Diff</button>
         <button id="btnPatchModeFixes" class="action sec" type="button">SARIF 2.1.0 fixes[] JSON</button>
-        <span id="v19PatchMetaBadge" class="badge ok">patch -p1 PASS (5 -&gt; 0)</span>
+        <span id="v20PatchMetaBadge" class="badge ok">patch -p1 PASS (5 -&gt; 0)</span>
       </div>
-      <pre id="v19PatchCode"></pre>
+      <pre id="v20PatchCode"></pre>
     </div>
 
     <div class="card card-spaced">
-      <h2>Interactive Native --sarif-diff PR Regression Gate Inspector (Suite 19, Zero Alert Fatigue on Legacy Debt)</h2>
+      <h2>Interactive Native --sarif-diff PR Regression Gate Inspector (Suite 20, Zero Alert Fatigue on Legacy Debt)</h2>
       <p class="muted-line">Pure-Rust semantic OASIS SARIF v2.1.0 diff matching by <code>(ruleId, partialFingerprints)</code> with line-shift-resilient fallback on <code>(ruleId, uri, symbol, snippet)</code>: exits <code>1</code> ONLY on newly introduced regressions, exits <code>0</code> on unchanged legacy debt or full remediation, and fails closed <code>2</code> on malformed input.</p>
       <div class="controls">
         <button id="btnDiffLegacy" class="action chip-active-v14" type="button">1. Legacy Debt (rc=0 PASS)</button>
-        <button id="btnDiffRegress" class="action sec" type="button">2. Suite 19 Regression (rc=1 BLOCKED)</button>
+        <button id="btnDiffRegress" class="action sec" type="button">2. Suite 20 Regression (rc=1 BLOCKED)</button>
         <button id="btnDiffFixed" class="action sec" type="button">3. Full Remediation (rc=0 PASS)</button>
         <button id="btnDiffFmtJson" class="action chip-active-v14" type="button">JSON Report</button>
         <button id="btnDiffFmtMd" class="action sec" type="button">PR Comment Markdown</button>
@@ -240,19 +241,19 @@
     </div>
 
     <div class="card card-spaced">
-      <h2>Interactive Native GitHub Code Scanning SARIF 2.1.0 (87 Rules) &amp; LSP 3.17 IDE Diagnostic Inspector</h2>
+      <h2>Interactive Native GitHub Code Scanning SARIF 2.1.0 (92 Rules) &amp; LSP 3.17 IDE Diagnostic Inspector</h2>
       <div class="controls">
-        <label for="sarifLspPresetSelect"><strong>Verified v1.9 Scan Output:</strong></label>
+        <label for="sarifLspPresetSelect"><strong>Verified v2.0 Scan Output:</strong></label>
         <select id="sarifLspPresetSelect"></select>
         <button id="btnModeSarif" class="action chip-active-v14" type="button">SARIF 2.1.0 JSON</button>
         <button id="btnModeLsp" class="action sec" type="button">LSP 3.17 Diagnostics JSON</button>
-        <span id="sarifLspMetaBadge" class="badge ok">SARIF 2.1.0 (87 rules)</span>
+        <span id="sarifLspMetaBadge" class="badge ok">SARIF 2.1.0 (92 rules)</span>
       </div>
       <pre id="sarifLspCode"></pre>
     </div>
 
     <div class="card card-spaced">
-      <h2>Interactive 40-Class Vulnerable vs Hardened Diff Lab (35 Inherited + 5 New Suite 19 CPI Taint &amp; Anchor v0.31 Classes)</h2>
+      <h2>Interactive 45-Class Vulnerable vs Hardened Diff Lab (40 Inherited + 5 New Suite 20 Token-2022 Hook/CT, PDA, ALT &amp; Sysvar Classes)</h2>
       <div class="controls">
         <label for="diffSelect"><strong>Vulnerability Class:</strong></label>
         <select id="diffSelect"></select>
@@ -260,7 +261,7 @@
       </div>
       <div class="diff-box">
         <div>
-          <span class="badge crit">VULNERABLE PATTERN (FLAGGED BY SOLGUARD v1.9.0)</span>
+          <span class="badge crit">VULNERABLE PATTERN (FLAGGED BY SOLGUARD v2.0.0)</span>
           <pre id="diffVulnCode"></pre>
         </div>
         <div>
@@ -271,9 +272,9 @@
     </div>
 
     <div class="card">
-      <h2>Complete 87-Rule Compiled Rust Catalog (19 Analyzer Suites, +5 New Suite 19 Cross-File CPI Taint &amp; Anchor v0.31 Rules)</h2>
+      <h2>Complete 92-Rule Compiled Rust Catalog (20 Analyzer Suites, +5 New Suite 20 Token-2022 Hook/CT, PDA, ALT &amp; Sysvar Rules)</h2>
       <div class="controls">
-        <input id="ruleSearch" class="search-input" type="text" placeholder="Filter by rule ID (e.g. SG-V19, SG-V18, SG-V17, SG-V16, SG-V15, SG-V14, SG-V13), CWE, AccountLoader, InterfaceAccount, invoke_signed, reload, CPI...">
+        <input id="ruleSearch" class="search-input" type="text" placeholder="Filter by rule ID (e.g. SG-V20, SG-V19, SG-V18, SG-V17, SG-V16, SG-V15, SG-V14, SG-V13), CWE, ExtraAccountMetaList, ElGamal, PDA, ALT, Sysvar...">
         <select id="sevFilter" aria-label="Filter by severity">
           <option value="ALL">All Severities</option>
           <option value="CRITICAL">CRITICAL</option>
@@ -281,8 +282,9 @@
           <option value="MEDIUM">MEDIUM</option>
         </select>
         <select id="catFilter" aria-label="Filter by analyzer suite">
-          <option value="ALL">All 19 Suites</option>
+          <option value="ALL">All 20 Suites</option>
         </select>
+        <button id="btnSuite20Only" class="action sec" type="button">Suite 20 Only (+5 v2.0)</button>
         <button id="btnSuite19Only" class="action sec" type="button">Suite 19 Only (+5 v1.9)</button>
         <button id="btnSuite18Only" class="action sec" type="button">Suite 18 Only (+5 v1.8)</button>
         <button id="btnSuite17Only" class="action sec" type="button">Suite 17 Only (+5 v1.7)</button>
@@ -290,7 +292,7 @@
         <button id="btnSuite15Only" class="action sec" type="button">Suite 15 Only (+5 v1.5)</button>
         <button id="btnSuite14Only" class="action sec" type="button">Suite 14 Only (+6 v1.4)</button>
         <button id="btnSuite13Only" class="action sec" type="button">Suite 13 Only (+8 v1.3)</button>
-        <span id="ruleCountBadge" class="badge ok">87 / 87 rules</span>
+        <span id="ruleCountBadge" class="badge ok">92 / 92 rules</span>
       </div>
       <div class="table-scroll">
         <table>
@@ -311,12 +313,13 @@
 
   <section id="pane-attest" class="pane" role="tabpanel" aria-labelledby="btn-attest">
     <div class="card">
-      <h2>Interactive Browser-Side @solguard/verify 140-Byte SGATTEST Cryptographic Verifier (54/54 Vectors)</h2>
-      <p class="muted-line">Powered directly by zero-dependency <code>@solguard/verify</code> (<code>docs/lib/solguard-verify.mjs</code>, bit-exact with <code>packages/solguard-verify-ts/src/index.mjs</code> &amp; Rust <code>crates/solguard-attest/src/lib.rs</code>). Cross-checks standard WebCrypto <code>crypto.subtle.digest("SHA-256")</code> bit-for-bit against pure-JS FIPS 180-4 SHA-256 across all <strong>54/54 pinned vectors</strong> (<code>7</code> v1.9 87-rule + <code>7</code> v1.8 82-rule + <code>7</code> v1.7 77-rule + <code>7</code> v1.6 72-rule + <code>7</code> v1.5 67-rule + <code>7</code> v1.4 62-rule + <code>7</code> v1.3 56-rule + <code>5</code> v1.2 48-rule).</p>
+      <h2>Interactive Browser-Side @solguard/verify 140-Byte SGATTEST Cryptographic Verifier (61/61 Vectors)</h2>
+      <p class="muted-line">Powered directly by zero-dependency <code>@solguard/verify</code> (<code>docs/lib/solguard-verify.mjs</code>, bit-exact with <code>packages/solguard-verify-ts/src/index.mjs</code> &amp; Rust <code>crates/solguard-attest/src/lib.rs</code>). Cross-checks standard WebCrypto <code>crypto.subtle.digest("SHA-256")</code> bit-for-bit against pure-JS FIPS 180-4 SHA-256 across all <strong>61/61 pinned vectors</strong> (<code>7</code> v2.0 92-rule + <code>7</code> v1.9 87-rule + <code>7</code> v1.8 82-rule + <code>7</code> v1.7 77-rule + <code>7</code> v1.6 72-rule + <code>7</code> v1.5 67-rule + <code>7</code> v1.4 62-rule + <code>7</code> v1.3 56-rule + <code>5</code> v1.2 48-rule).</p>
 
       <div class="controls">
         <span><strong>Release Filter:</strong></span>
-        <button class="action chip-active-v14" id="attestFilterAll" type="button">All (54)</button>
+        <button class="action chip-active-v14" id="attestFilterAll" type="button">All (61)</button>
+        <button class="action sec" id="attestFilterV20" type="button">v2.0 &middot; 92 Rules (7)</button>
         <button class="action sec" id="attestFilterV19" type="button">v1.9 &middot; 87 Rules (7)</button>
         <button class="action sec" id="attestFilterV18" type="button">v1.8 &middot; 82 Rules (7)</button>
         <button class="action sec" id="attestFilterV17" type="button">v1.7 &middot; 77 Rules (7)</button>
@@ -325,7 +328,7 @@
         <button class="action sec" id="attestFilterV14" type="button">v1.4 &middot; 62 Rules (7)</button>
         <button class="action sec" id="attestFilterV13" type="button">v1.3 &middot; 56 Rules (7)</button>
         <button class="action sec" id="attestFilterV12" type="button">v1.2 &middot; 48 Rules (5)</button>
-        <span id="attestCountBadge" class="badge ok">54 / 54 vectors</span>
+        <span id="attestCountBadge" class="badge ok">61 / 61 vectors</span>
       </div>
 
       <div class="controls">
@@ -374,8 +377,8 @@
   <section id="pane-cicd" class="pane" role="tabpanel" aria-labelledby="btn-cicd">
     <div class="grid-2">
       <div class="card">
-        <h2>Zero-Injection GitHub Composite Action (action.yml v1.9.0 + --emit-patch)</h2>
-        <pre>- name: Run SolGuard CLI v1.9.0 PR Regression &amp; Autofix Gate
+        <h2>Zero-Injection GitHub Composite Action (action.yml v2.0.0 + --emit-patch)</h2>
+        <pre>- name: Run SolGuard CLI v2.0.0 PR Regression &amp; Autofix Gate
   uses: duongynhi000006-tech/solguard-cli@main
   with:
     target-path: programs
@@ -391,52 +394,52 @@
         <p class="s">Strict <code>env:</code>-only input binding (0 <code>${{</code> shell interpolation, 0 <code>eval</code>, 15/15 adversarial bash negatives blocked <code>rc=2</code>, offline Cargo build under <code>RUSTFLAGS="-D warnings"</code>).</p>
       </div>
       <div class="card">
-        <h2>@solguard/verify Zero-Dependency TS/ESM SDK (54/54 Vectors)</h2>
+        <h2>@solguard/verify Zero-Dependency TS/ESM SDK (61/61 Vectors)</h2>
         <pre>import fs from "node:fs";
 import { verifyAttestationReceiptJson } from "@solguard/verify";
 
 const receipt = JSON.parse(fs.readFileSync("solguard.attest.json", "utf8"));
 const { ok, webCryptoVerified, record } = await verifyAttestationReceiptJson(receipt, {
-  minRuleCount: 87,
+  minRuleCount: 92,
   requireCleanGate: true,
 });
 console.log({ ok, webCryptoVerified, stateSha256: record.stateSha256 });</pre>
-        <p class="s">0 npm runtime dependencies. Node.js v22+ &amp; browser WebCrypto verified across 5/5 test suites and all 54/54 140-byte <code>SGATTEST</code> vectors (v1.2 + v1.3 + v1.4 + v1.5 + v1.6 + v1.7 + v1.8 + v1.9).</p>
+        <p class="s">0 npm runtime dependencies. Node.js v22+ &amp; browser WebCrypto verified across 5/5 test suites and all 61/61 140-byte <code>SGATTEST</code> vectors (v1.2 + v1.3 + v1.4 + v1.5 + v1.6 + v1.7 + v1.8 + v1.9 + v2.0).</p>
       </div>
     </div>
 
     <div class="card">
-      <h2>Offline Clean-Room Build, 342 Rust Tests, Real 5 -&gt; 0 --emit-patch &amp; Native --sarif-diff CLI (v1.9.0)</h2>
+      <h2>Offline Clean-Room Build, 352 Rust Tests, Real 5 -&gt; 0 --emit-patch &amp; Native --sarif-diff CLI (v2.0.0)</h2>
       <pre># 1. Verify cryptographic manifest
 sha256sum -c SHA256SUMS.txt
 
-# 2. Run all 342/342 Rust tests + zero-crate release build offline (#![forbid(unsafe_code)])
+# 2. Run all 352/352 Rust tests + zero-crate release build offline (#![forbid(unsafe_code)])
 RUSTFLAGS="-D warnings" cargo test --workspace --offline --locked
-RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v19-cli --offline --locked
+RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v20-cli --offline --locked
 
-# 3. Verify 87-rule catalog, 146-fixture 100.00% P/R self-test, SARIF fixes[] &amp; real patch -p1 (5 -&gt; 0)
-./target/release/solguard-v19-cli --version
-./target/release/solguard-v19-cli --self-test
-./target/release/solguard-v19-cli --scan-dir fixtures/v19_cpi_taint_and_anchor_v031/vulnerable_cpi_anchor_v031_vault --sarif-out /tmp/head.sarif.json --emit-patch /tmp/v19.patch --fail-on none
-./target/release/solguard-v19-cli --scan-dir fixtures/v19_cpi_taint_and_anchor_v031/safe_cpi_anchor_v031_vault --sarif-out /tmp/base.sarif.json --fail-on high
+# 3. Verify 92-rule catalog, 156-fixture 100.00% P/R self-test, SARIF fixes[] &amp; real patch -p1 (5 -&gt; 0)
+./target/release/solguard-v20-cli --version
+./target/release/solguard-v20-cli --self-test
+./target/release/solguard-v20-cli --scan-dir fixtures/v20_token2022_hook_pda_alt_sysvar/vulnerable_v20_vault --sarif-out /tmp/head.sarif.json --emit-patch /tmp/v20.patch --fail-on none
+./target/release/solguard-v20-cli --scan-dir fixtures/v20_token2022_hook_pda_alt_sysvar/safe_v20_vault --sarif-out /tmp/base.sarif.json --fail-on high
 
 # 4. Run Native Semantic --sarif-diff PR Regression Gate (exit 1 ONLY on newly introduced regressions)
-./target/release/solguard-v19-cli --sarif-diff /tmp/base.sarif.json /tmp/head.sarif.json --format markdown --fail-on critical
+./target/release/solguard-v20-cli --sarif-diff /tmp/base.sarif.json /tmp/head.sarif.json --format markdown --fail-on critical
 
-# 5. Verify @solguard/verify TS/ESM tests (5/5 PASS across 54/54 vectors)
+# 5. Verify @solguard/verify TS/ESM tests (5/5 PASS across 61/61 vectors)
 node --test packages/solguard-verify-ts/test/verify.test.mjs</pre>
     </div>
   </section>
 
   <section id="pane-media" class="pane" role="tabpanel" aria-labelledby="btn-media">
     <div class="card card-spaced">
-      <h2>Colosseum Eternal Demo Videos &amp; v1.9 Pure-Vector $250k Accelerator Pitch Deck</h2>
-      <p class="muted-line">All visual assets are served directly via same-origin static files (0 third-party iframes or external trackers under Strict-CSP), with one-click verified links to the live unlisted Product Demo (150s) and Founder Pitch (115s), the 10-slide pure-vector 0-raster v1.9 PDF deck, and the v1.9.0 benchmark report.</p>
+      <h2>Colosseum Eternal Demo Videos &amp; v2.0 Pure-Vector $250k Accelerator Pitch Deck</h2>
+      <p class="muted-line">All visual assets are served directly via same-origin static files (0 third-party iframes or external trackers under Strict-CSP), with one-click verified links to the live unlisted Product Demo (150s) and Founder Pitch (115s), the 10-slide pure-vector 0-raster v2.0 PDF deck, and the v2.0.0 benchmark report.</p>
 
       <figure class="figure-frame">
         <img id="mediaCoverImg" class="cover-img" src="./media/cover_solguard_v13_1920x1080.png" width="1920" height="1080" alt="SolGuard CLI Colosseum Eternal Hero Cover Banner">
         <figcaption class="figure-caption">
-          <span><strong>SolGuard CLI Official Colosseum Cover (1920x1080):</strong> Pure-Rust Solana static, Anchor v0.30/v0.31 &amp; cross-file CPI taint gate, machine-applicable SARIF fixes[] / --emit-patch (5 -&gt; 0) + 140B on-chain attestation standard.</span>
+          <span><strong>SolGuard CLI Official Colosseum Cover (1920x1080):</strong> Pure-Rust Solana Token-2022 Hook/CT, Cross-Ix PDA &amp; ALT/Sysvar gate, machine-applicable SARIF fixes[] / --emit-patch (5 -&gt; 0) + 140B on-chain attestation standard.</span>
           <code>cda290ef...</code>
         </figcaption>
       </figure>
@@ -458,17 +461,17 @@ node --test packages/solguard-verify-ts/test/verify.test.mjs</pre>
         </div>
         <div class="resource-card">
           <div>
-            <h3>10-Slide v1.9 Pure-Vector $250k Deck (PDF)</h3>
-            <p>100% pure-vector 0-raster 1440x810pt investor &amp; judge presentation with 5 clickable links &amp; Slide-10 <code>cc7e3002</code> pins (<code>deck/solguard_v19_colosseum_accelerator_deck.pdf</code>, SHA-256 <code id="deckPinCode">1a6d7f4b...</code>).</p>
+            <h3>10-Slide v2.0 Pure-Vector $250k Deck (PDF)</h3>
+            <p>100% pure-vector 0-raster 1440x810pt investor &amp; judge presentation with 5 clickable links &amp; Slide-10 v2.0 core pins (<code>deck/solguard_v20_colosseum_accelerator_deck.pdf</code>, SHA-256 <code id="deckPinCode">b497999a...</code>).</p>
           </div>
-          <a class="action-link" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v19_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">Open 10-Slide v1.9 Pitch Deck PDF</a>
+          <a class="action-link" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/deck/solguard_v20_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">Open 10-Slide v2.0 Pitch Deck PDF</a>
         </div>
         <div class="resource-card">
           <div>
-            <h3>v1.9.0 Benchmark &amp; Verification Spec</h3>
-            <p>Complete offline reproducible telemetry across <code>1,049</code> files / <code>402,710</code> LOC, <code>342/342</code> Rust tests, <code>146/146</code> self-test, <code>6/6</code> GNU patch PASS &amp; Suite 19 <code>5 -&gt; 0</code>.</p>
+            <h3>v2.0.0 Benchmark &amp; Verification Spec</h3>
+            <p>Complete offline reproducible telemetry across <code>1,049</code> files / <code>402,710</code> LOC, <code>352/352</code> Rust tests, <code>156/156</code> self-test, <code>6/6</code> GNU patch PASS &amp; Suite 20 <code>5 -&gt; 0</code>.</p>
           </div>
-          <a class="action-link sec" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/BENCHMARK_V19_REPORT.md" target="_blank" rel="noopener noreferrer">Open BENCHMARK_V19_REPORT.md</a>
+          <a class="action-link sec" href="https://github.com/duongynhi000006-tech/solguard-cli/blob/main/BENCHMARK_V20_REPORT.md" target="_blank" rel="noopener noreferrer">Open BENCHMARK_V20_REPORT.md</a>
         </div>
       </div>
     </div>
@@ -485,10 +488,10 @@ node --test packages/solguard-verify-ts/test/verify.test.mjs</pre>
         </figure>
         <div class="brand-kit-meta">
           <h3>Pinned Public Media &amp; Honest Deployment Scope</h3>
-          <p class="muted-line">All six visual assets in <code>docs/media/</code> are bit-exact with the repository release (4 preserved canonical assets + 2 new v1.9 300-DPI figures, zero external CDNs):</p>
+          <p class="muted-line">All six visual assets in <code>docs/media/</code> are bit-exact with the repository release (4 preserved canonical assets + 2 new v2.0 300-DPI figures, zero external CDNs):</p>
           <ul class="asset-list">
-            <li><code>./media/fig1_solguard_v19_6repo_suite19_and_fixes_300dpi.png</code> -- 3600x2100 @ 300 DPI (SHA-256 <code>3b311d0a...</code>)</li>
-            <li><code>./media/fig2_solguard_v19_patch_5to0_and_54vectors_300dpi.png</code> -- 3600x2100 @ 300 DPI (SHA-256 <code>ed090848...</code>)</li>
+            <li><code>./media/fig1_solguard_v20_6repo_suite20_and_fixes_300dpi.png</code> -- 3600x2100 @ 300 DPI (SHA-256 <code>d5ff3c42...</code>)</li>
+            <li><code>./media/fig2_solguard_v20_patch_5to0_and_61vectors_300dpi.png</code> -- 3600x2100 @ 300 DPI (SHA-256 <code>eeb675eb...</code>)</li>
             <li><code>./media/logo_solguard_v13_1024x1024.png</code> -- 1024x1024 preserved verbatim (SHA-256 <code>59303385...</code>)</li>
             <li><code>./media/cover_solguard_v13_1920x1080.png</code> -- 1920x1080 preserved verbatim (SHA-256 <code>cda290ef...</code>)</li>
             <li><code>./media/fig1_solguard_v13_6repo_benchmark_300dpi.png</code> -- 3600x2100 preserved verbatim (SHA-256 <code>db25c093...</code>)</li>
@@ -506,8 +509,8 @@ node --test packages/solguard-verify-ts/test/verify.test.mjs</pre>
   </section>
 
   <footer class="site-footer">
-    <span>SolGuard CLI v1.9.0 (@cc7e3002) &middot; Apache-2.0 &middot; Author: Nguyen Quang Huy</span>
-    <span id="footerPinMeta">Pinned v1.9.0 Benchmark SHA-256: 144e767f4a084a74...</span>
+    <span>SolGuard CLI v2.0.0 (Core Pin 4a7ccf07) &middot; Apache-2.0 &middot; Author: Nguyen Quang Huy</span>
+    <span id="footerPinMeta">Pinned v2.0.0 Benchmark SHA-256: 4a7ccf072cce319a...</span>
   </footer>
 </div>
 
