@@ -2143,6 +2143,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V29-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*vrf_program.key, EXPECTED_VRF_PROGRAM_ID);\n{}    require!(reveal_slot > commit_slot && vrf_status_settled && !vrf_request_consumed, ProgramError::InvalidAccountData);\n{}    vrf_request_consumed = true;",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*vrf_program.key, EXPECTED_VRF_PROGRAM_ID);\n{}require!(reveal_slot > commit_slot && vrf_status_settled && !vrf_request_consumed, ProgramError::InvalidAccountData);\n{}vrf_request_consumed = true;\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_VRF_PROGRAM_ID`, enforce `reveal_slot > commit_slot` and `vrf_status_settled`, and persist `vrf_request_consumed = true` in `{}` (SG-V29-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V29-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*session_token.key, expected_session_token_pda);\n{}    require!(session_signer.is_signer && current_session_ts < session_valid_until && target_program_id == session_allowed_program, ProgramError::MissingRequiredSignature);\n{}    let next_spent = session_spent.checked_add(spend_amount).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(next_spent <= max_session_cap, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*session_token.key, expected_session_token_pda);\n{}require!(session_signer.is_signer && current_session_ts < session_valid_until && target_program_id == session_allowed_program, ProgramError::MissingRequiredSignature);\n{}let next_spent = session_spent.checked_add(spend_amount).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(next_spent <= max_session_cap, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `expected_session_token_pda`, assert `session_signer.is_signer` and expiry/scope, and enforce `max_session_cap` spend ceiling in `{}` (SG-V29-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V29-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*bin_array.key, expected_bin_array_pda);\n{}    let mut seen_bin_arrays = std::collections::BTreeSet::new();\n{}    require!(seen_bin_arrays.insert(*bin_array.key) && min_bin_id <= active_bin_id && active_bin_id <= max_bin_id, ProgramError::InvalidAccountData);\n{}    let _scaled = (amount_in as u128).checked_mul(bin_step_bps as u128).ok_or(ProgramError::ArithmeticOverflow)?;",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*bin_array.key, expected_bin_array_pda);\n{}let mut seen_bin_arrays = std::collections::BTreeSet::new();\n{}require!(seen_bin_arrays.insert(*bin_array.key) && min_bin_id <= active_bin_id && active_bin_id <= max_bin_id, ProgramError::InvalidAccountData);\n{}let _scaled = (amount_in as u128).checked_mul(bin_step_bps as u128).ok_or(ProgramError::ArithmeticOverflow)?;\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `expected_bin_array_pda`, deduplicate `seen_bin_arrays` with `BTreeSet`, enforce `min_bin_id <= active_bin_id <= max_bin_id`, and use `u128` `checked_mul` with `bin_step_bps` in `{}` (SG-V29-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V29-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*native_stake_program.key, NATIVE_STAKE_PROGRAM_ID);\n{}    require!(stake_withdrawer.is_signer && (stake_epoch >= lockup_epoch || lockup_custodian.is_signer) && validator_commission_pct <= MAX_VALIDATOR_COMMISSION_PCT, ProgramError::MissingRequiredSignature);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*native_stake_program.key, NATIVE_STAKE_PROGRAM_ID);\n{}require!(stake_withdrawer.is_signer && (stake_epoch >= lockup_epoch || lockup_custodian.is_signer) && validator_commission_pct <= MAX_VALIDATOR_COMMISSION_PCT, ProgramError::MissingRequiredSignature);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `NATIVE_STAKE_PROGRAM_ID`, verify `stake_withdrawer.is_signer`, enforce lockup/custodian guard, and bound `validator_commission_pct <= MAX_VALIDATOR_COMMISSION_PCT` in `{}` (SG-V29-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V29-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(current_crank_slot >= next_crank_slot && !crank_epoch_executed && crank_bounty_lamports <= MAX_CRANK_BOUNTY_LAMPORTS && vault_reserve_after >= MIN_PROTOCOL_SOLVENCY_FLOOR, ProgramError::InvalidAccountData);\n{}    crank_epoch_executed = true;",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(current_crank_slot >= next_crank_slot && !crank_epoch_executed && crank_bounty_lamports <= MAX_CRANK_BOUNTY_LAMPORTS && vault_reserve_after >= MIN_PROTOCOL_SOLVENCY_FLOOR, ProgramError::InvalidAccountData);\n{}crank_epoch_executed = true;\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `current_crank_slot >= next_crank_slot`, single-payout `crank_epoch_executed = true`, `MAX_CRANK_BOUNTY_LAMPORTS` ceiling, and `MIN_PROTOCOL_SOLVENCY_FLOOR` in `{}` (SG-V29-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -3301,6 +3426,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V28-005",
                 "programs/v28/src/zk.rs",
                 "use anchor_lang::prelude::*;\npub fn settle_compressed_note(light_system_program: &AccountInfo, validity_proof: &[u8], compressed_note_hash: [u8; 32]) -> Result<()> {\n    verify_zk_compressed_state_tx(light_system_program, validity_proof, compressed_note_hash)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v29_fix_20_all_five_suite29_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V29-001",
+                "programs/v29/src/vrf.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_vrf_draw(vrf_program: &AccountInfo, randomness: [u8; 32]) -> Result<()> {\n    fulfill_vrf_randomness_cb(vrf_program, randomness)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V29-002",
+                "programs/v29/src/session.rs",
+                "use anchor_lang::prelude::*;\npub fn run_session_op(session_token: &AccountInfo, spend_amount: u64) -> Result<()> {\n    execute_session_key_action(session_token, spend_amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V29-003",
+                "programs/v29/src/dlmm.rs",
+                "use anchor_lang::prelude::*;\npub fn run_dlmm_swap(bin_array: &AccountInfo, active_bin_id: i32, amount_in: u64) -> Result<()> {\n    swap_dlmm_bin_array(bin_array, active_bin_id, amount_in)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V29-004",
+                "programs/v29/src/stake.rs",
+                "use anchor_lang::prelude::*;\npub fn release_native_stake(native_stake_program: &AccountInfo, lamports: u64) -> Result<()> {\n    withdraw_native_stake_account(native_stake_program, lamports)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V29-005",
+                "programs/v29/src/crank.rs",
+                "use anchor_lang::prelude::*;\npub fn pay_crank_keeper(keeper: &AccountInfo, crank_bounty_lamports: u64) -> Result<()> {\n    settle_keeper_crank_bounty(keeper, crank_bounty_lamports)?;\n    Ok(())\n}\n",
             ),
         ];
 

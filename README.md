@@ -1,4 +1,4 @@
-# SolGuard CLI (`v2.8.0`) -- Zero-Dependency Pure-Rust Solana Security Analyzer (`132` Rules / `28` Suites), Suite 28 SIMD-0075 `Secp256r1` Passkey / Squads v4 Multisig / SPL Merkle Distributor / Bonding-Curve Graduation / Light-Protocol ZK-Compression, Machine-Applicable SARIF 2.1.0 `fixes[]` / `--emit-patch` & `@solguard/verify` SDK
+# SolGuard CLI (`v2.9.0`) -- Zero-Dependency Pure-Rust Solana Security Analyzer (`137` Rules / `29` Suites), Suite 29 On-Chain VRF Randomness / Session-Key Delegation / Meteora DLMM `BinArray` / Native `StakeAccount` / Permissionless Keeper-Crank Bounty, Machine-Applicable SARIF 2.1.0 `fixes[]` / `--emit-patch` & `@solguard/verify` SDK
 
 [![Live Interactive Workbench](https://img.shields.io/badge/Live_Workbench-GitHub_Pages-10b981)](https://duongynhi000006-tech.github.io/solguard-cli/)
 [![10-Slide Pitch Deck PDF](https://img.shields.io/badge/Pitch_Deck-10_Slides_PDF-a855f7)](deck/solguard_v27_colosseum_accelerator_deck.pdf)
@@ -13,16 +13,16 @@
 - **Public GitHub Repository**: `https://github.com/duongynhi000006-tech/solguard-cli`
 - **Colosseum Eternal Hackathon Project (`#18310`)**: `https://colosseum.com/arena/projects/solguard-cli`
 - **Author**: Nguyen Quang Huy | **License**: [Apache-2.0](LICENSE)
-- **Hard Engineering Guarantees**: `#![forbid(unsafe_code)]`, **`0` external Rust crate dependencies**, **`0` npm runtime dependencies** in `@solguard/verify`, `0` floating-point math in security/attestation logic, **`0` compiler warnings under `RUSTFLAGS="-D warnings"`**, **`483 / 483` offline Cargo unit tests PASS** (`478` `solguard-core` + `5` `solguard-attest`), **`236 / 236` curated self-test corpus (`100.00%` P/R; preserves all `226/226` v2.7 fixtures with `0` cross-contamination)**, strict structural Rust schema validation for **GitHub Code Scanning OASIS SARIF 2.1.0 (incl. machine-applicable `results[].fixes[]`)**, **RFC Unified-Diff `--emit-patch` (`6/6` real OSS repos `patch --dry-run -p1` PASS + Suites 19..28 (`10/10`) real `patch -p1` `5 -> 0` finding elimination)**, **LSP 3.17 JSON**, and **Semantic `--sarif-diff` PR Regression Gate**, and **`5 / 5` `@solguard/verify` WebCrypto tests PASS** across all **`117 / 117`** `140`-byte `SGATTEST` vectors.
-- **Repository Release State Transparency**: Live public GitHub `main` HEAD is `3bb82616` (`3bb826169637595bbe764ee86a925dfc37678fa8`, `v2.7.0` Core `127` rules + `v2.7.0` Pages/Deck live); `v2.8.0` (`132` rules across `28` suites) is a staged release upgrade pending final clean-room sign-off prior to publication.
+- **Hard Engineering Guarantees**: `#![forbid(unsafe_code)]`, **`0` external Rust crate dependencies**, **`0` npm runtime dependencies** in `@solguard/verify`, `0` floating-point math in security/attestation logic, **`0` compiler warnings under `RUSTFLAGS="-D warnings"`**, **`500 / 500` offline Cargo unit tests PASS** (`495` `solguard-core` + `5` `solguard-attest`), **`246 / 246` curated self-test corpus (`100.00%` P/R; preserves all `236/236` v2.8 fixtures with `0` cross-contamination)**, strict structural Rust schema validation for **GitHub Code Scanning OASIS SARIF 2.1.0 (incl. machine-applicable `results[].fixes[]`)**, **RFC Unified-Diff `--emit-patch` (`6/6` real OSS repos `patch --dry-run -p1` PASS + Suites 19..29 (`11/11`) real `patch -p1` `5 -> 0` finding elimination)**, **LSP 3.17 JSON**, and **Semantic `--sarif-diff` PR Regression Gate**, and **`5 / 5` `@solguard/verify` WebCrypto tests PASS** across all **`124 / 124`** `140`-byte `SGATTEST` vectors.
+- **Repository Release State Transparency**: Live public GitHub `main` HEAD is `3bb82616` (`3bb826169637595bbe764ee86a925dfc37678fa8`, `v2.7.0` Core `127` rules + `v2.7.0` Pages/Deck live); `v2.9.0` (`137` rules across `29` suites, advancing cumulatively atop `v2.8.0` `132` rules) is a staged release upgrade pending final clean-room sign-off prior to publication.
 
 ---
 
 ## 1. Honest Solana Devnet Scope Disclosure
 
-- **`host_unit_tests_passed`**: `483 / 483` (`478` `solguard-core` + `5` `solguard-attest`, `0` warnings under `RUSTFLAGS="-D warnings"`)
-- **`ts_sdk_tests_passed`**: `5 / 5` (`node --test packages/solguard-verify-ts/test/verify.test.mjs`, WebCrypto + pure-JS FIPS 180-4 SHA-256 bit-exact across **`117 / 117`** `140`-byte `SGATTEST` vectors: `5/5` v1.2 + `7/7` v1.3 + `7/7` v1.4 + `7/7` v1.5 + `7/7` v1.6 + `7/7` v1.7 + `7/7` v1.8 + `7/7` v1.9 + `7/7` v2.0 + `7/7` v2.1 + `7/7` v2.2 + `7/7` v2.3 + `7/7` v2.4 + `7/7` v2.5 + `7/7` v2.6 + `7/7` v2.7 + **`7/7` v2.8** incl. clean dogfood gate)
-- **`self_scan_findings`** (`crates/solguard-attest/src/lib.rs`): **`0`** (`1` file, `772` LOC, `flags = 0x01`, `clean_critical_gate_passed = true`, `rule_count = 132`, `state_sha256 = 3f2a25c0de923a20f944212b522bb423a75c99d6db76461a695051633954e013`)
+- **`host_unit_tests_passed`**: `500 / 500` (`495` `solguard-core` + `5` `solguard-attest`, `0` warnings under `RUSTFLAGS="-D warnings"`)
+- **`ts_sdk_tests_passed`**: `5 / 5` (`node --test packages/solguard-verify-ts/test/verify.test.mjs`, WebCrypto + pure-JS FIPS 180-4 SHA-256 bit-exact across **`124 / 124`** `140`-byte `SGATTEST` vectors: `5/5` v1.2 + `7/7` v1.3 + `7/7` v1.4 + `7/7` v1.5 + `7/7` v1.6 + `7/7` v1.7 + `7/7` v1.8 + `7/7` v1.9 + `7/7` v2.0 + `7/7` v2.1 + `7/7` v2.2 + `7/7` v2.3 + `7/7` v2.4 + `7/7` v2.5 + `7/7` v2.6 + `7/7` v2.7 + `7/7` v2.8 + **`7/7` v2.9** incl. clean dogfood gate)
+- **`self_scan_findings`** (`crates/solguard-attest/src/lib.rs`): **`0`** (`1` file, `772` LOC, `flags = 0x01`, `clean_critical_gate_passed = true`, `rule_count = 137`, `state_sha256 = fb665d32bda0bcec9c300290e64b09e5599498582b3c368fa7f667adc3596fe3`)
 - **`devnet_program_deployed`**: **`false`**
 - **`live_mainnet_program_deployed`**: **`false`**
 - **Prepared Ephemeral Devnet Deployer Pubkey**: **`DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm`**
@@ -30,10 +30,21 @@
 
 ---
 
-## 2. What Is New in SolGuard v2.8.0 (`127 -> 132` Rules / `28` Suites: Suite 28 SIMD-0075 `Secp256r1` Passkey, Squads v4 Multisig Threshold/Dedup/Stale-Batch, SPL Merkle Distributor Claim Bitmap/Domain, Bonding-Curve Graduation & LP Migration, and Light-Protocol ZK-Compression Nullifier & Groth16 Validity Proof + End-to-End `5 -> 0` SARIF `fixes[]` / `--emit-patch` Across `10/10` Suites)
+## 2. What Is New in SolGuard v2.9.0 (`132 -> 137` Rules / `29` Suites: Suite 29 On-Chain VRF Randomness Callback & Commit-Reveal, Ephemeral Session-Key Delegation Scope/Expiry/Spend-Cap, Meteora DLMM `BinArray` Active-Bin Alignment & Dedup, Native `StakeAccount` Authority/Lockup/Commission, and Permissionless Keeper/Crank Bounty Griefing + End-to-End `5 -> 0` SARIF `fixes[]` / `--emit-patch` Across `11/11` Suites)
 
-### A. Suite 28: SIMD-0075 `Secp256r1` Passkey, Squads v4 Multisig, SPL Merkle Distributor, Bonding-Curve Graduation & Light-Protocol ZK-Compression (`SG-V28-001..005`)
-Implemented in [`crates/solguard-core/src/v28_passkey_multisig_airdrop_curve_zk_analyzer.rs`](crates/solguard-core/src/v28_passkey_multisig_airdrop_curve_zk_analyzer.rs) with `0` external crates and `#![forbid(unsafe_code)]`, advancing atop live `v2.7.0` (`127` rules) to **`132` rules across `28` suites** while preserving `100%` of Suites `1..27` (`0` cross-contamination across all `226/226` inherited v2.7 fixtures, **`0` Suite 24..28 SPL-internal FP on `solana-program/token-2022`**, **`0` Marinade Suite 14..28 FP**, and **`11/11` Sealevel `insecure/` recall with `0/11` `recommended/` FP**). Every rule name and CWE below matches `--rules` and OASIS SARIF 2.1.0 output 1:1:
+### A. Suite 29: On-Chain VRF Randomness, Session-Key Delegation, Meteora DLMM `BinArray`, Native `StakeAccount` & Permissionless Keeper/Crank Bounty (`SG-V29-001..005`)
+Implemented in [`crates/solguard-core/src/v29_vrf_session_dlmm_stake_crank_analyzer.rs`](crates/solguard-core/src/v29_vrf_session_dlmm_stake_crank_analyzer.rs) with `0` external crates and `#![forbid(unsafe_code)]`, advancing atop `v2.8.0` (`132` rules) to **`137` rules across `29` suites** while preserving `100%` of Suites `1..28` (`0` cross-contamination across all `236/236` inherited v2.8 fixtures, **`0` Suite 24..29 SPL-internal FP on `solana-program/token-2022`**, **`0` Marinade Suite 14..29 FP**, and **`11/11` Sealevel `insecure/` recall with `0/11` `recommended/` FP**). Every rule name and CWE below matches `--rules` and OASIS SARIF 2.1.0 output 1:1:
+
+| Rule ID | Canonical Name | Severity | CWE | Attack Surface & Guardrail |
+| :--- | :--- | :---: | :---: | :--- |
+| `SG-V29-001` | `VrfRandomnessCallbackAndCommitRevealBypass` | `CRITICAL` | `CWE-330` | On-chain VRF randomness callback handler (`fulfill_vrf_randomness_cb` / `consume_pyth_entropy_vrf` / `settle_switchboard_vrf_result` / `process_vrf_callback_v29`) omitting `EXPECTED_VRF_PROGRAM_ID` pinning, `reveal_slot > commit_slot` delay, `vrf_status_settled`, and single-use `!vrf_request_consumed` + `vrf_request_consumed = true` replay lock |
+| `SG-V29-002` | `SessionKeyDelegationScopeExpiryAndSpendCapBypass` | `CRITICAL` | `CWE-284` | Ephemeral session-key delegation handler (`execute_session_key_action` / `dispatch_gasless_session_tx` / `redeem_session_delegate_op` / `process_session_token_call`) omitting canonical `expected_session_token_pda` + `session_signer.is_signer`, `current_session_ts < session_valid_until` expiry, `session_allowed_program` whitelist, and `session_spent.checked_add(...) <= max_session_cap` spend ceiling |
+| `SG-V29-003` | `DlmmBinArrayActiveBinAlignmentAndDuplicateArrayBypass` | `HIGH` | `CWE-682` | Meteora DLMM `BinArray` swap or liquidity handler (`swap_dlmm_bin_array` / `execute_meteora_dlmm_bin_swap` / `withdraw_dlmm_bin_liquidity` / `settle_dlmm_bin_array_v29`) omitting `expected_bin_array_pda` pinning, `BTreeSet` `seen_bin_arrays` dedup, `min_bin_id <= active_bin_id && active_bin_id <= max_bin_id` bounds, and `u128` `checked_mul` with `bin_step_bps` |
+| `SG-V29-004` | `NativeStakeAccountAuthorityAndLockupCustodianBypass` | `CRITICAL` | `CWE-284` | Native `StakeAccount` withdrawal or rebalance wrapper (`withdraw_native_stake_account` / `deactivate_native_stake_v29` / `delegate_native_stake_account` / `rebalance_native_stake_lockup`) omitting `NATIVE_STAKE_PROGRAM_ID` pinning, `stake_withdrawer.is_signer`, lockup/custodian enforcement (`stake_epoch >= lockup_epoch || lockup_custodian.is_signer`), and `validator_commission_pct <= MAX_VALIDATOR_COMMISSION_PCT` |
+| `SG-V29-005` | `PermissionlessKeeperCrankBountyGriefingAndDoublePayoutBypass` | `HIGH` | `CWE-362` | Permissionless keeper/crank bounty payout (`settle_keeper_crank_bounty` / `execute_permissionless_crank_v29` / `payout_keeper_crank_reward` / `claim_crank_bounty_lamports`) omitting `current_crank_slot >= next_crank_slot` cadence gate, `!crank_epoch_executed` + `crank_epoch_executed = true` single-payout lock, `MAX_CRANK_BOUNTY_LAMPORTS` cap, and `MIN_PROTOCOL_SOLVENCY_FLOOR` reserve floor |
+
+### A-1. Suite 28: SIMD-0075 `Secp256r1` Passkey, Squads v4 Multisig, SPL Merkle Distributor, Bonding-Curve Graduation & Light-Protocol ZK-Compression (`SG-V28-001..005`, Preserved Verbatim)
+Implemented in [`crates/solguard-core/src/v28_passkey_multisig_airdrop_curve_zk_analyzer.rs`](crates/solguard-core/src/v28_passkey_multisig_airdrop_curve_zk_analyzer.rs) (preserved verbatim):
 
 | Rule ID | Canonical Name | Severity | CWE | Attack Surface & Guardrail |
 | :--- | :--- | :---: | :---: | :--- |
@@ -89,11 +100,11 @@ Implemented in [`crates/solguard-core/src/v24_token2022_deep_triage_analyzer.rs`
 
 ### B. Machine-Applicable OASIS SARIF v2.1.0 `results[].fixes[]` & `--emit-patch` Verified `5 -> 0` Remediation
 Extended in [`crates/solguard-core/src/v18_sarif_fixes_and_patch.rs`](crates/solguard-core/src/v18_sarif_fixes_and_patch.rs) and [`crates/solguard-core/src/v15_sarif_lsp_exporter.rs`](crates/solguard-core/src/v15_sarif_lsp_exporter.rs) with `0` external crates:
-- **Complete Suite 28 Auto-Fix Coverage (`SG-V28-001..005`)**: Synthesizes deterministic OASIS SARIF 2.1.0 `results[].fixes[]` and RFC unified diffs (`--emit-patch`) across all 5 Suite 28 rules (`SECP256R1_PROGRAM_ID`/low-S/`rp_id_hash`/`challenge_nonce`, `BTreeSet` unique signer dedup/`multisig_threshold`/`stale_transaction_index`/`expected_multisig_vault_pda`, `!claim_status_claimed` + `claim_status_claimed = true`/`MERKLE_CLAIM_LEAF_PREFIX` + `distributor.key()`/`claimant.is_signer`/`clawback_start_ts`, `!curve_graduated`/`u128 checked_mul` `new_k >= prev_k`/`EXPECTED_AMM_MIGRATION_PROGRAM`/`lp_mint_burned`, and `LIGHT_SYSTEM_PROGRAM_ID`/`verify_groth16_validity_proof`/`nullifier_queue_inserted`/`state_tree_root_seq_idx <= active_root_seq`).
-- **Verified End-to-End Real GNU `patch -p1` Finding Elimination (`5 -> 0` Across ALL `10/10` Suites `19..28`)**: On `fixtures/v28_passkey_multisig_airdrop_curve_zk/vulnerable_v28_vault`, applying the CLI-emitted `--emit-patch` via real GNU `patch -p1` succeeds (`rc=0`) and drops total workspace findings from **`5` to `0`** on immediate rescan (preserving Suites 19..27 `5 -> 0` as well). Across all `6` real Solana OSS repositories, **`266` SARIF `fixes[]` / `235` unified-diff hunks across `88` files** pass `6 / 6` real GNU `patch --dry-run -p1`.
-- **Semantic SARIF Diff PR Gate (`--sarif-diff`) & LSP 3.17 (`--format lsp-json`)**: Preserved and upgraded to `132` rules / `28` suites (`v2.8.0`), returning `[0, 1, 0]` across legacy, regression, and remediation gates.
+- **Complete Suite 29 Auto-Fix Coverage (`SG-V29-001..005`)**: Synthesizes deterministic OASIS SARIF 2.1.0 `results[].fixes[]` and RFC unified diffs (`--emit-patch`) across all 5 Suite 29 rules (`EXPECTED_VRF_PROGRAM_ID`/`reveal_slot > commit_slot`/`vrf_status_settled`/`vrf_request_consumed = true`, `expected_session_token_pda`/`session_signer.is_signer`/`current_session_ts < session_valid_until`/`session_allowed_program`/`max_session_cap`, `expected_bin_array_pda`/`BTreeSet seen_bin_arrays`/`min_bin_id <= active_bin_id <= max_bin_id`/`u128 checked_mul bin_step_bps`, `NATIVE_STAKE_PROGRAM_ID`/`stake_withdrawer.is_signer`/`lockup_epoch`/`lockup_custodian.is_signer`/`MAX_VALIDATOR_COMMISSION_PCT`, and `current_crank_slot >= next_crank_slot`/`crank_epoch_executed = true`/`MAX_CRANK_BOUNTY_LAMPORTS`/`MIN_PROTOCOL_SOLVENCY_FLOOR`).
+- **Verified End-to-End Real GNU `patch -p1` Finding Elimination (`5 -> 0` Across ALL `11/11` Suites `19..29`)**: On `fixtures/v29_vrf_session_dlmm_stake_crank/vulnerable_v29_vault`, applying the CLI-emitted `--emit-patch` via real GNU `patch -p1` succeeds (`rc=0`) and drops total workspace findings from **`5` to `0`** on immediate rescan (preserving Suites 19..28 `5 -> 0` as well). Across all `6` real Solana OSS repositories, **`266` SARIF `fixes[]` / `235` unified-diff hunks across `88` files** pass `6 / 6` real GNU `patch --dry-run -p1`.
+- **Semantic SARIF Diff PR Gate (`--sarif-diff`) & LSP 3.17 (`--format lsp-json`)**: Preserved and upgraded to `137` rules / `29` suites (`v2.9.0`), returning `[0, 1, 0]` across legacy, regression, and remediation gates.
 
-### C. Real Multi-File Vulnerable vs Safe Fixtures (`15` Suites: `14` through `28`)
+### C. Real Multi-File Vulnerable vs Safe Fixtures (`16` Suites: `14` through `29`)
 - **`fixtures/interprocedural/` (Suite 14 preserved bit-exact)**: `vulnerable_cross_file_vault/` catches **`6/6` (`SG-V14-001..006`)** vs `safe_validated_wrapper_vault/` **`0` findings (`0` FP)**.
 - **`fixtures/v15_idl_token2022/` (Suite 15 preserved bit-exact)**: `vulnerable_idl_t22_vault/` catches **`5/5` (`SG-V15-001..005`)** vs `safe_idl_t22_vault/` **`0` findings (`0` FP)**.
 - **`fixtures/v16_defi_oracle_flashloan/` (Suite 16 preserved bit-exact)**: `vulnerable_defi_vault/` catches **`5/5` (`SG-V16-001..005`)** vs `safe_defi_vault/` **`0` findings (`0` FP)**.
@@ -108,42 +119,43 @@ Extended in [`crates/solguard-core/src/v18_sarif_fixes_and_patch.rs`](crates/sol
 - **`fixtures/v25_bpf_alt_oracle_and_mev/` (Suite 25 preserved bit-exact)**: `vulnerable_v25_vault/` catches **`5/5` (`SG-V25-001..005`)** (`patch -p1` `5 -> 0`) vs `safe_v25_vault/` **`0` findings (`0` FP)**.
 - **`fixtures/v26_hooks_cnft_nonce_and_pool/` (Suite 26 preserved bit-exact)**: `vulnerable_v26_vault/` catches **`5/5` (`SG-V26-001..005`)** (`patch -p1` `5 -> 0`) vs `safe_v26_vault/` **`0` findings (`0` FP)**.
 - **`fixtures/v27_t22_guards_lending_gov_clmm_pnft/` (Suite 27 preserved bit-exact)**: `vulnerable_v27_vault/` catches **`5/5` (`SG-V27-001..005`)** (`patch -p1` `5 -> 0`) vs `safe_v27_vault/` **`0` findings (`0` FP)**.
-- **`fixtures/v28_passkey_multisig_airdrop_curve_zk/` (Suite 28 Passkey/Multisig/Airdrop/Curve/ZK + `5 -> 0` Patch)**: `vulnerable_v28_vault/` (`3` Rust files, `54` LOC) catches **`5/5` (`SG-V28-001..005`)** and emits **`5/5` SARIF `fixes[]` + `5` unified-diff hunks across `3` files (`patch --dry-run -p1` PASS, real `patch -p1` PASS -> `0` post-patch findings)** vs `safe_v28_vault/` (`3` Rust files, `117` LOC) **`0` findings (`0` FP)**.
+- **`fixtures/v28_passkey_multisig_airdrop_curve_zk/` (Suite 28 preserved bit-exact)**: `vulnerable_v28_vault/` catches **`5/5` (`SG-V28-001..005`)** (`patch -p1` `5 -> 0`) vs `safe_v28_vault/` **`0` findings (`0` FP)**.
+- **`fixtures/v29_vrf_session_dlmm_stake_crank/` (Suite 29 VRF/Session/DLMM/Stake/Crank + `5 -> 0` Patch)**: `vulnerable_v29_vault/` (`3` Rust files, `53` LOC) catches **`5/5` (`SG-V29-001..005`)** and emits **`5/5` SARIF `fixes[]` + `5` unified-diff hunks across `3` files (`patch --dry-run -p1` PASS, real `patch -p1` PASS -> `0` post-patch findings)** vs `safe_v29_vault/` (`3` Rust files, `119` LOC) **`0` findings (`0` FP)**.
 
 ### D. Zero-Dependency TypeScript/ESM On-Chain Attestation Verifier (`@solguard/verify`)
-Located at [`packages/solguard-verify-ts/`](packages/solguard-verify-ts/package.json) (`v2.8.0`, `0` npm runtime dependencies, Node.js v22+ & browser WebCrypto compatible):
-- Verifies all **`117 / 117`** cryptographic `140`-byte `SGATTEST` vectors across `v1.2` (`48` rules) through `v2.7` (`127` rules) and **`v2.8` (`132` rules)** plus `91`-byte `RecordAttestation` SBF instruction encoding and 11 negative tamper/corruption rejections.
+Located at [`packages/solguard-verify-ts/`](packages/solguard-verify-ts/package.json) (`v2.9.0`, `0` npm runtime dependencies, Node.js v22+ & browser WebCrypto compatible):
+- Verifies all **`124 / 124`** cryptographic `140`-byte `SGATTEST` vectors across `v1.2` (`48` rules) through `v2.8` (`132` rules) and **`v2.9` (`137` rules)** plus `91`-byte `RecordAttestation` SBF instruction encoding and 11 negative tamper/corruption rejections.
 
 ```js
 import { verifyAttestationReceiptJson } from "@solguard/verify";
 
 const receipt = JSON.parse(fs.readFileSync("solguard.attest.json", "utf8"));
 const { ok, webCryptoVerified, record } = await verifyAttestationReceiptJson(receipt, {
-  minRuleCount: 132,
+  minRuleCount: 137,
   requireCleanGate: true,
 });
 ```
 
 ### E. Zero-Injection GitHub Composite Action (`action.yml`) With Leading-Slash Normalization, `--emit-patch` & PR Regression Diff Mode
-Root [`action.yml`](action.yml) builds `solguard-v28-cli` offline under `RUSTFLAGS="-D warnings"`, enforces strict `env:`-only input binding (`0` `${{` interpolation inside any `run:` block, `0` `eval`, strict bash arrays, `normalize_leading_slashes` collapsing `//root`/`///run`/`//etc` before lexical prefix + path traversal & sensitive-token guards across `target-path`, `sarif-output`, `base-sarif`, `sarif-diff-output`, `lsp-output`, `patch-output`, and `attestation-output`; `22/22` adversarial bash negatives blocked `rc=2`), scans any Solana/Anchor/Pinocchio workspace across all `28` suites (`132` rules), optionally executes semantic `--sarif-diff` against `base-sarif` and writes deterministic autofix patches via `patch-output`, and emits `solguard.sarif.json` (`132` rules with `results[].fixes[]`), optional `solguard.sarif-diff.json`, optional LSP 3.17 JSON, optional `solguard.patch`, and `solguard.attest.json` (`140`-byte `SGATTEST`).
+Root [`action.yml`](action.yml) builds `solguard-v29-cli` offline under `RUSTFLAGS="-D warnings"`, enforces strict `env:`-only input binding (`0` `${{` interpolation inside any `run:` block, `0` `eval`, strict bash arrays, `normalize_leading_slashes` collapsing `//root`/`///run`/`//etc` before lexical prefix + path traversal & sensitive-token guards across `target-path`, `sarif-output`, `base-sarif`, `sarif-diff-output`, `lsp-output`, `patch-output`, and `attestation-output`; `22/22` adversarial bash negatives blocked `rc=2`), scans any Solana/Anchor/Pinocchio workspace across all `29` suites (`137` rules), optionally executes semantic `--sarif-diff` against `base-sarif` and writes deterministic autofix patches via `patch-output`, and emits `solguard.sarif.json` (`137` rules with `results[].fixes[]`), optional `solguard.sarif-diff.json`, optional LSP 3.17 JSON, optional `solguard.patch`, and `solguard.attest.json` (`140`-byte `SGATTEST`).
 
 ---
 
-## 3. Verified `6`-Repository Real Solana OSS Benchmarks & Suite 28 Real-OSS Triage (`1,049` Discovered / `708` Prod `.rs` Files, `231,127` Prod LOC, `0` Crashes)
+## 3. Verified `6`-Repository Real Solana OSS Benchmarks & Suite 29 Real-OSS Triage (`1,049` Discovered / `708` Prod `.rs` Files, `231,127` Prod LOC, `0` Crashes)
 
-All `6` real Solana open-source repositories were statically scanned strictly inside an unprivileged network-isolated read-only Linux sandbox (UID 65534, `0` untrusted code executed, temporary clones purged immediately; full breakdown in [`BENCHMARK_V28_REPORT.md`](BENCHMARK_V28_REPORT.md) and [`benchmarks/real_oss_6repo_benchmark_v28.json`](benchmarks/real_oss_6repo_benchmark_v28.json)):
+All `6` real Solana open-source repositories were statically scanned strictly inside an unprivileged network-isolated read-only Linux sandbox (UID 65534, `0` untrusted code executed, temporary clones purged immediately; full breakdown in [`BENCHMARK_V29_REPORT.md`](BENCHMARK_V29_REPORT.md) and [`benchmarks/real_oss_6repo_benchmark_v29.json`](benchmarks/real_oss_6repo_benchmark_v29.json)):
 
-| Repository (Pinned Commit) | Files (Disc -> Prod) | Prod LOC | v2.7 (`127` Rules) Prod | **v2.8 (`132` Rules) Prod** | SARIF `fixes[]` / Hunks (`patch -p1`) | v2.8 Prod Wall | New v2.8 Suite 28 Delta |
+| Repository (Pinned Commit) | Files (Disc -> Prod) | Prod LOC | v2.8 (`132` Rules) Prod | **v2.9 (`137` Rules) Prod** | SARIF `fixes[]` / Hunks (`patch -p1`) | v2.9 Prod Wall | New v2.9 Suite 29 Delta |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `coral-xyz/sealevel-attacks @24555d04` | `35 -> 35` | `1,134` | `16` (`11/11`, `0/11` rec FP) | **`16` (`11/11`, `0/11` rec FP)** | `7` / `7` (`PASS`) | `75.64 ms` | `0` (`0/11` `recommended/` FP) |
-| `orca-so/whirlpools @044d0828` | `383 -> 165` | `52,132` | `82` (`-91.60%`) | **`82` (`-91.60%`)** | `42` / `35` (`PASS`) | `770.67 ms` | `0` |
-| `solana-program/token-2022 @23050008` | `215 -> 165` | `55,566` | `67` (`-56.21%`) | **`67` (`-56.21%`)** | `37` / `36` (`PASS`) | `660.10 ms` | `0` (`0` Suite 24..28 SPL-internal FP; `clients/rust-legacy/src/token.rs:639` `SG-V23-003` triaged) |
-| `drift-labs/protocol-v2 @13e8e9b8` | `187 -> 137` | `77,140` | `167` (`-16.50%`) | **`167` (`-16.50%`)** | `92` / `86` (`PASS`) | `1,534.96 ms` | `0` (`programs/drift/src/state/oracle.rs:425` `SG-V25-003` preserved) |
-| `kamino-finance/klend @412225a7` | `177 -> 154` | `37,259` | `130` (`-1.52%`) | **`130` (`-1.52%`)** | `67` / `50` (`PASS`) | `1,167.24 ms` | `0` |
-| `marinade-finance/liquid-staking-program @ee498aa5` | `52 -> 52` | `7,896` | `28` (`0.00%`) | **`28` (`0.00%`)** | `21` / `21` (`PASS`) | `172.64 ms` | `0` (`0` Marinade Suite 14..28 FP) |
-| **Total (`6` Real Solana OSS Repos)** | **`1,049 -> 708`** | **`231,127`** | **`490`** | **`490` (`-67.44%` vs `1,505` raw)** | **`266` / `235` (`6/6 PASS`)** | **`4,381.25 ms`** | **`0` crashes, `0` Suite 28 FP (`490 + 0 = 490`)** |
+| `coral-xyz/sealevel-attacks @24555d04` | `35 -> 35` | `1,134` | `16` (`11/11`, `0/11` rec FP) | **`16` (`11/11`, `0/11` rec FP)** | `7` / `7` (`PASS`) | `91.75 ms` | `0` (`0/11` `recommended/` FP) |
+| `orca-so/whirlpools @044d0828` | `383 -> 165` | `52,132` | `82` (`-91.60%`) | **`82` (`-91.60%`)** | `42` / `35` (`PASS`) | `801.93 ms` | `0` |
+| `solana-program/token-2022 @23050008` | `215 -> 165` | `55,566` | `67` (`-56.21%`) | **`67` (`-56.21%`)** | `37` / `36` (`PASS`) | `582.31 ms` | `0` (`0` Suite 24..29 SPL-internal FP; `clients/rust-legacy/src/token.rs:639` `SG-V23-003` triaged) |
+| `drift-labs/protocol-v2 @13e8e9b8` | `187 -> 137` | `77,140` | `167` (`-16.50%`) | **`167` (`-16.50%`)** | `92` / `86` (`PASS`) | `2,065.25 ms` | `0` (`programs/drift/src/state/oracle.rs:425` `SG-V25-003` preserved) |
+| `kamino-finance/klend @412225a7` | `177 -> 154` | `37,259` | `130` (`-1.52%`) | **`130` (`-1.52%`)** | `67` / `50` (`PASS`) | `511.43 ms` | `0` |
+| `marinade-finance/liquid-staking-program @ee498aa5` | `52 -> 52` | `7,896` | `28` (`0.00%`) | **`28` (`0.00%`)** | `21` / `21` (`PASS`) | `89.70 ms` | `0` (`0` Marinade Suite 14..29 FP) |
+| **Total (`6` Real Solana OSS Repos)** | **`1,049 -> 708`** | **`231,127`** | **`490`** | **`490` (`-67.44%` vs `1,505` raw)** | **`266` / `235` (`6/6 PASS`)** | **`4,142.37 ms`** | **`0` crashes, `0` Suite 29 FP (`490 + 0 = 490`)** |
 
-> **Candid Audit Triage Note (Token-2022, Suite 25, Suite 26, Suite 27 & Suite 28 Real-OSS Triage)**: Static, interprocedural, Anchor IDL, Suite 16..27, and Suite 28 hits reported on mature, third-party audited Solana protocols (`Whirlpools`, `Token-2022`, `Drift v2`, `Kamino klend`, `Marinade`) are **heuristic static audit candidates** requiring developer triage -- **not claimed zero-day vulnerabilities** (`claimed_zero_days = 0`). Specifically: (1) Suite 28 achieves **`0` false positives across all `231,127` prod LOC** of the `6` audited Solana OSS protocols (including **`0` Token-2022 SPL-internal FP**, **`0` Kamino/Drift lending FP**, **`0` Whirlpools CLMM FP**, and **`0` Marinade FP**), (2) `drift-labs/protocol-v2` `programs/drift/src/state/oracle.rs:425` (`SG-V25-003` `get_pyth_price`) flags a real Pyth negative-exponent `10u64.pow(...)` scaling helper whose staleness/confidence guardrails live in Drift's upstream `OracleGuardRails` caller layer rather than inline in `get_pyth_price`, (3) `solana-program/token-2022` `clients/rust-legacy/src/token.rs:639` (`SG-V23-003`) is a client-side durable nonce transaction builder (`0` Suite 24..28 SPL-internal FPs), and (4) `orca-so/whirlpools` Suite 24 hits flag custom Pinocchio/v2 TLV parsing and position NFT `MintCloseAuthority`.
+> **Candid Audit Triage Note (Token-2022, Suite 25, Suite 26, Suite 27, Suite 28 & Suite 29 Real-OSS Triage)**: Static, interprocedural, Anchor IDL, Suite 16..28, and Suite 29 hits reported on mature, third-party audited Solana protocols (`Whirlpools`, `Token-2022`, `Drift v2`, `Kamino klend`, `Marinade`) are **heuristic static audit candidates** requiring developer triage -- **not claimed zero-day vulnerabilities** (`claimed_zero_days = 0`). Specifically: (1) Suite 29 achieves **`0` false positives across all `231,127` prod LOC** of the `6` audited Solana OSS protocols (including **`0` Token-2022 SPL-internal FP**, **`0` Kamino/Drift keeper-crank FP**, **`0` Whirlpools CLMM/DLMM FP**, and **`0` Marinade StakeAccount FP**), (2) `drift-labs/protocol-v2` `programs/drift/src/state/oracle.rs:425` (`SG-V25-003` `get_pyth_price`) flags a real Pyth negative-exponent `10u64.pow(...)` scaling helper whose staleness/confidence guardrails live in Drift's upstream `OracleGuardRails` caller layer rather than inline in `get_pyth_price`, (3) `solana-program/token-2022` `clients/rust-legacy/src/token.rs:639` (`SG-V23-003`) is a client-side durable nonce transaction builder (`0` Suite 24..29 SPL-internal FPs), and (4) `orca-so/whirlpools` Suite 24 hits flag custom Pinocchio/v2 TLV parsing and position NFT `MintCloseAuthority`.
 
 ---
 
@@ -153,37 +165,38 @@ All `6` real Solana open-source repositories were statically scanned strictly in
 # 1. Verify cryptographic manifest
 sha256sum -c SHA256SUMS.txt
 
-# 2. Run all 483/483 Rust unit tests + release build offline (0 external crates, 0 warnings)
+# 2. Run all 500/500 Rust unit tests + release build offline (0 external crates, 0 warnings)
 RUSTFLAGS="-D warnings" cargo test --workspace --offline --locked
-RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v28-cli --offline --locked
+RUSTFLAGS="-D warnings" cargo build --release --bin solguard-v29-cli --offline --locked
 
-# 3. Verify 132-rule catalog, 236-fixture 100% P/R self-test, SARIF fixes[], --emit-patch & Suite 14..28 fixtures
-./target/release/solguard-v28-cli --version
-./target/release/solguard-v28-cli --self-test
-./target/release/solguard-v28-cli --scan-dir fixtures/interprocedural/vulnerable_cross_file_vault --format sarif
-./target/release/solguard-v28-cli --scan-dir fixtures/v15_idl_token2022/vulnerable_idl_t22_vault --format lsp-json
-./target/release/solguard-v28-cli --scan-dir fixtures/v16_defi_oracle_flashloan/vulnerable_defi_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v17_remaining_accounts_cpi_graph/vulnerable_remaining_cpi_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v19_cpi_taint_and_anchor_v031/vulnerable_cpi_anchor_v031_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v20_token2022_hook_pda_alt_sysvar/vulnerable_v20_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v21_post_cpi_perm_delegate_remaining_accounts/vulnerable_v21_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v22_flashloan_ix_introspection_and_realloc/vulnerable_v22_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v23_alt_return_data_nonce_and_transfer_hook/vulnerable_v23_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v24_token2022_deep_triage/vulnerable_v24_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v25_bpf_alt_oracle_and_mev/vulnerable_v25_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v26_hooks_cnft_nonce_and_pool/vulnerable_v26_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v27_t22_guards_lending_gov_clmm_pnft/vulnerable_v27_vault --format json
-./target/release/solguard-v28-cli --scan-dir fixtures/v28_passkey_multisig_airdrop_curve_zk/vulnerable_v28_vault --sarif-out /tmp/head.sarif.json --emit-patch /tmp/v28.patch --fail-on none
-./target/release/solguard-v28-cli --scan-dir fixtures/v28_passkey_multisig_airdrop_curve_zk/safe_v28_vault --sarif-out /tmp/base.sarif.json --fail-on high
-./target/release/solguard-v28-cli --sarif-diff /tmp/base.sarif.json /tmp/head.sarif.json --format markdown --fail-on critical
+# 3. Verify 137-rule catalog, 246-fixture 100% P/R self-test, SARIF fixes[], --emit-patch & Suite 14..29 fixtures
+./target/release/solguard-v29-cli --version
+./target/release/solguard-v29-cli --self-test
+./target/release/solguard-v29-cli --scan-dir fixtures/interprocedural/vulnerable_cross_file_vault --format sarif
+./target/release/solguard-v29-cli --scan-dir fixtures/v15_idl_token2022/vulnerable_idl_t22_vault --format lsp-json
+./target/release/solguard-v29-cli --scan-dir fixtures/v16_defi_oracle_flashloan/vulnerable_defi_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v17_remaining_accounts_cpi_graph/vulnerable_remaining_cpi_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v18_token2022_extensions_and_realloc/vulnerable_t22_ext_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v19_cpi_taint_and_anchor_v031/vulnerable_cpi_anchor_v031_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v20_token2022_hook_pda_alt_sysvar/vulnerable_v20_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v21_post_cpi_perm_delegate_remaining_accounts/vulnerable_v21_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v22_flashloan_ix_introspection_and_realloc/vulnerable_v22_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v23_alt_return_data_nonce_and_transfer_hook/vulnerable_v23_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v24_token2022_deep_triage/vulnerable_v24_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v25_bpf_alt_oracle_and_mev/vulnerable_v25_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v26_hooks_cnft_nonce_and_pool/vulnerable_v26_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v27_t22_guards_lending_gov_clmm_pnft/vulnerable_v27_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v28_passkey_multisig_airdrop_curve_zk/vulnerable_v28_vault --format json
+./target/release/solguard-v29-cli --scan-dir fixtures/v29_vrf_session_dlmm_stake_crank/vulnerable_v29_vault --sarif-out /tmp/head.sarif.json --emit-patch /tmp/v29.patch --fail-on none
+./target/release/solguard-v29-cli --scan-dir fixtures/v29_vrf_session_dlmm_stake_crank/safe_v29_vault --sarif-out /tmp/base.sarif.json --fail-on high
+./target/release/solguard-v29-cli --sarif-diff /tmp/base.sarif.json /tmp/head.sarif.json --format markdown --fail-on critical
 
-# 4. Run zero-dependency @solguard/verify SDK tests (117/117 SGATTEST vectors)
+# 4. Run zero-dependency @solguard/verify SDK tests (124/124 SGATTEST vectors)
 node --check packages/solguard-verify-ts/src/index.mjs
 node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-# 5. Run full fail-closed release verification harness (117/117 upstream pins, 117/117 SGATTEST vectors, 22/22 action.yml negatives)
-python3 -O -B -W error scripts/verify_v28_release.py
+# 5. Run full fail-closed release verification harness (124/124 upstream pins, 124/124 SGATTEST vectors, 22/22 action.yml negatives)
+python3 -O -B -W error scripts/verify_v29_release.py
 ```
 
 *(Reference CI workflow is placed strictly at [ci/solguard-ci.yml](ci/solguard-ci.yml) with zero `.github/workflows/*` files for fine-grained PAT scope compatibility.)*

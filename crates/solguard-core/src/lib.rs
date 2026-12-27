@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v2.8.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v2.9.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 29 On-Chain VRF Randomness Callback & Commit-Reveal, Ephemeral Session-Key
+//! Delegation Scope/Expiry/Spend-Cap, Meteora DLMM `BinArray` Active-Bin Alignment &
+//! Duplicate-Array Dedup, Native `StakeAccount` Authority/Lockup/Commission Cap, and
+//! Permissionless Keeper/Crank Bounty Griefing & Double-Payout (`SG-V29-001..005`)
+//! (`137` Rules / `29` Suites),
 //! Suite 28 SIMD-0075 `Secp256r1` Passkey/WebAuthn Precompile, Squads v4 Multisig Threshold /
 //! Duplicate-Signer / Stale-Batch, SPL Merkle Distributor Claim Bitmap & Leaf Domain Separation,
 //! Bonding-Curve Constant-Product Graduation & LP Migration Authority, and Light-Protocol
-//! ZK-Compression Nullifier Double-Spend & Groth16 Validity Proof (`SG-V28-001..005`)
-//! (`132` Rules / `28` Suites),
+//! ZK-Compression Nullifier Double-Spend & Groth16 Validity Proof (`SG-V28-001..005`),
 //! Suite 27 Token-2022 `CpiGuard`/`RequiredMemoTransfers`, Lending Liquidation-Bonus &
 //! Bad-Debt Rounding, SPL-Governance Flash-Vote Snapshot/Quorum, CLMM Tick-Array Crossing &
 //! Q64.64 Fee-Growth Underflow, and Metaplex pNFT/Core `RuleSet` Royalty Enforcement
@@ -81,6 +85,7 @@ pub mod v25_bpf_alt_oracle_and_mev_analyzer;
 pub mod v26_hooks_cnft_nonce_and_pool_analyzer;
 pub mod v27_t22_guards_lending_gov_clmm_pnft_analyzer;
 pub mod v28_passkey_multisig_airdrop_curve_zk_analyzer;
+pub mod v29_vrf_session_dlmm_stake_crank_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

@@ -84,6 +84,7 @@ pub enum AnalyzerCategory {
     HooksCnftNonceAndPool,
     T22GuardsLendingGovClmmPnft,
     PasskeyMultisigAirdropCurveZk,
+    VrfSessionDlmmStakeCrank,
 }
 
 impl AnalyzerCategory {
@@ -117,6 +118,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::HooksCnftNonceAndPool => "HOOKS_CNFT_NONCE_AND_POOL",
             AnalyzerCategory::T22GuardsLendingGovClmmPnft => "T22_GUARDS_LENDING_GOV_CLMM_PNFT",
             AnalyzerCategory::PasskeyMultisigAirdropCurveZk => "PASSKEY_MULTISIG_AIRDROP_CURVE_ZK",
+            AnalyzerCategory::VrfSessionDlmmStakeCrank => "VRF_SESSION_DLMM_STAKE_CRANK",
         }
     }
 }
