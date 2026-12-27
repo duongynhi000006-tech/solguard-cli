@@ -1,5 +1,5 @@
-name: "SolGuard CLI v3.5.0 -- Solana Static Security Scanner, Suite 35 JitoTipRouter/JupPerps/WormholeNTT/PumpAmm/DriftVault + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (167 rules across 35 suites incl. Suite 35 Jito TipRouter NCN Quorum/Merkle, Jupiter Perps JLP Oracle/AUM/Leverage, Wormhole NTT Transceiver Quorum/Rate-Limit/Replay, PumpAmm Constant-Product/LP-Burn/Fee & Drift Vault/IF Cooldown/Equity/Deficit, Suite 34 Raydium CPMM/Meteora DBC/Marginfi/Phoenix CLOB/Fragmetric, Suites 1..33; Day-1 TMPDIR/TEMP/TMP Env Guard, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v3.6.0 -- Solana Static Security Scanner, Suite 36 KaminoMultiply/MeteoraDammV2/SolayerSusd/ExponentPtYt/SquadsSmart + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (172 rules across 36 suites incl. Suite 36 Kamino Multiply Flash-Loop LTV/Slippage/Rebalance, Meteora DAMM v2 Fee-Scheduler/Sqrt-Price/Split, Solayer sUSD T-Bill Yield-Rebase/Mint-Redeem/Epoch-Cap, Exponent PT/YT Fixed-Yield Maturity/Strip/Implied-Rate & Squads Smart Account Policy/Spending-Limit/Session-Scope, Suite 35 JitoTipRouter/JupPerps/WormholeNTT/PumpAmm/DriftVault, Suite 34 Raydium CPMM/Meteora DBC/Marginfi/Phoenix CLOB/Fragmetric, Suites 1..33; Day-1 TMPDIR/TEMP/TMP Env Guard, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v35-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v36-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v3.5.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v3.6.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -145,10 +145,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v35-cli \
+          --bin solguard-v36-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v35-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v36-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -370,7 +370,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v35-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v36-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 

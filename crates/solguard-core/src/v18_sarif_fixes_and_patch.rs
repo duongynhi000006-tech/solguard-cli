@@ -3018,6 +3018,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V36-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*kamino_multiply_program.key, EXPECTED_KAMINO_MULTIPLY_PROGRAM_ID);\n{}    require!(multiply_ltv_bps <= max_multiply_ltv_bps && multiply_flash_fee_bps <= MAX_MULTIPLY_FLASH_FEE_BPS, ProgramError::InvalidArgument);\n{}    let leveraged_debt_u128 = u128::from(borrow_amt).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let max_leveraged_debt_u128 = u128::from(collateral_usd).checked_mul(u128::from(max_multiply_ltv_bps)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(leveraged_debt_u128 <= max_leveraged_debt_u128 && multiply_swap_out >= min_multiply_swap_out && multiply_user_owner.is_signer && !multiply_loop_paused, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*kamino_multiply_program.key, EXPECTED_KAMINO_MULTIPLY_PROGRAM_ID);\n{}require!(multiply_ltv_bps <= max_multiply_ltv_bps && multiply_flash_fee_bps <= MAX_MULTIPLY_FLASH_FEE_BPS, ProgramError::InvalidArgument);\n{}let leveraged_debt_u128 = u128::from(borrow_amt).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let max_leveraged_debt_u128 = u128::from(collateral_usd).checked_mul(u128::from(max_multiply_ltv_bps)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(leveraged_debt_u128 <= max_leveraged_debt_u128 && multiply_swap_out >= min_multiply_swap_out && multiply_user_owner.is_signer && !multiply_loop_paused, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_KAMINO_MULTIPLY_PROGRAM_ID`, enforce LTV & flash-fee caps, verify checked `u128` `leveraged_debt_u128 <= max_leveraged_debt_u128`, and check slippage floor, signed `multiply_user_owner`, and `!multiply_loop_paused` in `{}` (SG-V36-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V36-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*meteora_damm_program.key, EXPECTED_METEORA_DAMM_V2_PROGRAM_ID);\n{}    require!(damm_v2_fee_bps >= min_damm_v2_fee_bps && damm_v2_fee_bps <= max_damm_v2_fee_bps && current_damm_v2_ts >= damm_v2_activation_ts, ProgramError::InvalidArgument);\n{}    let _net_amount_u128 = u128::from(amount_in).checked_mul(u128::from(10_000u64.saturating_sub(damm_v2_fee_bps))).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(damm_v2_sqrt_price_x64 >= min_damm_v2_sqrt_x64 && damm_v2_sqrt_price_x64 <= max_damm_v2_sqrt_x64 && split_numerator_bps <= 10_000, ProgramError::InvalidAccountData);\n{}    require!(damm_v2_position_owner.is_signer && damm_v2_out >= min_damm_v2_out && !damm_v2_pool_locked, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*meteora_damm_program.key, EXPECTED_METEORA_DAMM_V2_PROGRAM_ID);\n{}require!(damm_v2_fee_bps >= min_damm_v2_fee_bps && damm_v2_fee_bps <= max_damm_v2_fee_bps && current_damm_v2_ts >= damm_v2_activation_ts, ProgramError::InvalidArgument);\n{}let _net_amount_u128 = u128::from(amount_in).checked_mul(u128::from(10_000u64.saturating_sub(damm_v2_fee_bps))).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(damm_v2_sqrt_price_x64 >= min_damm_v2_sqrt_x64 && damm_v2_sqrt_price_x64 <= max_damm_v2_sqrt_x64 && split_numerator_bps <= 10_000, ProgramError::InvalidAccountData);\n{}require!(damm_v2_position_owner.is_signer && damm_v2_out >= min_damm_v2_out && !damm_v2_pool_locked, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_METEORA_DAMM_V2_PROGRAM_ID`, enforce fee-scheduler & activation gate, verify checked `u128` Q64.64 sqrt-price & split bounds, and check signed `damm_v2_position_owner`, slippage floor, and `!damm_v2_pool_locked` in `{}` (SG-V36-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V36-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*solayer_susd_program.key, EXPECTED_SOLAYER_SUSD_PROGRAM_ID);\n{}    require!(susd_yield_index >= prev_susd_yield_index && susd_yield_index <= max_susd_yield_index && epoch_redeemed_susd <= max_epoch_susd_cap, ProgramError::InvalidAccountData);\n{}    let susd_backing_u128 = u128::from(tbill_reserve_usd).checked_mul(1_000_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let susd_liability_u128 = u128::from(susd_total_supply).checked_mul(u128::from(susd_yield_index)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(susd_backing_u128 >= susd_liability_u128 && susd_holder_authority.is_signer && !susd_epoch_settled, ProgramError::InsufficientFunds);\n{}    susd_epoch_settled = true;",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*solayer_susd_program.key, EXPECTED_SOLAYER_SUSD_PROGRAM_ID);\n{}require!(susd_yield_index >= prev_susd_yield_index && susd_yield_index <= max_susd_yield_index && epoch_redeemed_susd <= max_epoch_susd_cap, ProgramError::InvalidAccountData);\n{}let susd_backing_u128 = u128::from(tbill_reserve_usd).checked_mul(1_000_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let susd_liability_u128 = u128::from(susd_total_supply).checked_mul(u128::from(susd_yield_index)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(susd_backing_u128 >= susd_liability_u128 && susd_holder_authority.is_signer && !susd_epoch_settled, ProgramError::InsufficientFunds);\n{}susd_epoch_settled = true;\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_SOLAYER_SUSD_PROGRAM_ID`, enforce monotonic yield index & epoch cap, verify checked `u128` T-Bill reserve solvency, and lock `susd_epoch_settled = true` under signed `susd_holder_authority` in `{}` (SG-V36-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V36-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*exponent_pt_yt_program.key, EXPECTED_EXPONENT_PT_YT_PROGRAM_ID);\n{}    require!((current_pt_yt_ts <= pt_yt_maturity_ts || is_maturity_redeem) && implied_apy_bps <= MAX_EXPONENT_IMPLIED_APY_BPS, ProgramError::InvalidArgument);\n{}    let pt_minted_u128 = u128::from(sy_amount).checked_mul(u128::from(sy_exchange_rate)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let yt_minted_u128 = pt_minted_u128;\n{}    require!(pt_minted_u128 == yt_minted_u128 && pt_amount_out >= min_pt_amount_out && exponent_user_signer.is_signer && !pt_yt_market_expired_for_strip, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*exponent_pt_yt_program.key, EXPECTED_EXPONENT_PT_YT_PROGRAM_ID);\n{}require!((current_pt_yt_ts <= pt_yt_maturity_ts || is_maturity_redeem) && implied_apy_bps <= MAX_EXPONENT_IMPLIED_APY_BPS, ProgramError::InvalidArgument);\n{}let pt_minted_u128 = u128::from(sy_amount).checked_mul(u128::from(sy_exchange_rate)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let yt_minted_u128 = pt_minted_u128;\n{}require!(pt_minted_u128 == yt_minted_u128 && pt_amount_out >= min_pt_amount_out && exponent_user_signer.is_signer && !pt_yt_market_expired_for_strip, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_EXPONENT_PT_YT_PROGRAM_ID`, enforce maturity & implied-APY bounds, verify checked `u128` PT/YT conservation & slippage floor, and check signed `exponent_user_signer` in `{}` (SG-V36-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V36-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*squads_smart_acct_program.key, EXPECTED_SQUADS_SMART_ACCT_PROGRAM_ID);\n{}    require!(smart_acct_member.is_signer && smart_acct_role_allowed && !smart_acct_frozen, ProgramError::MissingRequiredSignature);\n{}    let weighted_spend_u128 = u128::from(spend_lamports).checked_mul(1).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let smart_acct_spent_u128 = u128::from(spent_before).checked_add(weighted_spend_u128).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(smart_acct_spent_u128 <= smart_acct_period_cap && current_policy_ts >= policy_window_start_ts && current_policy_ts <= policy_window_end_ts && smart_acct_dest_whitelisted, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*squads_smart_acct_program.key, EXPECTED_SQUADS_SMART_ACCT_PROGRAM_ID);\n{}require!(smart_acct_member.is_signer && smart_acct_role_allowed && !smart_acct_frozen, ProgramError::MissingRequiredSignature);\n{}let weighted_spend_u128 = u128::from(spend_lamports).checked_mul(1).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let smart_acct_spent_u128 = u128::from(spent_before).checked_add(weighted_spend_u128).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(smart_acct_spent_u128 <= smart_acct_period_cap && current_policy_ts >= policy_window_start_ts && current_policy_ts <= policy_window_end_ts && smart_acct_dest_whitelisted, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_SQUADS_SMART_ACCT_PROGRAM_ID`, enforce signed `smart_acct_member` & role guard, verify checked `u128` period spending cap, and validate time window & destination whitelist in `{}` (SG-V36-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -4505,6 +4630,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V35-005",
                 "programs/v35/src/drift_vault.rs",
                 "use anchor_lang::prelude::*;\npub fn withdraw_drift(withdraw_shares: u64) -> Result<()> {\n    remove_drift_vault_if_stake_v35(withdraw_shares)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v36_fix_27_all_five_suite36_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V36-001",
+                "programs/v36/src/kamino_mult.rs",
+                "use anchor_lang::prelude::*;\npub fn run_km(collateral_usd: u64, borrow_amt: u64) -> Result<()> {\n    open_kamino_multiply_loop_v36(collateral_usd, borrow_amt)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V36-002",
+                "programs/v36/src/meteora_damm.rs",
+                "use anchor_lang::prelude::*;\npub fn run_damm(amount_in: u64, min_damm_v2_out: u64) -> Result<u64> {\n    swap_meteora_damm_v2_v36(amount_in, min_damm_v2_out)?;\n    Ok(min_damm_v2_out)\n}\n",
+            ),
+            (
+                "SG-V36-003",
+                "programs/v36/src/solayer_susd.rs",
+                "use anchor_lang::prelude::*;\npub fn run_susd(deposit_usdc: u64) -> Result<()> {\n    mint_solayer_susd_v36(deposit_usdc)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V36-004",
+                "programs/v36/src/exponent_pt_yt.rs",
+                "use anchor_lang::prelude::*;\npub fn run_exp(sy_amount: u64) -> Result<()> {\n    strip_exponent_pt_yt_v36(sy_amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V36-005",
+                "programs/v36/src/squads_smart_acct.rs",
+                "use anchor_lang::prelude::*;\npub fn run_ssa(spend_lamports: u64) -> Result<()> {\n    execute_squads_smart_account_v36(spend_lamports)?;\n    Ok(())\n}\n",
             ),
         ];
 

@@ -91,6 +91,7 @@ pub enum AnalyzerCategory {
     SurgeKvaultDcaDlnEmode,
     RaydiumCpmmMeteoraDbcMarginfiPhoenixFragmetric,
     JitoTipJupPerpsWormholeNttPumpAmmDriftVault,
+    KaminoMultMeteoraDammSolayerSusdExponentPtYtSquadsSmart,
 }
 
 impl AnalyzerCategory {
@@ -131,6 +132,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::SurgeKvaultDcaDlnEmode => "SURGE_KVAULT_DCA_DLN_EMODE",
             AnalyzerCategory::RaydiumCpmmMeteoraDbcMarginfiPhoenixFragmetric => "RAYDIUM_CPMM_METEORA_DBC_MARGINFI_PHOENIX_FRAGMETRIC",
             AnalyzerCategory::JitoTipJupPerpsWormholeNttPumpAmmDriftVault => "JITO_TIP_JUP_PERPS_WORMHOLE_NTT_PUMP_AMM_DRIFT_VAULT",
+            AnalyzerCategory::KaminoMultMeteoraDammSolayerSusdExponentPtYtSquadsSmart => "KAMINO_MULT_METEORA_DAMM_SOLAYER_SUSD_EXPONENT_PT_YT_SQUADS_SMART",
         }
     }
 }

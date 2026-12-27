@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v3.5.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (167 Rules across 35 Suites incl. Suite 35 Jito TipRouter NCN Quorum/Merkle, Jupiter Perps JLP Oracle/AUM/Leverage, Wormhole NTT Transceiver Quorum/Rate-Limit, PumpAmm Constant-Product/LP-Burn/Fee & Drift Vault/IF Cooldown/Equity/Deficit, Suite 34 Raydium CPMM/Meteora DBC/Marginfi/Phoenix CLOB/Fragmetric, Suites 1..33; Day-1 TMPDIR/TEMP/TMP Env Guard, Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v3.6.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (172 Rules across 36 Suites -- LANDMARK 170+ Rules Milestone! incl. Suite 36 Kamino Multiply Loop, Meteora DAMM v2 Fee-Scheduler, Solayer sUSD Rebase/Epoch, Exponent PT/YT Maturity Strip & Squads Smart-Account Policy, Suite 35 Jito TipRouter/Jupiter Perps JLP/Wormhole NTT/PumpAmm/Drift Vault, Suites 1..34; Day-1 TMPDIR/TEMP/TMP Env Guard, Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v35-cli"
-path = "src/bin/solguard_v35_cli.rs"
+name = "solguard-v36-cli"
+path = "src/bin/solguard_v36_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }

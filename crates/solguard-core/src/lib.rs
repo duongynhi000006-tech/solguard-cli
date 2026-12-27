@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v3.5.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v3.6.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 36 Kamino Multiply Flash-Leverage Loop LTV/Slippage/Rebalance, Meteora DAMM v2
+//! Dynamic Fee-Scheduler/Sqrt-Price/Position-Split, Solayer sUSD T-Bill Yield Rebase/Epoch-Cap,
+//! Exponent Finance PT/YT Maturity Strip/Implied-Rate, and Squads Smart-Account Policy
+//! Spending-Limit/Session-Scope (`SG-V36-001..005`) (`172` Rules / `36` Suites -- LANDMARK `170+` Rules Milestone!),
 //! Suite 35 Jito TipRouter NCN Ballot Quorum/Merkle/Fee, Jupiter Perps JLP Custody Oracle
 //! Spread/AUM/Leverage, Wormhole NTT Transceiver Quorum/Inbound Rate-Limit/Replay, PumpAmm
 //! Pool Migration Constant-Product/LP-Burn/Creator-Fee, and Drift Vault / Insurance Fund
@@ -115,6 +119,7 @@ pub mod v32_sanctum_mplcore_perp_group_loaderv4_analyzer;
 pub mod v33_surge_kvault_dca_dln_emode_analyzer;
 pub mod v34_raydiumcpmm_meteoradbc_marginfi_phoenix_fragmetric_analyzer;
 pub mod v35_jitotip_jupperps_wormholentt_pumpamm_driftvault_analyzer;
+pub mod v36_kaminomult_meteoradamm_solayersusd_exponentptyt_squadssmart_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 
