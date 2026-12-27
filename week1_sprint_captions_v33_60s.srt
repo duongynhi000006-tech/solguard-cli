@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:10,933
+LIVE Core v3.3.0 (main ab3d712c) | 157 Rules / 33 Suites | Surge, kVault, DCA, DLN & E-Mode | 490+0=490 (4.59s) | 15x 5 -> 0
+
+2
+00:00:10,933 --> 00:00:19,067
+Suite 33 (SG-V33-001..005, 4 CRIT / 1 HIGH): SwitchboardSurge TEE, kVault Cap, Jupiter DCA, deBridge DLN & E-Mode LTV
+
+3
+00:00:19,067 --> 00:00:26,000
+Live Terminal: 569/569 Rust + 286/286 Self-Test + 5/5 TS | Real GNU patch -p1: 5 -> 0 (514a23c2...) | --sarif-diff rc=0/1/0
+
+4
+00:00:26,000 --> 00:00:33,233
+6-Repo OSS Benchmark (e1deb586): 1,505 -> 490 Prod (-67.44%) in 4.59s | 490+0=490 (0 S33 FP) | 266 fixes[] / 235 hunks
+
+5
+00:00:33,233 --> 00:00:39,367
+LIVE v3.3 Strict-CSP Workbench (3ccfc291, HTTP 200, 0 CDN) + Real 15-Suite GNU patch -p1 (Suites 19..33: 5 -> 0) | Patch 514a23c2...
+
+6
+00:00:39,367 --> 00:00:45,467
+Native --sarif-diff PR Gate (Suite 33): Legacy rc=0 -> Regression rc=1 BLOCKED (4 CRIT / 1 HIGH) -> Fixed rc=0 | 28/28 Negs + TMPDIR
+
+7
+00:00:45,467 --> 00:00:53,167
+Live WebCrypto (3ccfc291) + @solguard/verify v3.3 (0 npm deps): 152/152 140B SGATTEST | 157-Rule Dogfood 0 (f848b47f...) | devnet=false
+
+8
+00:00:53,167 --> 00:01:00,000
+1:1 LIVE Core v3.3 ab3d712c + LIVE Pages v3.3 3ccfc291 (HTTP 200) | 60s video staged | claimed_zero_days=0 | devnet=false
