@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v3.7.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
-//! Suite 37 Perena Numeraire StableSwap Seed-Pool Peg/Virtual-Price/Ramp, Loopscale Fixed-Rate
+//! SolGuard CLI v4.0.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer
+//! (`202` Rules / `42` Suites -- Bicentennial Milestone!), adding Suites 38..42 (`+25` rules):
+//! Suite 38 Pyth Pull v2 / Wormhole Accumulator VAA / Switchboard On-Demand SGX & VRF / Dual-Oracle (`SG-V38-001..005`),
+//! Suite 39 Token-2022 Confidential Transfer v2 / Confidential Mint-Burn / CPI Guard / Required Memo + Scaled-UI / Default-Frozen Group (`SG-V39-001..005`),
+//! Suite 40 Metaplex Bubblegum v2 cNFT / Collection Authority / Light Protocol ZK Compression v2 / Compressed Pool / cNFT Escrow (`SG-V40-001..005`),
+//! Suite 41 Solana Actions-Blinks Dialect Domain & Durable Nonce / Anchor v0.31 InitSpace / Event-CPI / Remaining-Accounts Cosplay (`SG-V41-001..005`),
+//! Suite 42 SVM Agave v2 ALUT Freeze / ComputeBudget Priority Fee / BPF Upgradeable Buffer / Stake-Program v4 Lockup / Loaded-Account Data & CPI Conservation (`SG-V42-001..005`),
+//! atop Suites 1..37 (`177` Rules): Suite 37 Perena Numeraire StableSwap Seed-Pool Peg/Virtual-Price/Ramp, Loopscale Fixed-Rate
 //! Credit Orderbook Loan/Collateral-Haircut/Settlement, Raydium LaunchLab Bonding Curve
 //! Graduation/Vesting-Cliff/CPSwap-Migration, Tensor Swap NFT AMM Curve-Delta/Royalty/Escrow,
 //! and Helium SubDAO DePIN veHNT Delegation/Data-Credit Burn/Epoch Score (`SG-V37-001..005`)
@@ -126,6 +132,12 @@ pub mod v34_raydiumcpmm_meteoradbc_marginfi_phoenix_fragmetric_analyzer;
 pub mod v35_jitotip_jupperps_wormholentt_pumpamm_driftvault_analyzer;
 pub mod v36_kaminomult_meteoradamm_solayersusd_exponentptyt_squadssmart_analyzer;
 pub mod v37_perena_loopscale_launchlab_tensorswap_helium_analyzer;
+pub mod v38_pyth_pull_switchboard_ondemand_analyzer;
+pub mod v39_token2022_confidential_cpi_guard_memo_analyzer;
+pub mod v40_bicentennial_fixes_and_corpus;
+pub mod v40_cnft_bubblegum_v2_zk_compression_analyzer;
+pub mod v41_blinks_actions_anchor_v031_cpi_analyzer;
+pub mod v42_svm_agave_v2_alut_priority_fee_bpf_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

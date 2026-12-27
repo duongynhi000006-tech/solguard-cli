@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v3.7.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (177 Rules across 37 Suites incl. Suite 37 Perena Numeraire Seed-Pool Peg/Virtual-Price/Ramp, Loopscale Orderbook Loan/Haircut/Settlement, Raydium LaunchLab Curve Graduation/Vesting/Migration, Tensor Swap NFT AMM Curve-Delta/Royalty/Escrow & Helium SubDAO veHNT/DC-Burn/Epoch Score, Suite 36 Kamino Multiply/Meteora DAMM v2/Solayer sUSD/Exponent PT-YT/Squads Smart Account, Suites 1..35; Day-1 TMPDIR/TEMP/TMP & 13/13 Paid-GPU Env Guard, Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v4.0.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (202 Rules across 42 Suites -- Bicentennial Milestone! Adds Suites 38..42: Pyth Pull v2/Wormhole VAA & Switchboard On-Demand SGX/VRF/Dual-Oracle, Token-2022 Confidential Transfers/MintBurn/CPI-Guard/RequiredMemo-ScaledUI/DefaultFrozen-Group, Metaplex Bubblegum v2 cNFT & Light Protocol ZK Compression v2, Solana Actions/Blinks Dialect/DurableNonce & Anchor v0.31 InitSpace/EventCPI/RemainingAccounts, and SVM Agave v2 ALUT/ComputeBudget/BPF-UpgradeBuffer/StakeV4/LoadedData-CPI atop Suites 1..37; Day-1 TMPDIR/TEMP/TMP & 13/13 Paid-GPU Env Guard, Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v37-cli"
-path = "src/bin/solguard_v37_cli.rs"
+name = "solguard-v40-cli"
+path = "src/bin/solguard_v40_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }

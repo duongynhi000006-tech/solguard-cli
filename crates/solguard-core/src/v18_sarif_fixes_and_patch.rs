@@ -88,7 +88,7 @@ fn full_line_region(line_no: usize, orig_line: &str) -> SarifRegion {
     }
 }
 
-fn make_single_line_fix(
+pub(crate) fn make_single_line_fix(
     file_uri: &str,
     line_no: usize,
     orig_line: &str,
@@ -3268,7 +3268,9 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
-        _ => None,
+        _ => crate::v40_bicentennial_fixes_and_corpus::build_v40_bicentennial_fix(
+            finding, &orig_line, &indent,
+        ),
     }
 }
 

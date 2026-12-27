@@ -1,5 +1,5 @@
-name: "SolGuard CLI v3.7.0 -- Solana Static Security Scanner, Suite 37 PerenaNumeraire/Loopscale/RaydiumLaunchLab/TensorSwap/HeliumSubDao + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (177 rules across 37 suites incl. Suite 37 Perena Numeraire StableSwap Seed-Pool Peg/Virtual-Price/Ramp, Loopscale Orderbook Loan/Collateral-Haircut/Settlement, Raydium LaunchLab Curve Graduation/Vesting/Migration, Tensor Swap NFT AMM Curve-Delta/Royalty/Escrow & Helium SubDAO veHNT/DC-Burn/Epoch Score, Suite 36 KaminoMultiply/MeteoraDammV2/SolayerSusd/ExponentPtYt/SquadsSmart, Suite 35 JitoTipRouter/JupPerps/WormholeNTT/PumpAmm/DriftVault, Suites 1..34; Day-1 TMPDIR/TEMP/TMP & 13/13 Paid-GPU Env Guard, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v4.0.0 -- Solana Static Security Scanner (202 Rules / 42 Suites Bicentennial Milestone + SARIF Fixes / --emit-patch Engine)"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (202 rules across 42 suites Bicentennial Milestone incl. Suite 38 Pyth Pull v2/Wormhole VAA/Switchboard On-Demand/VRF/Dual-Oracle Breaker, Suite 39 Token-2022 Confidential Transfers v2/Mint-Burn/CPI Guard Lock/Memo+Scaled-UI/Default-Frozen Group, Suite 40 cNFT Bubblegum v2/Light ZK Compression v2/cNFT Escrow Nonce, Suite 41 Solana Actions/Blinks Domain & Durable Nonce/Anchor v0.31 InitSpace/emit_cpi!/remaining_accounts Cosplay, Suite 42 SVM Agave v2 ALUT/ComputeBudget/BPF Upgradeable/Stake v4/Loaded-Data CPI + Suites 1..37; Day-1 TMPDIR/TEMP/TMP & 13/13 Paid-GPU Env Guard, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v37-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v40-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v3.7.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v4.0.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -145,10 +145,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v37-cli \
+          --bin solguard-v40-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v37-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v40-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -370,7 +370,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v37-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v40-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 

@@ -93,6 +93,11 @@ pub enum AnalyzerCategory {
     JitoTipJupPerpsWormholeNttPumpAmmDriftVault,
     KaminoMultMeteoraDammSolayerSusdExponentPtYtSquadsSmart,
     PerenaLoopscaleLaunchLabTensorSwapHelium,
+    PythPullSwitchboardOnDemand,
+    Token2022ConfidentialCpiGuardMemo,
+    CnftBubblegumV2ZkCompression,
+    BlinksActionsAnchorV031Cpi,
+    SvmAgaveV2AlutPriorityFeeBpf,
 }
 
 impl AnalyzerCategory {
@@ -135,6 +140,11 @@ impl AnalyzerCategory {
             AnalyzerCategory::JitoTipJupPerpsWormholeNttPumpAmmDriftVault => "JITO_TIP_JUP_PERPS_WORMHOLE_NTT_PUMP_AMM_DRIFT_VAULT",
             AnalyzerCategory::KaminoMultMeteoraDammSolayerSusdExponentPtYtSquadsSmart => "KAMINO_MULT_METEORA_DAMM_SOLAYER_SUSD_EXPONENT_PT_YT_SQUADS_SMART",
             AnalyzerCategory::PerenaLoopscaleLaunchLabTensorSwapHelium => "PERENA_LOOPSCALE_LAUNCHLAB_TENSORSWAP_HELIUM",
+            AnalyzerCategory::PythPullSwitchboardOnDemand => "PYTH_PULL_SWITCHBOARD_ONDEMAND",
+            AnalyzerCategory::Token2022ConfidentialCpiGuardMemo => "TOKEN2022_CONFIDENTIAL_CPI_GUARD_MEMO",
+            AnalyzerCategory::CnftBubblegumV2ZkCompression => "CNFT_BUBBLEGUM_V2_ZK_COMPRESSION",
+            AnalyzerCategory::BlinksActionsAnchorV031Cpi => "BLINKS_ACTIONS_ANCHOR_V031_CPI",
+            AnalyzerCategory::SvmAgaveV2AlutPriorityFeeBpf => "SVM_AGAVE_V2_ALUT_PRIORITY_FEE_BPF",
         }
     }
 }
