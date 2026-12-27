@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * SolGuard CLI v2.9.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
+ * SolGuard CLI v3.0.0 -- Strict-CSP Zero-Dependency Interactive Workbench Controller.
  *
  * Security invariants:
  * - Pure safe DOM construction (createElement, textContent, replaceChildren) with zero HTML-string injection sinks
  * - Zero dynamic code evaluation or inline event handlers
- * - Zero external network requests (same-origin `./data/v29_benchmark_and_vectors.json` only)
- * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 124/124 `140`-byte `SGATTEST` vectors
+ * - Zero external network requests (same-origin `./data/v30_benchmark_and_vectors.json` only)
+ * - Uses verbatim `@solguard/verify` (`./lib/solguard-verify.mjs`) across all 131/131 `140`-byte `SGATTEST` vectors
  */
 
 import {
@@ -20,10 +20,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** @type {any} */
 let DATA = null;
-let suiteFilterMode = "ALL"; // "ALL" | "SUITE29".."SUITE13"
+let suiteFilterMode = "ALL"; // "ALL" | "SUITE30".."SUITE13"
 let patchMode = "DIFF"; // "DIFF" | "FIXES"
 let inspectorMode = "SARIF"; // "SARIF" | "LSP"
-let diffScenarioId = "legacy_debt"; // "legacy_debt" | "suite29_regression" | "full_remediation"
+let diffScenarioId = "legacy_debt"; // "legacy_debt" | "suite30_regression" | "full_remediation"
 let diffFormatMode = "JSON"; // "JSON" | "MARKDOWN"
 
 function el(tag, className, text) {
@@ -88,23 +88,23 @@ function renderKpis(data) {
   document.getElementById("kpiFixes").textContent =
     t.total_prod_sarif_fixes + " Fixes / " + t.total_prod_patch_hunks + " Hunks";
   document.getElementById("kpiFixesSub").textContent =
-    t.total_prod_patch_files + " prod files | 6/6 repos PASS + Suites 19-29 real patch -p1 5 -> 0";
+    t.total_prod_patch_files + " prod files | 6/6 repos PASS + Suites 19-30 real patch -p1 5 -> 0";
 
   document.getElementById("kpiNoise").textContent =
     t.total_raw_findings.toLocaleString("en-US") + " -> " + t.total_prod_findings;
   document.getElementById("kpiNoiseSub").textContent =
-    "-" + t.corpus_noise_reduction_pct.toFixed(2) + "% cut | " + t.total_v28_baseline_prod_findings
-    + " + " + t.total_v29_suite29_prod_findings + " = " + t.total_prod_findings
+    "-" + t.corpus_noise_reduction_pct.toFixed(2) + "% cut | " + t.total_v29_baseline_prod_findings
+    + " + " + t.total_v30_suite30_prod_findings + " = " + t.total_prod_findings
     + " in " + t.total_prod_wall_sec.toFixed(2) + "s (" + t.throughput_loc_per_sec.toLocaleString("en-US") + " prod LOC/s)";
 
   document.getElementById("kpiRules").textContent = data.rules_count + " Rules";
   document.getElementById("kpiRulesSub").textContent =
-    data.analyzer_suites + " suites (+5 v2.9) | " + st.fixtures + "/" + st.fixtures + " self-test (100% P/R)";
+    data.analyzer_suites + " suites (+5 v3.0) | " + st.fixtures + "/" + st.fixtures + " self-test (100% P/R)";
 
   document.getElementById("kpiSealevel").textContent =
     sv.insecure_classes_caught + " / " + sv.insecure_classes_total + " (100%)";
   document.getElementById("kpiSealevelSub").textContent =
-    sv.recommended_false_positives + " / " + sv.insecure_classes_total + " recommended/ FP | 0 Token-2022 S24..29 SPL-internal FP";
+    sv.recommended_false_positives + " / " + sv.insecure_classes_total + " recommended/ FP | 0 Token-2022 S24..30 SPL-internal FP";
 
   document.getElementById("kpiTests").textContent =
     qa.cargo_tests_passed + " Rust + " + qa.ts_sdk_tests_passed + " TS";
@@ -113,12 +113,12 @@ function renderKpis(data) {
     + " SGATTEST | attest " + qa.dogfood_attest_findings + " findings";
 
   document.getElementById("footerPinMeta").textContent =
-    "Pinned v2.9.0 Benchmark SHA-256: " + data.pins.v29_benchmark_json_sha256.slice(0, 16)
+    "Pinned v3.0.0 Benchmark SHA-256: " + data.pins.v30_benchmark_json_sha256.slice(0, 16)
     + "... | @solguard/verify SHA-256: " + data.pins.solguard_verify_mjs_sha256.slice(0, 16) + "...";
 }
 
-function renderV28VsV29Chart(data) {
-  const host = document.getElementById("chartV28VsV29");
+function renderV29VsV30Chart(data) {
+  const host = document.getElementById("chartV29VsV30");
   const ct = data.corpus_totals;
   const svg = svgEl("svg", { viewBox: "0 0 540 212", width: "540", height: "212" });
   svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 212, fill: "#080d18", rx: 8 }));
@@ -126,7 +126,7 @@ function renderV28VsV29Chart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "PRODUCTION FINDINGS: v2.8 (132 RULES) VS v2.9 (" + data.rules_count + " RULES, +" + ct.total_v29_suite29_prod_findings + " SUITE 29 FP)"
+      "PRODUCTION FINDINGS: v2.9 (137 RULES) VS v3.0 (" + data.rules_count + " RULES, +" + ct.total_v30_suite30_prod_findings + " SUITE 30 FP)"
     )
   );
 
@@ -135,23 +135,23 @@ function renderV28VsV29Chart(data) {
   const maxW = 256;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const w28 = Math.max(4, Math.round((r.v28_prod_findings / maxVal) * maxW));
-    const wDelta = Math.round((r.suite29_prod_delta / maxVal) * maxW);
+    const w29 = Math.max(4, Math.round((r.v29_prod_findings / maxVal) * maxW));
+    const wDelta = Math.round((r.suite30_prod_delta / maxVal) * maxW);
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
-    svg.appendChild(svgEl("rect", { x: barX, y, width: w28, height: 14, fill: "#38bdf8", rx: 3 }));
-    if (r.suite29_prod_delta > 0) {
+    svg.appendChild(svgEl("rect", { x: barX, y, width: w29, height: 14, fill: "#38bdf8", rx: 3 }));
+    if (r.suite30_prod_delta > 0) {
       svg.appendChild(
-        svgEl("rect", { x: barX + w28 + 1, y, width: Math.max(8, wDelta), height: 14, fill: "#14f195", rx: 2 })
+        svgEl("rect", { x: barX + w29 + 1, y, width: Math.max(8, wDelta), height: 14, fill: "#14f195", rx: 2 })
       );
     }
-    const label = r.suite29_prod_delta > 0
-      ? r.v28_prod_findings + " + " + r.suite29_prod_delta + " = " + r.prod_findings
+    const label = r.suite30_prod_delta > 0
+      ? r.v29_prod_findings + " + " + r.suite30_prod_delta + " = " + r.prod_findings
       : r.prod_findings + " (+0)";
     svg.appendChild(
       svgEl(
         "text",
         {
-          x: barX + w28 + (r.suite29_prod_delta > 0 ? Math.max(8, wDelta) + 1 : 0) + 8,
+          x: barX + w29 + (r.suite30_prod_delta > 0 ? Math.max(8, wDelta) + 1 : 0) + 8,
           y: y + 11,
           fill: "#e2e8f0",
           "font-size": 11,
@@ -163,14 +163,14 @@ function renderV28VsV29Chart(data) {
   });
 
   svg.appendChild(svgEl("rect", { x: 14, y: 190, width: 10, height: 8, fill: "#38bdf8", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v2.8 Baseline (" + ct.total_v28_baseline_prod_findings + ")"));
+  svg.appendChild(svgEl("text", { x: 28, y: 198, fill: "#94a3b8", "font-size": 10 }, "v2.9 Baseline (" + ct.total_v29_baseline_prod_findings + ")"));
   svg.appendChild(svgEl("rect", { x: 144, y: 190, width: 10, height: 8, fill: "#14f195", rx: 2 }));
-  svg.appendChild(svgEl("text", { x: 158, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v2.9 Suite 29 (+" + ct.total_v29_suite29_prod_findings + ")"));
+  svg.appendChild(svgEl("text", { x: 158, y: 198, fill: "#6ee7b7", "font-size": 10 }, "v3.0 Suite 30 (+" + ct.total_v30_suite30_prod_findings + ")"));
   svg.appendChild(
     svgEl(
       "text",
       { x: 306, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 },
-      "Total: " + ct.total_v28_baseline_prod_findings + " + " + ct.total_v29_suite29_prod_findings + " = " + ct.total_prod_findings + " (" + ct.total_crashes + " crashes)"
+      "Total: " + ct.total_v29_baseline_prod_findings + " + " + ct.total_v30_suite30_prod_findings + " = " + ct.total_prod_findings + " (" + ct.total_crashes + " crashes)"
     )
   );
   host.replaceChildren(svg);
@@ -185,21 +185,21 @@ function renderFixesAndHunksChart(data) {
     svgEl(
       "text",
       { x: 14, y: 24, fill: "#94a3b8", "font-size": 10.5, "font-weight": 700 },
-      "v2.9 AUTOFIX REMEDIATION: " + ct.total_prod_sarif_fixes + " SARIF fixes[] / " + ct.total_prod_patch_hunks + " HUNKS (" + ct.total_prod_patch_files + " FILES, 6/6 PASS)"
+      "v3.0 AUTOFIX REMEDIATION: " + ct.total_prod_sarif_fixes + " SARIF fixes[] / " + ct.total_prod_patch_hunks + " HUNKS (" + ct.total_prod_patch_files + " FILES, 6/6 PASS)"
     )
   );
 
-  const maxV = Math.max(...data.repositories.map((r) => r.v29_sarif_fixes)) + 8;
+  const maxV = Math.max(...data.repositories.map((r) => r.v30_sarif_fixes)) + 8;
   const barX = 128;
   const maxW = 240;
   data.repositories.forEach((r, idx) => {
     const y = 40 + idx * 24;
-    const wFix = Math.max(6, Math.round((r.v29_sarif_fixes / maxV) * maxW));
-    const wHunk = Math.max(5, Math.round((r.v29_patch_hunks / maxV) * maxW));
+    const wFix = Math.max(6, Math.round((r.v30_sarif_fixes / maxV) * maxW));
+    const wHunk = Math.max(5, Math.round((r.v30_patch_hunks / maxV) * maxW));
     svg.appendChild(svgEl("text", { x: 14, y: y + 11, fill: "#cbd5e1", "font-size": 11 }, r.short_name));
     svg.appendChild(svgEl("rect", { x: barX, y: y - 1, width: wFix, height: 7, fill: "#a855f7", rx: 2 }));
     svg.appendChild(svgEl("rect", { x: barX, y: y + 8, width: wHunk, height: 7, fill: "#14f195", rx: 2 }));
-    const note = r.v29_sarif_fixes + " fixes / " + r.v29_patch_hunks + " hunks (" + r.v29_patch_files + "f) PASS";
+    const note = r.v30_sarif_fixes + " fixes / " + r.v30_patch_hunks + " hunks (" + r.v30_patch_files + "f) PASS";
     svg.appendChild(
       svgEl(
         "text",
@@ -217,7 +217,7 @@ function renderFixesAndHunksChart(data) {
     svgEl(
       "text",
       { x: 312, y: 198, fill: "#e2e8f0", "font-size": 10, "font-weight": 700 },
-      "6/6 PASS + Suites 19-29 5 -> 0"
+      "6/6 PASS + Suites 19-30 5 -> 0"
     )
   );
   host.replaceChildren(svg);
@@ -228,7 +228,7 @@ function renderRepoTable(data) {
   const tfoot = document.getElementById("repoBenchmarkFoot");
   const rows = [];
 
-  let sumV28 = 0;
+  let sumV29 = 0;
   let sumDelta = 0;
   let sumProd = 0;
   let sumRaw = 0;
@@ -237,13 +237,13 @@ function renderRepoTable(data) {
   let sumPatchFiles = 0;
 
   for (const r of data.repositories) {
-    sumV28 += r.v28_prod_findings;
-    sumDelta += r.suite29_prod_delta;
+    sumV29 += r.v29_prod_findings;
+    sumDelta += r.suite30_prod_delta;
     sumProd += r.prod_findings;
     sumRaw += r.raw_findings;
-    sumFixes += r.v29_sarif_fixes;
-    sumHunks += r.v29_patch_hunks;
-    sumPatchFiles += r.v29_patch_files;
+    sumFixes += r.v30_sarif_fixes;
+    sumHunks += r.v30_patch_hunks;
+    sumPatchFiles += r.v30_patch_files;
 
     const tr = document.createElement("tr");
 
@@ -264,20 +264,20 @@ function renderRepoTable(data) {
     tr.appendChild(el("td", "", cutTxt));
 
     const tdFix = document.createElement("td");
-    tdFix.appendChild(document.createTextNode(r.v29_sarif_fixes + " / " + r.v29_patch_hunks + " (" + r.v29_patch_files + "f) "));
-    tdFix.appendChild(el("span", "badge ok", r.v29_patch_dry_run_ok ? "PASS" : "FAIL"));
+    tdFix.appendChild(document.createTextNode(r.v30_sarif_fixes + " / " + r.v30_patch_hunks + " (" + r.v30_patch_files + "f) "));
+    tdFix.appendChild(el("span", "badge ok", r.v30_patch_dry_run_ok ? "PASS" : "FAIL"));
     tr.appendChild(tdFix);
 
     tr.appendChild(el("td", "", r.prod_wall_ms.toFixed(2) + " ms"));
-    tr.appendChild(el("td", "", String(r.v28_prod_findings)));
+    tr.appendChild(el("td", "", String(r.v29_prod_findings)));
 
     const tdDelta = document.createElement("td");
-    if (r.suite29_prod_delta > 0) {
-      tdDelta.appendChild(el("span", "badge suite14", "+" + r.suite29_prod_delta));
-      tdDelta.appendChild(document.createTextNode(" " + r.suite29_note));
+    if (r.suite30_prod_delta > 0) {
+      tdDelta.appendChild(el("span", "badge suite14", "+" + r.suite30_prod_delta));
+      tdDelta.appendChild(document.createTextNode(" " + r.suite30_note));
     } else {
       tdDelta.appendChild(el("span", "badge ok", "0"));
-      tdDelta.appendChild(document.createTextNode(" " + r.suite29_note));
+      tdDelta.appendChild(document.createTextNode(" " + r.suite30_note));
     }
     tr.appendChild(tdDelta);
 
@@ -293,10 +293,10 @@ function renderRepoTable(data) {
   footTr.appendChild(el("td", "", "-" + data.corpus_totals.corpus_noise_reduction_pct.toFixed(2) + "%"));
   footTr.appendChild(el("td", "", sumFixes + " / " + sumHunks + " (" + sumPatchFiles + "f, 6/6 PASS)"));
   footTr.appendChild(el("td", "", data.corpus_totals.total_prod_wall_ms.toFixed(2) + " ms"));
-  footTr.appendChild(el("td", "", String(sumV28)));
+  footTr.appendChild(el("td", "", String(sumV29)));
   const tdSum = document.createElement("td");
   tdSum.id = "repoBenchmarkSumCell";
-  tdSum.textContent = "+" + sumDelta + " (" + sumV28 + " + " + sumDelta + " = " + sumProd + ")";
+  tdSum.textContent = "+" + sumDelta + " (" + sumV29 + " + " + sumDelta + " = " + sumProd + ")";
   footTr.appendChild(tdSum);
   tfoot.replaceChildren(footTr);
 }
@@ -370,14 +370,24 @@ function renderFixturePair(hostId, vulnTitle, vulnObj, ruleTag, vulnDesc, safeTi
 
 function renderMultiFileFixtures(data) {
   renderFixturePair(
+    "suite30FixturesGrid",
+    "fixtures/v30_restaking_cctp_wsol_acl_futarchy/vulnerable_v30_vault",
+    data.v30_multi_file_fixtures.vulnerable_v30_vault,
+    "SG-V30-001..005",
+    "Detects Jito Restaking NCN slash quorum/cooldown/cap bypass, cross-chain CCTP/Hyperlane ISM domain/sender/nonce-bitmap bypass, WSOL SyncNative mint/owner/recipient/rent-floor sweep, RWA sRFC-37 Token-ACL sanctions/issuer/freshness bypass, & MetaDAO Futarchy TWAP slots/u128 margin/finalization bypass; real GNU patch -p1 cuts 5 -> 0. Patch:",
+    "fixtures/v30_restaking_cctp_wsol_acl_futarchy/safe_v30_vault",
+    data.v30_multi_file_fixtures.safe_v30_vault,
+    "Hardened EXPECTED_JITO_RESTAKING_PROGRAM + MIN_NCN_SLASH_QUORUM_BPS + !slash_epoch_settled + unbond_cooldown_epoch, EXPECTED_CCTP_MESSENGER_ID + expected_remote_domain + ism_attestation_verified + !used_crosschain_nonce_bit, spl_token::native_mint::ID + sync_native_invoked + wsol_owner.is_signer + wsol_rent_exempt_min, EXPECTED_TOKEN_ACL_PROGRAM + !account_on_sanctions_list + rwa_issuer_authority.is_signer, & EXPECTED_FUTARCHY_AUTOCRAT_ID + MIN_FUTARCHY_TWAP_SLOTS + u128 checked_add + !futarchy_proposal_finalized. SARIF:"
+  );
+  renderFixturePair(
     "suite29FixturesGrid",
     "fixtures/v29_vrf_session_dlmm_stake_crank/vulnerable_v29_vault",
     data.v29_multi_file_fixtures.vulnerable_v29_vault,
     "SG-V29-001..005",
-    "Detects On-Chain VRF callback pin/commit-reveal/replay bypass, ephemeral session-key PDA/expiry/scope/spend-cap bypass, Meteora DLMM BinArray PDA/BTreeSet dedup/active-bin/u128 bypass, native StakeAccount program/signer/lockup/commission bypass, & permissionless keeper/crank cooldown/lock/cap/solvency bypass; real GNU patch -p1 cuts 5 -> 0. Patch:",
+    "Preserved v2.9 On-Chain VRF callback pin/commit-reveal/replay bypass, ephemeral session-key PDA/expiry/scope/spend-cap bypass, Meteora DLMM BinArray PDA/BTreeSet dedup/active-bin/u128 bypass, native StakeAccount program/signer/lockup/commission bypass, & permissionless keeper/crank cooldown/lock/cap/solvency bypass; real GNU patch -p1 cuts 5 -> 0. Patch:",
     "fixtures/v29_vrf_session_dlmm_stake_crank/safe_v29_vault",
     data.v29_multi_file_fixtures.safe_v29_vault,
-    "Hardened EXPECTED_VRF_PROGRAM_ID + reveal_slot > commit_slot + vrf_status_settled + !vrf_request_consumed, expected_session_token_pda + session_signer.is_signer + current_session_ts < session_valid_until + session_allowed_program + checked_add <= max_session_cap, expected_bin_array_pda + BTreeSet seen_bin_arrays + active_bin_id bounds + u128 checked_mul, NATIVE_STAKE_PROGRAM_ID + stake_withdrawer.is_signer + lockup/custodian + MAX_VALIDATOR_COMMISSION_PCT, & current_crank_slot >= next_crank_slot + !crank_epoch_executed + MAX_CRANK_BOUNTY_LAMPORTS + MIN_PROTOCOL_SOLVENCY_FLOOR. SARIF:"
+    "Preserved hardened EXPECTED_VRF_PROGRAM_ID + reveal_slot > commit_slot + !vrf_request_consumed, expected_session_token_pda + session_valid_until + max_session_cap, BTreeSet seen_bin_arrays + active_bin_id bounds, NATIVE_STAKE_PROGRAM_ID + lockup/custodian, & !crank_epoch_executed + MIN_PROTOCOL_SOLVENCY_FLOOR. SARIF:"
   );
   renderFixturePair(
     "suite28FixturesGrid",
@@ -531,14 +541,14 @@ function renderMultiFileFixtures(data) {
   );
 }
 
-function wireV29PatchInspector(data) {
-  const select = document.getElementById("v29PatchPresetSelect");
+function wireV30PatchInspector(data) {
+  const select = document.getElementById("v30PatchPresetSelect");
   const btnDiff = document.getElementById("btnPatchModeDiff");
   const btnFixes = document.getElementById("btnPatchModeFixes");
-  const badge = document.getElementById("v29PatchMetaBadge");
-  const pre = document.getElementById("v29PatchCode");
+  const badge = document.getElementById("v30PatchMetaBadge");
+  const pre = document.getElementById("v30PatchCode");
 
-  const samples = data.v29_patch_inspector_samples;
+  const samples = data.v30_patch_inspector_samples;
   const opts = samples.map((s) => {
     const opt = el("option", "", s.title);
     opt.value = s.id;
@@ -588,7 +598,7 @@ function wireSarifDiffInspector(data) {
   const samples = data.sarif_diff_pr_gate_samples;
   const btns = [
     ["legacy_debt", btnLegacy],
-    ["suite29_regression", btnRegress],
+    ["suite30_regression", btnRegress],
     ["full_remediation", btnFixed],
   ];
 
@@ -691,7 +701,7 @@ function wireDiffLab(data) {
 
   function show(index) {
     const item = data.diff_lab[index] || data.diff_lab[0];
-    const badgeCls = item.rule.startsWith("SG-V29")
+    const badgeCls = item.rule.startsWith("SG-V30")
       ? "badge ok"
       : item.rule.startsWith("SG-V2") || item.rule.startsWith("SG-V19") || item.rule.startsWith("SG-V18") || item.rule.startsWith("SG-V17") || item.rule.startsWith("SG-V16") || item.rule.startsWith("SG-V15") || item.rule.startsWith("SG-V14")
         ? "badge suite14"
@@ -714,6 +724,7 @@ function wireRuleCatalog(data) {
   const sevSelect = document.getElementById("sevFilter");
   const searchInput = document.getElementById("ruleSearch");
   const suiteBtns = [
+    ["SUITE30", "SG-V30-", document.getElementById("btnSuite30Only"), "chip-active-v14"],
     ["SUITE29", "SG-V29-", document.getElementById("btnSuite29Only"), "chip-active-v14"],
     ["SUITE28", "SG-V28-", document.getElementById("btnSuite28Only"), "chip-active-v14"],
     ["SUITE27", "SG-V27-", document.getElementById("btnSuite27Only"), "chip-active-v14"],
@@ -778,7 +789,7 @@ function wireRuleCatalog(data) {
       if (mVer) {
         const verNum = Number(mVer[1]);
         const verTag = "v" + Math.floor(verNum / 10) + "." + (verNum % 10);
-        const cls = verNum === 29 ? "badge ok" : verNum === 13 ? "badge suite13" : "badge suite14";
+        const cls = verNum === 30 ? "badge ok" : verNum === 13 ? "badge suite13" : "badge suite14";
         tdId.appendChild(document.createTextNode(" "));
         tdId.appendChild(el("span", cls, verTag));
       }
@@ -873,6 +884,7 @@ function wireAttestationLab(data) {
 
   const filterButtons = [
     ["ALL", document.getElementById("attestFilterAll")],
+    ["v3.0", document.getElementById("attestFilterV30")],
     ["v2.9", document.getElementById("attestFilterV29")],
     ["v2.8", document.getElementById("attestFilterV28")],
     ["v2.7", document.getElementById("attestFilterV27")],
@@ -1055,19 +1067,19 @@ async function bootstrap() {
   cryptoBadge.className = "badge ok";
 
   try {
-    const resp = await fetch("./data/v29_benchmark_and_vectors.json", { cache: "no-store" });
+    const resp = await fetch("./data/v30_benchmark_and_vectors.json", { cache: "no-store" });
     if (!resp.ok) {
       throw new Error("HTTP " + resp.status + " loading telemetry JSON");
     }
     DATA = await resp.json();
 
     renderKpis(DATA);
-    renderV28VsV29Chart(DATA);
+    renderV29VsV30Chart(DATA);
     renderFixesAndHunksChart(DATA);
     renderRepoTable(DATA);
     renderSealevelMatrix(DATA);
     renderMultiFileFixtures(DATA);
-    wireV29PatchInspector(DATA);
+    wireV30PatchInspector(DATA);
     wireSarifDiffInspector(DATA);
     wireSarifLspInspector(DATA);
     wireDiffLab(DATA);
@@ -1077,7 +1089,7 @@ async function bootstrap() {
     statusText.textContent =
       "Loaded SolGuard v" + DATA.version + " telemetry (" + DATA.rules.length + " rules / " + DATA.analyzer_suites
       + " suites, " + DATA.repositories.length + " OSS repos, " + DATA.corpus_totals.total_prod_sarif_fixes
-      + " SARIF fixes / " + DATA.corpus_totals.total_prod_patch_hunks + " hunks 6/6 PASS + Suites 19-29 5 -> 0, "
+      + " SARIF fixes / " + DATA.corpus_totals.total_prod_patch_hunks + " hunks 6/6 PASS + Suites 19-30 5 -> 0, "
       + DATA.attestation_presets.length + " pinned 140B SGATTEST presets) -- 0 external calls.";
     document.body.dataset.workbenchReady = "true";
   } catch (err) {
