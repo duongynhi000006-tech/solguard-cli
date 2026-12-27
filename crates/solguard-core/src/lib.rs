@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v3.0.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v3.1.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 31 MagicBlock Ephemeral Rollup Delegation & Commit-Undelegate, Solana Actions/Blinks
+//! Gasless Paymaster Fee-Payer Spoof & Relayer Drain, CLOB Orderbook Self-Trade Wash &
+//! Post-Only Tick-Size, Token Vesting Cliff-Cancel & Linear-Stream Overdraw, and Dutch Auction
+//! Clearing-Price Floor & Sealed-Bid Reveal (`SG-V31-001..005`) (`147` Rules / `31` Suites),
 //! Suite 30 Jito Restaking / NCN Operator Slashing & Vault-Receipt Unbonding, Cross-Chain
 //! CCTP / Hyperlane ISM Domain-Replay & Nonce-Bitmap, `WSOL` `SyncNative` / Unwrap Lamport-Sweep,
 //! RWA / Stablecoin `sRFC-37` Token-ACL Freeze-List & Sanctions-Gated Redemption, and MetaDAO
-//! Futarchy Conditional-Market TWAP Settlement (`SG-V30-001..005`) (`142` Rules / `30` Suites),
+//! Futarchy Conditional-Market TWAP Settlement (`SG-V30-001..005`),
 //! Suite 29 On-Chain VRF Randomness Callback & Commit-Reveal, Ephemeral Session-Key
 //! Delegation Scope/Expiry/Spend-Cap, Meteora DLMM `BinArray` Active-Bin Alignment &
 //! Duplicate-Array Dedup, Native `StakeAccount` Authority/Lockup/Commission Cap, and
@@ -90,6 +94,7 @@ pub mod v27_t22_guards_lending_gov_clmm_pnft_analyzer;
 pub mod v28_passkey_multisig_airdrop_curve_zk_analyzer;
 pub mod v29_vrf_session_dlmm_stake_crank_analyzer;
 pub mod v30_restaking_cctp_wsol_acl_futarchy_analyzer;
+pub mod v31_ephemeral_paymaster_clob_vesting_auction_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

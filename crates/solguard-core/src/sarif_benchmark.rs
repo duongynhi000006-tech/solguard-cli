@@ -82,12 +82,18 @@ use crate::v30_restaking_cctp_wsol_acl_futarchy_analyzer::{
     analyze_v30_restaking_cctp_wsol_acl_futarchy_workspace,
     V30_RESTAKING_CCTP_WSOL_ACL_FUTARCHY_RULES,
 };
+use crate::v31_ephemeral_paymaster_clob_vesting_auction_analyzer::{
+    analyze_v31_ephemeral_paymaster_clob_vesting_auction_workspace,
+    V31_EPHEMERAL_PAYMASTER_CLOB_VESTING_AUCTION_RULES,
+};
 use crate::vault_rounding_analyzer::{analyze_vault_rounding, VAULT_ROUNDING_RULES};
 use crate::{sha256_bytes, to_hex_lower, BPS_DENOM};
 use std::collections::BTreeMap;
 
-pub const SOLGUARD_V30_TOOL_NAME: &str = "SolGuard-CLI";
-pub const SOLGUARD_V30_SEMVER: &str = "3.0.0";
+pub const SOLGUARD_V31_TOOL_NAME: &str = "SolGuard-CLI";
+pub const SOLGUARD_V31_SEMVER: &str = "3.1.0";
+pub const SOLGUARD_V30_TOOL_NAME: &str = SOLGUARD_V31_TOOL_NAME;
+pub const SOLGUARD_V30_SEMVER: &str = SOLGUARD_V31_SEMVER;
 pub const SOLGUARD_V29_TOOL_NAME: &str = SOLGUARD_V30_TOOL_NAME;
 pub const SOLGUARD_V29_SEMVER: &str = SOLGUARD_V30_SEMVER;
 pub const SOLGUARD_V28_TOOL_NAME: &str = SOLGUARD_V29_TOOL_NAME;
@@ -277,6 +283,13 @@ pub fn all_v30_rules() -> Vec<RuleDescriptor> {
     rules
 }
 
+pub fn all_v31_rules() -> Vec<RuleDescriptor> {
+    let mut rules = Vec::with_capacity(147);
+    rules.extend(all_v30_rules());
+    rules.extend_from_slice(V31_EPHEMERAL_PAYMASTER_CLOB_VESTING_AUCTION_RULES);
+    rules
+}
+
 /// Runs Suites 1..13 + Suite 15 + Suite 16 + Suite 18 single-file rules (`71` intraprocedural rules) over an already-parsed Rust/Anchor/Pinocchio file.
 pub fn analyze_parsed_single_file(parsed: &ParsedSource) -> Vec<Finding> {
     let mut findings = Vec::new();
@@ -335,6 +348,8 @@ pub fn analyze_solana_source(file_uri: &str, source: &str) -> Vec<Finding> {
     findings.extend(v29_rep.findings);
     let v30_rep = analyze_v30_restaking_cctp_wsol_acl_futarchy_workspace(&single_slice);
     findings.extend(v30_rep.findings);
+    let v31_rep = analyze_v31_ephemeral_paymaster_clob_vesting_auction_workspace(&single_slice);
+    findings.extend(v31_rep.findings);
     findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -373,16 +388,16 @@ pub fn json_escape(input: &str) -> String {
     out
 }
 
-/// Emits a deterministic, Pure-ASCII, GitHub Code Scanning compliant OASIS SARIF v2.1.0 JSON document (`142` rules).
+/// Emits a deterministic, Pure-ASCII, GitHub Code Scanning compliant OASIS SARIF v2.1.0 JSON document (`147` rules).
 pub fn render_sarif_v2_1_0(findings: &[Finding]) -> String {
-    let rules = all_v30_rules();
+    let rules = all_v31_rules();
     render_sarif_v2_1_0_with_rules(&rules, findings)
 }
 
-/// Emits a deterministic OASIS SARIF v2.1.0 JSON document (`142` rules) enriched with machine-applicable
+/// Emits a deterministic OASIS SARIF v2.1.0 JSON document (`147` rules) enriched with machine-applicable
 /// `results[].fixes[]` synthesized against `source` for `file_uri`.
 pub fn render_sarif_v2_1_0_for_source(file_uri: &str, source: &str, findings: &[Finding]) -> String {
-    let rules = all_v30_rules();
+    let rules = all_v31_rules();
     let mut sources = BTreeMap::new();
     sources.insert(file_uri.to_string(), source.to_string());
     let fixes_map = build_sarif_fixes_map(&sources, findings);
@@ -5405,6 +5420,156 @@ pub fn close_futarchy_market_v30_safe(futarchy_autocrat_program: &AccountInfo, f
 }
 ",
         },
+        // ---------------- 5 Suite 31 Vulnerable Fixtures (V135..V139) ----------------
+        CorpusFixture {
+            id: "V135_v31_magicblock_ephemeral_rollup_delegation_and_commit_bypass",
+            uri: "corpus/vulnerable/v135_v31_magicblock_er.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V31-001"],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn settle_er_commit_v31(delegation_program: &AccountInfo, delegation_pda: &AccountInfo, commit_seq: u64) -> Result<()> {
+    commit_and_undelegate_rollup_v31(delegation_program, delegation_pda, commit_seq)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "V136_v31_blinks_paymaster_gasless_fee_payer_spoof_and_relayer_drain",
+            uri: "corpus/vulnerable/v136_v31_blinks_paymaster.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V31-002"],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn sponsor_blinks_tx_v31(paymaster_sponsor: &AccountInfo, tx_fee_lamports: u64) -> Result<()> {
+    sponsor_blinks_gasless_tx(paymaster_sponsor, tx_fee_lamports)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "V137_v31_clob_orderbook_self_trade_wash_and_post_only_tick_bypass",
+            uri: "corpus/vulnerable/v137_v31_clob_orderbook.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V31-003"],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn fill_clob_match_v31(limit_price: u64, order_qty: u64) -> Result<()> {
+    match_clob_orderbook_fill(limit_price, order_qty)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "V138_v31_token_vesting_cliff_cancel_and_linear_stream_overdraw",
+            uri: "corpus/vulnerable/v138_v31_vesting_stream.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V31-004"],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn revoke_vesting_stream_v31(vesting_admin: &AccountInfo, claimable_amount: u64) -> Result<()> {
+    cancel_token_vesting_stream_v31(vesting_admin, claimable_amount)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "V139_v31_dutch_auction_clearing_price_floor_and_sealed_reveal_bypass",
+            uri: "corpus/vulnerable/v139_v31_dutch_auction.rs",
+            framework: "anchor",
+            expected_rules: &["SG-V31-005"],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn close_dutch_auction_v31(clearing_price: u64, reveal_slot: u64) -> Result<()> {
+    settle_dutch_auction_clearing_v31(clearing_price, reveal_slot)?;
+    Ok(())
+}
+",
+        },
+        // ---------------- 5 Suite 31 Clean Hardened Fixtures (C123..C127) ----------------
+        CorpusFixture {
+            id: "C123_clean_v31_magicblock_er_program_pda_seq_and_undelegate_signer",
+            uri: "corpus/clean/c123_clean_v31_magicblock_er_safe.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn settle_er_commit_v31_safe(delegation_program: &AccountInfo, delegation_pda: &AccountInfo, expected_delegation_pda: Pubkey, undelegate_authority: &AccountInfo, commit_seq: u64, mut last_committed_seq: u64) -> Result<()> {
+    require_keys_eq!(*delegation_program.key, EXPECTED_DELEGATION_PROGRAM_ID);
+    require_keys_eq!(*delegation_pda.key, expected_delegation_pda);
+    require!(commit_seq > last_committed_seq && undelegate_authority.is_signer, ErrCode::ErCommit);
+    last_committed_seq = commit_seq;
+    let _ = last_committed_seq;
+    commit_and_undelegate_rollup_v31(delegation_program, delegation_pda, commit_seq)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "C124_clean_v31_blinks_paymaster_sponsor_caps_expiry_and_nonce_lock",
+            uri: "corpus/clean/c124_clean_v31_blinks_paymaster_safe.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn sponsor_blinks_tx_v31_safe(paymaster_sponsor: &AccountInfo, expected_paymaster_sponsor: Pubkey, tx_fee_lamports: u64, compute_unit_price: u64, current_slot: u64, sponsor_expiry_slot: u64, mut sponsor_nonce_spent: bool) -> Result<()> {
+    require_keys_eq!(*paymaster_sponsor.key, expected_paymaster_sponsor);
+    require!(paymaster_sponsor.is_signer && tx_fee_lamports <= MAX_SPONSORED_FEE_LAMPORTS && compute_unit_price <= MAX_COMPUTE_UNIT_PRICE && current_slot <= sponsor_expiry_slot && !sponsor_nonce_spent, ErrCode::PaymasterGuard);
+    sponsor_nonce_spent = true;
+    let _ = sponsor_nonce_spent;
+    sponsor_blinks_gasless_tx(paymaster_sponsor, tx_fee_lamports)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "C125_clean_v31_clob_orderbook_stp_tick_post_only_and_u128_notional",
+            uri: "corpus/clean/c125_clean_v31_clob_orderbook_safe.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn fill_clob_match_v31_safe(maker_owner: Pubkey, taker_owner: Pubkey, limit_price: u64, tick_size: u64, is_post_only: bool, bid_price: u64, best_ask_price: u64, order_qty: u64) -> Result<()> {
+    require!(maker_owner != taker_owner && tick_size > 0 && limit_price % tick_size == 0 && (!is_post_only || bid_price < best_ask_price), ErrCode::ClobGuard);
+    let _order_notional = (limit_price as u128).checked_mul(order_qty as u128).ok_or(ErrCode::Overflow)?;
+    match_clob_orderbook_fill(limit_price, order_qty)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "C126_clean_v31_vesting_stream_cliff_cap_admin_cancelable_and_lock",
+            uri: "corpus/clean/c126_clean_v31_vesting_stream_safe.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn revoke_vesting_stream_v31_safe(vesting_admin: &AccountInfo, current_ts: i64, cliff_ts: i64, start_ts: i64, end_ts: i64, total_allocated: u64, withdrawn_amount: u64, claimable_amount: u64, is_cancelable: bool, mut stream_canceled: bool) -> Result<()> {
+    let remaining_stream_cap = total_allocated.checked_sub(withdrawn_amount).ok_or(ErrCode::Overflow)?;
+    require!(current_ts >= cliff_ts && end_ts > start_ts && claimable_amount <= remaining_stream_cap && vesting_admin.is_signer && is_cancelable && !stream_canceled, ErrCode::VestingCancel);
+    stream_canceled = true;
+    let _ = stream_canceled;
+    cancel_token_vesting_stream_v31(vesting_admin, claimable_amount)?;
+    Ok(())
+}
+",
+        },
+        CorpusFixture {
+            id: "C127_clean_v31_dutch_auction_floor_reveal_slot_hash_and_settle_lock",
+            uri: "corpus/clean/c127_clean_v31_dutch_auction_safe.rs",
+            framework: "anchor",
+            expected_rules: &[],
+            source: "\
+use anchor_lang::prelude::*;
+pub fn close_dutch_auction_v31_safe(clearing_price: u64, reserve_price_floor: u64, start_auction_price: u64, reveal_slot: u64, commit_end_slot: u64, committed_bid_hash: [u8; 32], expected_bid_hash: [u8; 32], mut bid_settled: bool) -> Result<()> {
+    require!(clearing_price >= reserve_price_floor && clearing_price <= start_auction_price && reveal_slot > commit_end_slot && committed_bid_hash == expected_bid_hash && !bid_settled, ErrCode::AuctionFloor);
+    bid_settled = true;
+    let _ = bid_settled;
+    settle_dutch_auction_clearing_v31(clearing_price, reveal_slot)?;
+    Ok(())
+}
+",
+        },
     ]
 }
 
@@ -5499,7 +5664,7 @@ pub fn run_corpus_benchmark() -> CorpusBenchmarkReport {
         sources_by_uri.insert(fix.uri.to_string(), fix.source.to_string());
     }
     let fixes_map = build_sarif_fixes_map(&sources_by_uri, &all_findings);
-    let sarif_str = render_sarif_v2_1_0_with_fixes(&all_v30_rules(), &all_findings, &fixes_map);
+    let sarif_str = render_sarif_v2_1_0_with_fixes(&all_v31_rules(), &all_findings, &fixes_map);
     let sarif_sha256 = to_hex_lower(&sha256_bytes(sarif_str.as_bytes()));
 
     let mut commit_buf = String::new();
@@ -5522,7 +5687,7 @@ pub fn run_corpus_benchmark() -> CorpusBenchmarkReport {
         total_fixtures: corpus.len(),
         vulnerable_fixtures,
         clean_fixtures,
-        total_rules_catalog: all_v30_rules().len(),
+        total_rules_catalog: all_v31_rules().len(),
         true_positives: tp,
         false_positives: fp,
         false_negatives: fn_cnt,
@@ -5543,7 +5708,7 @@ pub fn run_corpus_benchmark() -> CorpusBenchmarkReport {
 pub fn render_benchmark_json(report: &CorpusBenchmarkReport) -> String {
     let mut s = String::with_capacity(20_480);
     s.push_str("{\n");
-    s.push_str("  \"schema_version\": \"colosseum-eternal.solguard-v30-static-security-benchmark.v3.0.0\",\n");
+    s.push_str("  \"schema_version\": \"colosseum-eternal.solguard-v31-static-security-benchmark.v3.1.0\",\n");
     s.push_str(&format!("  \"tool_name\": \"{}\",\n", SOLGUARD_V11_TOOL_NAME));
     s.push_str(&format!("  \"tool_version\": \"{}\",\n", SOLGUARD_V11_SEMVER));
     s.push_str(&format!(
@@ -5686,7 +5851,7 @@ pub fn render_benchmark_markdown(report: &CorpusBenchmarkReport) -> String {
         SOLGUARD_V11_TOOL_NAME, SOLGUARD_V11_SEMVER
     ));
     s.push_str(&format!(
-        "- Rules Catalog: `{}` rules across `30` analyzer suites\n",
+        "- Rules Catalog: `{}` rules across `31` analyzer suites\n",
         report.total_rules_catalog
     ));
     s.push_str(&format!(
@@ -5778,15 +5943,15 @@ mod tests {
     }
 
     #[test]
-    fn test_bench_02_256_fixture_corpus_100pct_precision_recall_and_zero_clean_fp() {
+    fn test_bench_02_266_fixture_corpus_100pct_precision_recall_and_zero_clean_fp() {
         let rep = run_corpus_benchmark();
-        assert_eq!(rep.total_fixtures, 256);
-        assert_eq!(rep.vulnerable_fixtures, 134);
-        assert_eq!(rep.clean_fixtures, 122);
-        assert_eq!(rep.true_positives, 134, "evaluations: {:?}", rep.evaluations);
+        assert_eq!(rep.total_fixtures, 266);
+        assert_eq!(rep.vulnerable_fixtures, 139);
+        assert_eq!(rep.clean_fixtures, 127);
+        assert_eq!(rep.true_positives, 139, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.false_positives, 0, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.false_negatives, 0, "evaluations: {:?}", rep.evaluations);
-        assert_eq!(rep.true_negatives, 122, "evaluations: {:?}", rep.evaluations);
+        assert_eq!(rep.true_negatives, 127, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.clean_corpus_false_positives, 0);
         assert_eq!(rep.precision_bps, 10_000);
         assert_eq!(rep.recall_bps, 10_000);
@@ -5870,14 +6035,14 @@ pub fn toxic_combo(ctx: Context<MultiBug>, price_update: &PriceUpdateV2, feed_id
     }
 
     #[test]
-    fn test_bench_08_benchmark_json_has_all_256_fixtures_and_zero_false_positives() {
+    fn test_bench_08_benchmark_json_has_all_266_fixtures_and_zero_false_positives() {
         let rep = run_corpus_benchmark();
         let j = render_benchmark_json(&rep);
         assert!(j.is_ascii());
         assert!(!j.contains('\r'));
-        assert!(j.contains("\"total_fixtures\": 256"));
-        assert!(j.contains("\"vulnerable_fixtures\": 134"));
-        assert!(j.contains("\"clean_fixtures\": 122"));
+        assert!(j.contains("\"total_fixtures\": 266"));
+        assert!(j.contains("\"vulnerable_fixtures\": 139"));
+        assert!(j.contains("\"clean_fixtures\": 127"));
         assert!(j.contains("\"clean_corpus_false_positives\": 0"));
         assert!(j.contains("\"precision_bps\": 10000"));
         assert!(j.contains("\"recall_bps\": 10000"));
@@ -5936,7 +6101,7 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
     }
 
     #[test]
-    fn test_bench_11_v30_clean_corpus_122_fixtures_produce_zero_findings() {
+    fn test_bench_11_v31_clean_corpus_127_fixtures_produce_zero_findings() {
         let corpus = built_in_security_corpus();
         let clean_cnt = corpus
             .iter()
@@ -5946,22 +6111,22 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
                 assert!(res.is_empty(), "Unexpected FP on {}: {:?}", f.id, res);
             })
             .count();
-        assert_eq!(clean_cnt, 122);
+        assert_eq!(clean_cnt, 127);
     }
 
     #[test]
-    fn test_bench_12_v30_sarif_findings_count_matches_134_distinct_corpus_rules() {
+    fn test_bench_12_v31_sarif_findings_count_matches_139_distinct_corpus_rules() {
         let rep = run_corpus_benchmark();
-        assert_eq!(rep.total_findings, 134);
-        assert_eq!(rep.total_rules_catalog, 142);
+        assert_eq!(rep.total_findings, 139);
+        assert_eq!(rep.total_rules_catalog, 147);
         let mut seen: Vec<&str> = rep.all_findings.iter().map(|f| f.rule_id).collect();
         seen.sort();
         seen.dedup();
-        assert_eq!(seen.len(), 134);
+        assert_eq!(seen.len(), 139);
     }
 
     #[test]
-    fn test_bench_13_v30_benchmark_markdown_emitter_deterministic_ascii_and_complete() {
+    fn test_bench_13_v31_benchmark_markdown_emitter_deterministic_ascii_and_complete() {
         let rep = run_corpus_benchmark();
         let md1 = render_benchmark_markdown(&rep);
         let md2 = render_benchmark_markdown(&rep);
@@ -5969,9 +6134,9 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
         assert!(md1.is_ascii());
         assert!(!md1.contains('\r'));
         assert!(md1.contains("# SolGuard V11 Static Security Corpus Benchmark Report"));
-        assert!(md1.contains("`142` rules across `30` analyzer suites"));
-        assert!(md1.contains("`256` contracts (`134` vulnerable, `122` hardened clean)"));
-        assert!(md1.contains("`TP=134`, `FP=0`, `FN=0`, `TN=122`, `clean_corpus_fp=0`"));
+        assert!(md1.contains("`147` rules across `31` analyzer suites"));
+        assert!(md1.contains("`266` contracts (`139` vulnerable, `127` hardened clean)"));
+        assert!(md1.contains("`TP=139`, `FP=0`, `FN=0`, `TN=127`, `clean_corpus_fp=0`"));
         assert!(md1.contains(&rep.sarif_sha256));
         assert!(md1.contains(&rep.corpus_benchmark_sha256));
         assert!(md1.contains("V36_cross_chain_bridge_vaa_replay_unchecked"));
@@ -6006,6 +6171,8 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
         assert!(md1.contains("C117_clean_v29_keeper_crank_slot_epoch_lock_cap_and_solvency"));
         assert!(md1.contains("V130_v30_jito_restaking_ncn_slashing_and_vault_unbonding_bypass"));
         assert!(md1.contains("C122_clean_v30_metadao_futarchy_autocrat_twap_slots_margin_lock"));
+        assert!(md1.contains("V135_v31_magicblock_ephemeral_rollup_delegation_and_commit_bypass"));
+        assert!(md1.contains("C127_clean_v31_dutch_auction_floor_reveal_slot_hash_and_settle_lock"));
     }
 
     #[test]
@@ -6135,6 +6302,9 @@ pub fn v8_combo_handler(ctx: Context<V8Combo>, amount: u64) -> Result<()> {
         let v30_ids = [
             "SG-V30-001", "SG-V30-002", "SG-V30-003", "SG-V30-004", "SG-V30-005",
         ];
+        let v31_ids = [
+            "SG-V31-001", "SG-V31-002", "SG-V31-003", "SG-V31-004", "SG-V31-005",
+        ];
         let mut checked = 0usize;
         for fx in corpus.iter().filter(|f| {
             !f.expected_rules.is_empty()
@@ -6160,6 +6330,7 @@ pub fn v8_combo_handler(ctx: Context<V8Combo>, amount: u64) -> Result<()> {
                 && !v28_ids.contains(&f.expected_rules[0])
                 && !v29_ids.contains(&f.expected_rules[0])
                 && !v30_ids.contains(&f.expected_rules[0])
+                && !v31_ids.contains(&f.expected_rules[0])
         }) {
             checked += 1;
             let found = analyze_solana_source(fx.uri, fx.source);
@@ -6426,6 +6597,16 @@ pub fn set_protocol_fee(ctx: Context<A>, fee: u16) -> Result<()> {
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -6439,12 +6620,12 @@ pub fn set_protocol_fee(ctx: Context<A>, fee: u16) -> Result<()> {
     }
 
     #[test]
-    fn test_bench_21_v30_sarif_driver_metadata_and_schema_pinned() {
+    fn test_bench_21_v31_sarif_driver_metadata_and_schema_pinned() {
         let rep = run_corpus_benchmark();
         let sarif = render_sarif_v2_1_0(&rep.all_findings);
         assert!(sarif.contains("\"name\": \"SolGuard-CLI\""));
         assert!(sarif.contains("\"version\": \"2.1.0\""));
-        assert!(sarif.contains("\"semanticVersion\": \"3.0.0\""));
+        assert!(sarif.contains("\"semanticVersion\": \"3.1.0\""));
         assert_eq!(all_v13_rules().len(), 56);
         assert_eq!(all_v14_rules().len(), 62);
         assert_eq!(all_v15_rules().len(), 67);
@@ -6463,6 +6644,7 @@ pub fn set_protocol_fee(ctx: Context<A>, fee: u16) -> Result<()> {
         assert_eq!(all_v28_rules().len(), 132);
         assert_eq!(all_v29_rules().len(), 137);
         assert_eq!(all_v30_rules().len(), 142);
+        assert_eq!(all_v31_rules().len(), 147);
     }
 
     #[test]
@@ -6711,6 +6893,16 @@ pub fn redeem_vaa(ctx: Context<B>, vaa_amount: u64) -> Result<()> {
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -6724,12 +6916,12 @@ pub fn redeem_vaa(ctx: Context<B>, vaa_amount: u64) -> Result<()> {
     }
 
     #[test]
-    fn test_bench_25_v30_benchmark_json_schema_v3_0_0_and_142_rules() {
+    fn test_bench_25_v31_benchmark_json_schema_v3_1_0_and_147_rules() {
         let rep = run_corpus_benchmark();
         let j = render_benchmark_json(&rep);
-        assert!(j.contains("\"schema_version\": \"colosseum-eternal.solguard-v30-static-security-benchmark.v3.0.0\""));
-        assert!(j.contains("\"tool_version\": \"3.0.0\""));
-        assert!(j.contains("\"total_rules_catalog\": 142"));
+        assert!(j.contains("\"schema_version\": \"colosseum-eternal.solguard-v31-static-security-benchmark.v3.1.0\""));
+        assert!(j.contains("\"tool_version\": \"3.1.0\""));
+        assert!(j.contains("\"total_rules_catalog\": 147"));
         assert!(j.contains("V33_stake_reward_accrual_unscaled_precision_drain"));
         assert!(j.contains("V36_cross_chain_bridge_vaa_replay_unchecked"));
         assert!(j.contains("V41_pinocchio_borrow_mut_aliasing"));
@@ -6998,6 +7190,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -7245,6 +7447,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -7458,6 +7670,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -7652,6 +7874,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -7851,6 +8083,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -8033,6 +8275,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -8050,22 +8302,22 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
     }
 
     #[test]
-    fn test_bench_39_v30_strict_sarif_and_lsp_json_schema_parity_across_256_corpus() {
+    fn test_bench_39_v31_strict_sarif_and_lsp_json_schema_parity_across_266_corpus() {
         let rep = run_corpus_benchmark();
         let sarif = render_sarif_v2_1_0(&rep.all_findings);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&sarif, 142)
-                .expect("v3.0 SARIF must validate strictly");
-        assert_eq!(r_cnt, 142);
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&sarif, 147)
+                .expect("v3.1 SARIF must validate strictly");
+        assert_eq!(r_cnt, 147);
         assert_eq!(res_cnt, rep.all_findings.len());
 
         let lsp = crate::v15_sarif_lsp_exporter::render_lsp_diagnostics_json(
-            &all_v30_rules(),
+            &all_v31_rules(),
             &rep.all_findings,
         );
         let (_, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&lsp, 142)
-                .expect("v3.0 LSP JSON must validate strictly");
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&lsp, 147)
+                .expect("v3.1 LSP JSON must validate strictly");
         assert_eq!(diag_cnt, rep.all_findings.len());
     }
 
@@ -8243,6 +8495,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -8415,6 +8677,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -8595,6 +8867,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -8757,6 +9039,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -8927,6 +9219,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -9079,6 +9381,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -9105,13 +9417,13 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
         }
         let fixes = build_sarif_fixes_map(&sources, &rep.all_findings);
         assert!(fixes.len() >= 25, "expected >=25 corpus fixes, got {}", fixes.len());
-        let sarif = render_sarif_v2_1_0_with_fixes(&all_v30_rules(), &rep.all_findings, &fixes);
+        let sarif = render_sarif_v2_1_0_with_fixes(&all_v31_rules(), &rep.all_findings, &fixes);
         assert!(sarif.contains("\"fixes\": ["));
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&sarif, 142)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&sarif, 147)
                 .expect("corpus SARIF with fixes[] valid");
-        assert_eq!(r_cnt, 142);
-        assert_eq!(res_cnt, 134);
+        assert_eq!(r_cnt, 147);
+        assert_eq!(res_cnt, 139);
 
         let patch = crate::v18_sarif_fixes_and_patch::emit_unified_diff_patch(
             &sources,
@@ -9268,6 +9580,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -9410,6 +9732,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -9560,6 +9892,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -9692,6 +10034,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -9832,6 +10184,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -9954,6 +10316,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10084,6 +10456,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10196,6 +10578,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10316,6 +10708,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10418,6 +10820,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10528,6 +10940,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10620,6 +11042,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10720,6 +11152,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10802,6 +11244,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10892,6 +11344,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -10964,6 +11426,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11044,6 +11516,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11106,6 +11588,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11176,6 +11668,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11228,6 +11730,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11288,6 +11800,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11330,6 +11852,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11380,6 +11912,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11412,6 +11954,16 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || fx.id.starts_with("C120")
                 || fx.id.starts_with("C121")
                 || fx.id.starts_with("C122")
+                || fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
             {
                 continue;
             }
@@ -11426,6 +11978,88 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
             assert_eq!(det, exp, "Inherited v2.9 fixture {} regressed", fx.id);
         }
         assert_eq!(inherited_count, 246);
+    }
+
+    #[test]
+    fn test_bench_86_v31_all_147_rules_unique_and_31_categories() {
+        let rules = all_v31_rules();
+        assert_eq!(rules.len(), 147);
+        let mut ids: Vec<&str> = rules.iter().map(|r| r.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), 147);
+        let sarif = render_sarif_v2_1_0(&[]);
+        assert!(sarif.contains("EPHEMERAL_PAYMASTER_CLOB_VESTING_AUCTION"));
+        assert!(sarif.contains("Suite-31:Ephemeral-Paymaster-CLOB-Vesting-Auction"));
+        for r in rules {
+            assert!(sarif.contains(&format!("\"id\": \"{}\"", r.id)));
+        }
+    }
+
+    #[test]
+    fn test_bench_87_v31_suite31_zero_cross_contamination_on_all_256_inherited_v30_fixtures() {
+        let corpus = built_in_security_corpus();
+        let v31_ids = [
+            "SG-V31-001", "SG-V31-002", "SG-V31-003", "SG-V31-004", "SG-V31-005",
+        ];
+        let mut checked = 0usize;
+        for fx in corpus.iter() {
+            if fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
+            {
+                continue;
+            }
+            checked += 1;
+            let found = analyze_solana_source(fx.uri, fx.source);
+            for f in found {
+                assert!(
+                    !v31_ids.contains(&f.rule_id),
+                    "V31 cross-contamination on {}: {}",
+                    fx.id,
+                    f.rule_id
+                );
+            }
+        }
+        assert_eq!(checked, 256);
+    }
+
+    #[test]
+    fn test_bench_88_v31_preserved_256_of_256_v30_corpus_100pct_precision_recall() {
+        let corpus = built_in_security_corpus();
+        let mut inherited_count = 0usize;
+        for fx in corpus.iter() {
+            if fx.id.starts_with("V135")
+                || fx.id.starts_with("V136")
+                || fx.id.starts_with("V137")
+                || fx.id.starts_with("V138")
+                || fx.id.starts_with("V139")
+                || fx.id.starts_with("C123")
+                || fx.id.starts_with("C124")
+                || fx.id.starts_with("C125")
+                || fx.id.starts_with("C126")
+                || fx.id.starts_with("C127")
+            {
+                continue;
+            }
+            inherited_count += 1;
+            let found = analyze_solana_source(fx.uri, fx.source);
+            let mut det: Vec<String> = found.iter().map(|f| f.rule_id.to_string()).collect();
+            det.sort();
+            det.dedup();
+            let mut exp: Vec<String> = fx.expected_rules.iter().map(|s| s.to_string()).collect();
+            exp.sort();
+            exp.dedup();
+            assert_eq!(det, exp, "Inherited v3.0 fixture {} regressed", fx.id);
+        }
+        assert_eq!(inherited_count, 256);
     }
 }
 

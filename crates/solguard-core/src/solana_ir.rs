@@ -86,6 +86,7 @@ pub enum AnalyzerCategory {
     PasskeyMultisigAirdropCurveZk,
     VrfSessionDlmmStakeCrank,
     RestakingCctpWsolAclFutarchy,
+    EphemeralPaymasterClobVestingAuction,
 }
 
 impl AnalyzerCategory {
@@ -121,6 +122,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::PasskeyMultisigAirdropCurveZk => "PASSKEY_MULTISIG_AIRDROP_CURVE_ZK",
             AnalyzerCategory::VrfSessionDlmmStakeCrank => "VRF_SESSION_DLMM_STAKE_CRANK",
             AnalyzerCategory::RestakingCctpWsolAclFutarchy => "RESTAKING_CCTP_WSOL_ACL_FUTARCHY",
+            AnalyzerCategory::EphemeralPaymasterClobVestingAuction => "EPHEMERAL_PAYMASTER_CLOB_VESTING_AUCTION",
         }
     }
 }

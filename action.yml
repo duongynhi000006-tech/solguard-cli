@@ -1,5 +1,5 @@
-name: "SolGuard CLI v3.0.0 -- Solana Static Security Scanner, Suite 30 Restaking/CCTP/WSOL/Token-ACL/Futarchy + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (142 rules across 30 suites incl. Suite 30 Jito Restaking / NCN Slashing & Vault Unbonding, Cross-Chain CCTP / Hyperlane ISM Domain-Replay & Nonce-Bitmap, WSOL SyncNative / Unwrap Lamport-Sweep, RWA sRFC-37 Token-ACL Freeze-List & Sanctions-Gated Redemption & MetaDAO Futarchy Conditional-Market TWAP Settlement, Suite 29 On-Chain VRF/Session-Key/Meteora DLMM/Native Stake/Keeper Crank, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suites 1..27; Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v3.1.0 -- Solana Static Security Scanner, Suite 31 Ephemeral Rollup/Paymaster/CLOB/Vesting/Dutch Auction + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (147 rules across 31 suites incl. Suite 31 MagicBlock Ephemeral Rollup Delegation & Commit-Undelegate, Solana Actions/Blinks Gasless Paymaster Fee-Payer Spoof & Relayer Drain, CLOB Orderbook Self-Trade Wash & Post-Only Tick-Size, Token Vesting Cliff-Cancel & Linear-Stream Overdraw, and Dutch Auction Clearing-Price Floor & Sealed-Bid Reveal, Suite 30 Jito Restaking/CCTP/WSOL/Token-ACL/Futarchy, Suite 29 On-Chain VRF/Session-Key/Meteora DLMM/Native Stake/Keeper Crank, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suites 1..27; Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v30-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v31-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v3.0.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v3.1.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -97,10 +97,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v30-cli \
+          --bin solguard-v31-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v30-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v31-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -180,6 +180,16 @@ runs:
           local norm lower
           if [ -z "${val}" ]; then
             echo "ERROR: empty ${label}" >&2
+            exit 2
+          fi
+          case "${val}" in
+            [[:space:]]*|*[[:space:]])
+              echo "ERROR: leading or trailing whitespace rejected in ${label}" >&2
+              exit 2
+              ;;
+          esac
+          if LC_ALL=C printf '%s' "${val}" | grep -q '[^ -~]'; then
+            echo "ERROR: non-ASCII or control character rejected in ${label}" >&2
             exit 2
           fi
           norm="$(normalize_leading_slashes "${val}")"
@@ -271,7 +281,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v30-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v31-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 

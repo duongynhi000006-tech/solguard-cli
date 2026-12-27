@@ -2393,6 +2393,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V31-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*delegation_program.key, EXPECTED_DELEGATION_PROGRAM_ID);\n{}    require_keys_eq!(*delegation_pda.key, expected_delegation_pda);\n{}    require!(commit_seq > last_committed_seq && undelegate_authority.is_signer, ProgramError::InvalidAccountData);\n{}    last_committed_seq = commit_seq;",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*delegation_program.key, EXPECTED_DELEGATION_PROGRAM_ID);\n{}require_keys_eq!(*delegation_pda.key, expected_delegation_pda);\n{}require!(commit_seq > last_committed_seq && undelegate_authority.is_signer, ProgramError::InvalidAccountData);\n{}last_committed_seq = commit_seq;\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_DELEGATION_PROGRAM_ID` and `expected_delegation_pda`, enforce monotonic `commit_seq > last_committed_seq`, and require `undelegate_authority.is_signer` in `{}` (SG-V31-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V31-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*paymaster_sponsor.key, expected_paymaster_sponsor);\n{}    require!(paymaster_sponsor.is_signer && tx_fee_lamports <= MAX_SPONSORED_FEE_LAMPORTS && compute_unit_price <= MAX_COMPUTE_UNIT_PRICE && current_slot <= sponsor_expiry_slot && !sponsor_nonce_spent, ProgramError::MissingRequiredSignature);\n{}    sponsor_nonce_spent = true;",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*paymaster_sponsor.key, expected_paymaster_sponsor);\n{}require!(paymaster_sponsor.is_signer && tx_fee_lamports <= MAX_SPONSORED_FEE_LAMPORTS && compute_unit_price <= MAX_COMPUTE_UNIT_PRICE && current_slot <= sponsor_expiry_slot && !sponsor_nonce_spent, ProgramError::MissingRequiredSignature);\n{}sponsor_nonce_spent = true;\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin signed `expected_paymaster_sponsor`, bound `tx_fee_lamports` and `compute_unit_price`, check `sponsor_expiry_slot`, and lock `sponsor_nonce_spent = true` in `{}` (SG-V31-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V31-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(maker_owner != taker_owner && tick_size > 0 && limit_price % tick_size == 0 && (!is_post_only || bid_price < best_ask_price), ProgramError::InvalidArgument);\n{}    let _order_notional = (limit_price as u128).checked_mul(order_qty as u128).ok_or(ProgramError::ArithmeticOverflow)?;",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(maker_owner != taker_owner && tick_size > 0 && limit_price % tick_size == 0 && (!is_post_only || bid_price < best_ask_price), ProgramError::InvalidArgument);\n{}let _order_notional = (limit_price as u128).checked_mul(order_qty as u128).ok_or(ProgramError::ArithmeticOverflow)?;\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `maker_owner != taker_owner` STP, `limit_price % tick_size == 0`, post-only non-crossing (`bid_price < best_ask_price`), and `u128` `checked_mul` notional in `{}` (SG-V31-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V31-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    let remaining_stream_cap = total_allocated.checked_sub(withdrawn_amount).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(current_ts >= cliff_ts && end_ts > start_ts && claimable_amount <= remaining_stream_cap && vesting_admin.is_signer && is_cancelable && !stream_canceled, ProgramError::InvalidAccountData);\n{}    stream_canceled = true;",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}let remaining_stream_cap = total_allocated.checked_sub(withdrawn_amount).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(current_ts >= cliff_ts && end_ts > start_ts && claimable_amount <= remaining_stream_cap && vesting_admin.is_signer && is_cancelable && !stream_canceled, ProgramError::InvalidAccountData);\n{}stream_canceled = true;\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `current_ts >= cliff_ts && end_ts > start_ts`, `total_allocated.checked_sub(withdrawn_amount)` cap, `vesting_admin.is_signer && is_cancelable`, and `stream_canceled = true` in `{}` (SG-V31-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V31-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(clearing_price >= reserve_price_floor && clearing_price <= start_auction_price && reveal_slot > commit_end_slot && committed_bid_hash == expected_bid_hash && !bid_settled, ProgramError::InvalidAccountData);\n{}    bid_settled = true;",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(clearing_price >= reserve_price_floor && clearing_price <= start_auction_price && reveal_slot > commit_end_slot && committed_bid_hash == expected_bid_hash && !bid_settled, ProgramError::InvalidAccountData);\n{}bid_settled = true;\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Clamp `clearing_price >= reserve_price_floor && clearing_price <= start_auction_price`, verify `reveal_slot > commit_end_slot` and `committed_bid_hash == expected_bid_hash`, and lock `bid_settled = true` in `{}` (SG-V31-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -3645,6 +3770,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V30-005",
                 "programs/v30/src/futarchy.rs",
                 "use anchor_lang::prelude::*;\npub fn close_futarchy_market(futarchy_autocrat_program: &AccountInfo, pass_twap_u128: u128, fail_twap_u128: u128) -> Result<()> {\n    finalize_futarchy_proposal_v30(futarchy_autocrat_program, pass_twap_u128, fail_twap_u128)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v31_fix_22_all_five_suite31_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V31-001",
+                "programs/v31/src/er_delegation.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_er_commit(delegation_program: &AccountInfo, delegation_pda: &AccountInfo, commit_seq: u64) -> Result<()> {\n    commit_and_undelegate_rollup_v31(delegation_program, delegation_pda, commit_seq)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V31-002",
+                "programs/v31/src/paymaster.rs",
+                "use anchor_lang::prelude::*;\npub fn sponsor_blinks_tx(paymaster_sponsor: &AccountInfo, tx_fee_lamports: u64) -> Result<()> {\n    sponsor_blinks_gasless_tx(paymaster_sponsor, tx_fee_lamports)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V31-003",
+                "programs/v31/src/clob.rs",
+                "use anchor_lang::prelude::*;\npub fn fill_clob_match(limit_price: u64, order_qty: u64) -> Result<()> {\n    match_clob_orderbook_fill(limit_price, order_qty)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V31-004",
+                "programs/v31/src/vesting_stream.rs",
+                "use anchor_lang::prelude::*;\npub fn revoke_vesting_stream(vesting_admin: &AccountInfo, claimable_amount: u64) -> Result<()> {\n    cancel_token_vesting_stream_v31(vesting_admin, claimable_amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V31-005",
+                "programs/v31/src/dutch_auction.rs",
+                "use anchor_lang::prelude::*;\npub fn close_dutch_auction(clearing_price: u64, reveal_slot: u64) -> Result<()> {\n    settle_dutch_auction_clearing_v31(clearing_price, reveal_slot)?;\n    Ok(())\n}\n",
             ),
         ];
 
