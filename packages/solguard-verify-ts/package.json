@@ -1,6 +1,6 @@
 {
   "name": "@solguard/verify",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Zero-dependency TypeScript/ESM verifier for SolGuard CLI 140-byte on-chain SGATTEST Solana SBF scan attestations and OASIS SARIF v2.1.0 digests",
   "type": "module",
   "license": "Apache-2.0",

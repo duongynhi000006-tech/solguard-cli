@@ -2893,6 +2893,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V35-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*jito_tip_router_program.key, EXPECTED_JITO_TIP_ROUTER_PROGRAM_ID);\n{}    let ballot_stake_weight_u128 = u128::from(operator_votes).checked_mul(u128::from(operator_stake_weight)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let consensus_quorum_weight_u128 = u128::from(total_ncn_stake_weight).checked_mul(6_667).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}    require!(ballot_stake_weight_u128 >= consensus_quorum_weight_u128 && ballot_epoch == current_ncn_epoch, ProgramError::InvalidAccountData);\n{}    require!(merkle_proof_valid && ncn_tip_fee_bps <= MAX_NCN_TIP_FEE_BPS && tip_claim_amount > 0 && tip_router_operator.is_signer && !tip_claim_settled, ProgramError::MissingRequiredSignature);\n{}    tip_claim_settled = true;",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*jito_tip_router_program.key, EXPECTED_JITO_TIP_ROUTER_PROGRAM_ID);\n{}let ballot_stake_weight_u128 = u128::from(operator_votes).checked_mul(u128::from(operator_stake_weight)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let consensus_quorum_weight_u128 = u128::from(total_ncn_stake_weight).checked_mul(6_667).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}require!(ballot_stake_weight_u128 >= consensus_quorum_weight_u128 && ballot_epoch == current_ncn_epoch, ProgramError::InvalidAccountData);\n{}require!(merkle_proof_valid && ncn_tip_fee_bps <= MAX_NCN_TIP_FEE_BPS && tip_claim_amount > 0 && tip_router_operator.is_signer && !tip_claim_settled, ProgramError::MissingRequiredSignature);\n{}tip_claim_settled = true;\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_JITO_TIP_ROUTER_PROGRAM_ID`, verify checked `u128` quorum (`ballot_stake_weight_u128 >= consensus_quorum_weight_u128 && ballot_epoch == current_ncn_epoch`), enforce `merkle_proof_valid`, fee cap & `tip_claim_amount > 0`, and lock `tip_claim_settled = true` under signed `tip_router_operator` in `{}` (SG-V35-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V35-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*jup_perps_program.key, EXPECTED_JUP_PERPS_PROGRAM_ID);\n{}    require!(oracle_spread_bps <= MAX_JUP_ORACLE_SPREAD_BPS && current_jup_ts - oracle_publish_ts <= MAX_JUP_ORACLE_AGE_SECS && custody_aum_usd >= min_jlp_aum_usd, ProgramError::InvalidAccountData);\n{}    let position_notional_u128 = u128::from(collateral_usd).checked_mul(u128::from(leverage_x)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let max_leverage_notional_u128 = u128::from(collateral_usd).checked_mul(u128::from(max_leverage_x)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(position_notional_u128 <= max_leverage_notional_u128 && jup_perps_owner.is_signer && jlp_amount_out >= min_jlp_amount_out && !jup_pool_frozen, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*jup_perps_program.key, EXPECTED_JUP_PERPS_PROGRAM_ID);\n{}require!(oracle_spread_bps <= MAX_JUP_ORACLE_SPREAD_BPS && current_jup_ts - oracle_publish_ts <= MAX_JUP_ORACLE_AGE_SECS && custody_aum_usd >= min_jlp_aum_usd, ProgramError::InvalidAccountData);\n{}let position_notional_u128 = u128::from(collateral_usd).checked_mul(u128::from(leverage_x)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let max_leverage_notional_u128 = u128::from(collateral_usd).checked_mul(u128::from(max_leverage_x)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(position_notional_u128 <= max_leverage_notional_u128 && jup_perps_owner.is_signer && jlp_amount_out >= min_jlp_amount_out && !jup_pool_frozen, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_JUP_PERPS_PROGRAM_ID`, enforce oracle spread/staleness/AUM floor, verify checked `u128` `position_notional_u128 <= max_leverage_notional_u128`, and check signed `jup_perps_owner`, `min_jlp_amount_out` & `!jup_pool_frozen` in `{}` (SG-V35-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V35-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*wormhole_ntt_program.key, EXPECTED_WORMHOLE_NTT_PROGRAM_ID);\n{}    require!(valid_transceiver_attestations >= ntt_quorum_threshold && ntt_quorum_threshold > 0 && source_chain_id == expected_ntt_peer_chain, ProgramError::InvalidAccountData);\n{}    let _ntt_scaled_u128 = u128::from(inbound_transfer_amount).checked_mul(u128::from(rate_scale_factor.max(1))).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(inbound_transfer_amount <= inbound_rate_capacity && !ntt_manager_paused && ntt_relayer_payer.is_signer && !ntt_digest_executed, ProgramError::MissingRequiredSignature);\n{}    ntt_digest_executed = true;",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*wormhole_ntt_program.key, EXPECTED_WORMHOLE_NTT_PROGRAM_ID);\n{}require!(valid_transceiver_attestations >= ntt_quorum_threshold && ntt_quorum_threshold > 0 && source_chain_id == expected_ntt_peer_chain, ProgramError::InvalidAccountData);\n{}let _ntt_scaled_u128 = u128::from(inbound_transfer_amount).checked_mul(u128::from(rate_scale_factor.max(1))).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(inbound_transfer_amount <= inbound_rate_capacity && !ntt_manager_paused && ntt_relayer_payer.is_signer && !ntt_digest_executed, ProgramError::MissingRequiredSignature);\n{}ntt_digest_executed = true;\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_WORMHOLE_NTT_PROGRAM_ID`, enforce transceiver quorum & peer-chain binding, verify checked `u128` inbound rate capacity & `!ntt_manager_paused`, and lock `ntt_digest_executed = true` under signed `ntt_relayer_payer` in `{}` (SG-V35-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V35-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*pump_amm_program.key, EXPECTED_PUMP_AMM_PROGRAM_ID);\n{}    let pump_k_before_u128 = u128::from(pump_base_before).checked_mul(u128::from(pump_quote_before)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let pump_k_after_u128 = u128::from(pump_base_after).checked_mul(u128::from(pump_quote_after)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(pump_k_after_u128 >= pump_k_before_u128 && coin_creator_fee_bps <= MAX_PUMP_CREATOR_FEE_BPS && migration_lp_burned, ProgramError::InvalidAccountData);\n{}    require!(min_pump_quote_out > 0 && pump_quote_out >= min_pump_quote_out && pump_pool_authority.is_signer && pump_canonical_pool_pda == expected_pump_pool_pda && !pump_pool_disabled, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*pump_amm_program.key, EXPECTED_PUMP_AMM_PROGRAM_ID);\n{}let pump_k_before_u128 = u128::from(pump_base_before).checked_mul(u128::from(pump_quote_before)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let pump_k_after_u128 = u128::from(pump_base_after).checked_mul(u128::from(pump_quote_after)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(pump_k_after_u128 >= pump_k_before_u128 && coin_creator_fee_bps <= MAX_PUMP_CREATOR_FEE_BPS && migration_lp_burned, ProgramError::InvalidAccountData);\n{}require!(min_pump_quote_out > 0 && pump_quote_out >= min_pump_quote_out && pump_pool_authority.is_signer && pump_canonical_pool_pda == expected_pump_pool_pda && !pump_pool_disabled, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_PUMP_AMM_PROGRAM_ID`, verify checked `u128` constant-product `pump_k_after_u128 >= pump_k_before_u128`, enforce creator-fee cap, LP burn & slippage bounds, and verify signed `pump_pool_authority` & canonical pool PDA in `{}` (SG-V35-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V35-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*drift_vault_program.key, EXPECTED_DRIFT_VAULT_PROGRAM_ID);\n{}    require!(current_drift_ts >= withdraw_requested_ts + DRIFT_IF_COOLDOWN_SECS && spot_market_deficit_u128 == 0 && vault_profit_share_bps <= MAX_DRIFT_PROFIT_SHARE_BPS, ProgramError::InvalidAccountData);\n{}    let redeemed_assets_u128 = u128::from(withdraw_shares).checked_mul(u128::from(vault_equity_per_share)).ok_or(ProgramError::ArithmeticOverflow)? / 1_000_000;\n{}    require!(redeemed_assets_u128 <= vault_free_equity_u128 && drift_depositor_authority.is_signer && !withdraw_request_settled, ProgramError::InsufficientFunds);\n{}    withdraw_request_settled = true;",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*drift_vault_program.key, EXPECTED_DRIFT_VAULT_PROGRAM_ID);\n{}require!(current_drift_ts >= withdraw_requested_ts + DRIFT_IF_COOLDOWN_SECS && spot_market_deficit_u128 == 0 && vault_profit_share_bps <= MAX_DRIFT_PROFIT_SHARE_BPS, ProgramError::InvalidAccountData);\n{}let redeemed_assets_u128 = u128::from(withdraw_shares).checked_mul(u128::from(vault_equity_per_share)).ok_or(ProgramError::ArithmeticOverflow)? / 1_000_000;\n{}require!(redeemed_assets_u128 <= vault_free_equity_u128 && drift_depositor_authority.is_signer && !withdraw_request_settled, ProgramError::InsufficientFunds);\n{}withdraw_request_settled = true;\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_DRIFT_VAULT_PROGRAM_ID`, enforce cooldown window, `spot_market_deficit_u128 == 0` & profit-share cap, verify checked `u128` `redeemed_assets_u128 <= vault_free_equity_u128`, and lock `withdraw_request_settled = true` under signed `drift_depositor_authority` in `{}` (SG-V35-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -4333,6 +4458,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V34-005",
                 "programs/v34/src/fragmetric.rs",
                 "use anchor_lang::prelude::*;\npub fn mint_frag(deposit_lamports: u64, receipt_shares_minted: u64) -> Result<()> {\n    mint_fragmetric_restake_receipt_v34(deposit_lamports, receipt_shares_minted)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v35_fix_26_all_five_suite35_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V35-001",
+                "programs/v35/src/jito_tip_router.rs",
+                "use anchor_lang::prelude::*;\npub fn claim_jito(tip_claim_amount: u64, ballot_epoch: u64) -> Result<()> {\n    claim_jito_tip_router_merkle_v35(tip_claim_amount, ballot_epoch)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V35-002",
+                "programs/v35/src/jup_perps.rs",
+                "use anchor_lang::prelude::*;\npub fn open_jup(collateral_usd: u64, leverage_x: u64) -> Result<()> {\n    open_jup_perps_position_v35(collateral_usd, leverage_x)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V35-003",
+                "programs/v35/src/wormhole_ntt.rs",
+                "use anchor_lang::prelude::*;\npub fn release_ntt(inbound_transfer_amount: u64, source_chain_id: u16) -> Result<()> {\n    release_wormhole_ntt_inbound_v35(inbound_transfer_amount, source_chain_id)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V35-004",
+                "programs/v35/src/pump_amm.rs",
+                "use anchor_lang::prelude::*;\npub fn swap_pump(base_in: u64, min_pump_quote_out: u64) -> Result<()> {\n    swap_pump_amm_sell_v35(base_in, min_pump_quote_out)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V35-005",
+                "programs/v35/src/drift_vault.rs",
+                "use anchor_lang::prelude::*;\npub fn withdraw_drift(withdraw_shares: u64) -> Result<()> {\n    remove_drift_vault_if_stake_v35(withdraw_shares)?;\n    Ok(())\n}\n",
             ),
         ];
 

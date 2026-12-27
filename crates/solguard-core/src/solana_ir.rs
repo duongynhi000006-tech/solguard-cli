@@ -90,6 +90,7 @@ pub enum AnalyzerCategory {
     SanctumMplCorePerpGroupLoaderV4,
     SurgeKvaultDcaDlnEmode,
     RaydiumCpmmMeteoraDbcMarginfiPhoenixFragmetric,
+    JitoTipJupPerpsWormholeNttPumpAmmDriftVault,
 }
 
 impl AnalyzerCategory {
@@ -129,6 +130,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::SanctumMplCorePerpGroupLoaderV4 => "SANCTUM_MPLCORE_PERP_GROUP_LOADERV4",
             AnalyzerCategory::SurgeKvaultDcaDlnEmode => "SURGE_KVAULT_DCA_DLN_EMODE",
             AnalyzerCategory::RaydiumCpmmMeteoraDbcMarginfiPhoenixFragmetric => "RAYDIUM_CPMM_METEORA_DBC_MARGINFI_PHOENIX_FRAGMETRIC",
+            AnalyzerCategory::JitoTipJupPerpsWormholeNttPumpAmmDriftVault => "JITO_TIP_JUP_PERPS_WORMHOLE_NTT_PUMP_AMM_DRIFT_VAULT",
         }
     }
 }

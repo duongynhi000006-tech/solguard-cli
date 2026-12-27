@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v3.4.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v3.5.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 35 Jito TipRouter NCN Ballot Quorum/Merkle/Fee, Jupiter Perps JLP Custody Oracle
+//! Spread/AUM/Leverage, Wormhole NTT Transceiver Quorum/Inbound Rate-Limit/Replay, PumpAmm
+//! Pool Migration Constant-Product/LP-Burn/Creator-Fee, and Drift Vault / Insurance Fund
+//! Cooldown/Equity-Share/Deficit (`SG-V35-001..005`) (`167` Rules / `35` Suites!),
 //! Suite 34 Raydium CPMM Swap Constant-Product/Observation, Meteora DBC Q64.64 Sqrt-Price &
 //! Graduation Migration, Marginfi v2 Bank Weights/Isolated Tier/Health, Phoenix CLOB Maker Seat &
 //! Tick-Lot/STP, and Fragmetric Liquid Restake Receipt Pricing/Withdrawal Queue/NCN Slash
@@ -110,6 +114,7 @@ pub mod v31_ephemeral_paymaster_clob_vesting_auction_analyzer;
 pub mod v32_sanctum_mplcore_perp_group_loaderv4_analyzer;
 pub mod v33_surge_kvault_dca_dln_emode_analyzer;
 pub mod v34_raydiumcpmm_meteoradbc_marginfi_phoenix_fragmetric_analyzer;
+pub mod v35_jitotip_jupperps_wormholentt_pumpamm_driftvault_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 
