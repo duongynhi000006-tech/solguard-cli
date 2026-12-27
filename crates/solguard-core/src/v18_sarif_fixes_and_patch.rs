@@ -2518,6 +2518,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V32-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*sol_value_calculator.key, EXPECTED_SOL_VALUE_CALCULATOR_ID);\n{}    require_keys_eq!(*lst_pool_state.key, expected_lst_pool_state);\n{}    require!(lst_epoch_updated == current_epoch && sol_per_lst_bps >= MIN_SOL_PER_LST_BPS && sol_per_lst_bps <= MAX_SOL_PER_LST_BPS, ProgramError::InvalidAccountData);\n{}    let _sanctum_sol_floor: u128 = u128::from(lst_amount).checked_mul(u128::from(sol_per_lst_bps)).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*sol_value_calculator.key, EXPECTED_SOL_VALUE_CALCULATOR_ID);\n{}require_keys_eq!(*lst_pool_state.key, expected_lst_pool_state);\n{}require!(lst_epoch_updated == current_epoch && sol_per_lst_bps >= MIN_SOL_PER_LST_BPS && sol_per_lst_bps <= MAX_SOL_PER_LST_BPS, ProgramError::InvalidAccountData);\n{}let _sanctum_sol_floor: u128 = u128::from(lst_amount).checked_mul(u128::from(sol_per_lst_bps)).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_SOL_VALUE_CALCULATOR_ID` and `expected_lst_pool_state`, verify `lst_epoch_updated == current_epoch`, bound `sol_per_lst_bps`, and compute `u128` `checked_mul` floor in `{}` (SG-V32-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V32-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*mpl_core_program.key, EXPECTED_MPL_CORE_PROGRAM_ID);\n{}    require_keys_eq!(*core_collection.key, expected_collection_pda);\n{}    require!(asset_owner.is_signer && update_authority.is_signer && !is_permanent_freeze_or_burn_delegate, ProgramError::MissingRequiredSignature);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*mpl_core_program.key, EXPECTED_MPL_CORE_PROGRAM_ID);\n{}require_keys_eq!(*core_collection.key, expected_collection_pda);\n{}require!(asset_owner.is_signer && update_authority.is_signer && !is_permanent_freeze_or_burn_delegate, ProgramError::MissingRequiredSignature);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_MPL_CORE_PROGRAM_ID` and `expected_collection_pda`, require `asset_owner.is_signer && update_authority.is_signer`, and block unauthorized permanent freeze/burn delegates in `{}` (SG-V32-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V32-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(drawdown_amount <= max_epoch_insurance_drawdown && insurance_fund_balance >= MIN_INSURANCE_RESERVE_FLOOR && adl_rank_score >= min_adl_trigger_score && !deficit_settled, ProgramError::InvalidAccountData);\n{}    deficit_settled = true;",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(drawdown_amount <= max_epoch_insurance_drawdown && insurance_fund_balance >= MIN_INSURANCE_RESERVE_FLOOR && adl_rank_score >= min_adl_trigger_score && !deficit_settled, ProgramError::InvalidAccountData);\n{}deficit_settled = true;\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `drawdown_amount <= max_epoch_insurance_drawdown`, `insurance_fund_balance >= MIN_INSURANCE_RESERVE_FLOOR`, `adl_rank_score >= min_adl_trigger_score`, and single-settlement `deficit_settled = true` in `{}` (SG-V32-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V32-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*metadata_address.key, EXPECTED_TOKEN_METADATA_PROGRAM);\n{}    require!(expected_group_update_authority.is_signer && member_mint != group_mint && group_size.checked_add(1).ok_or(ProgramError::ArithmeticOverflow)? <= max_group_size, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*metadata_address.key, EXPECTED_TOKEN_METADATA_PROGRAM);\n{}require!(expected_group_update_authority.is_signer && member_mint != group_mint && group_size.checked_add(1).ok_or(ProgramError::ArithmeticOverflow)? <= max_group_size, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `metadata_address` to `EXPECTED_TOKEN_METADATA_PROGRAM`, require `expected_group_update_authority.is_signer`, forbid self-parenting (`member_mint != group_mint`), and check `group_size.checked_add(1)? <= max_group_size` in `{}` (SG-V32-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V32-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*loader_v4_program.key, EXPECTED_LOADER_V4_PROGRAM_ID);\n{}    require!(program_authority.is_signer && current_slot >= upgrade_timelock_eta_slot && loader_status != FINALIZED && buffer_hash == expected_elf_sha256 && close_recipient == expected_treasury_pda, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*loader_v4_program.key, EXPECTED_LOADER_V4_PROGRAM_ID);\n{}require!(program_authority.is_signer && current_slot >= upgrade_timelock_eta_slot && loader_status != FINALIZED && buffer_hash == expected_elf_sha256 && close_recipient == expected_treasury_pda, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_LOADER_V4_PROGRAM_ID`, require `program_authority.is_signer`, enforce upgrade timelock & `!= FINALIZED`, verify `buffer_hash == expected_elf_sha256`, and pin `close_recipient == expected_treasury_pda` in `{}` (SG-V32-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -3817,6 +3942,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V31-005",
                 "programs/v31/src/dutch_auction.rs",
                 "use anchor_lang::prelude::*;\npub fn close_dutch_auction(clearing_price: u64, reveal_slot: u64) -> Result<()> {\n    settle_dutch_auction_clearing_v31(clearing_price, reveal_slot)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v32_fix_23_all_five_suite32_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V32-001",
+                "programs/v32/src/sanctum.rs",
+                "use anchor_lang::prelude::*;\npub fn price_sanctum(lst_amount: u64, sol_per_lst_bps: u64) -> Result<()> {\n    lst_to_sol_via_sanctum_v32(lst_amount, sol_per_lst_bps)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V32-002",
+                "programs/v32/src/mpl_core.rs",
+                "use anchor_lang::prelude::*;\npub fn attach_core_plugin(core_asset: &AccountInfo, plugin_kind: u8) -> Result<()> {\n    add_mpl_core_plugin_v32(core_asset, plugin_kind)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V32-003",
+                "programs/v32/src/perp_adl.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_perp_deficit(drawdown_amount: u64) -> Result<()> {\n    drawdown_perp_insurance_fund_v32(drawdown_amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V32-004",
+                "programs/v32/src/t22_group.rs",
+                "use anchor_lang::prelude::*;\npub fn enroll_group_member(group_mint: Pubkey, member_mint: Pubkey) -> Result<()> {\n    add_token2022_group_member_v32(group_mint, member_mint)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V32-005",
+                "programs/v32/src/loader_v4.rs",
+                "use anchor_lang::prelude::*;\npub fn execute_v4_upgrade(upgrade_buffer: &AccountInfo, close_recipient: Pubkey) -> Result<()> {\n    deploy_loader_v4_program_upgrade_v32(upgrade_buffer, close_recipient)?;\n    Ok(())\n}\n",
             ),
         ];
 

@@ -87,6 +87,7 @@ pub enum AnalyzerCategory {
     VrfSessionDlmmStakeCrank,
     RestakingCctpWsolAclFutarchy,
     EphemeralPaymasterClobVestingAuction,
+    SanctumMplCorePerpGroupLoaderV4,
 }
 
 impl AnalyzerCategory {
@@ -123,6 +124,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::VrfSessionDlmmStakeCrank => "VRF_SESSION_DLMM_STAKE_CRANK",
             AnalyzerCategory::RestakingCctpWsolAclFutarchy => "RESTAKING_CCTP_WSOL_ACL_FUTARCHY",
             AnalyzerCategory::EphemeralPaymasterClobVestingAuction => "EPHEMERAL_PAYMASTER_CLOB_VESTING_AUCTION",
+            AnalyzerCategory::SanctumMplCorePerpGroupLoaderV4 => "SANCTUM_MPLCORE_PERP_GROUP_LOADERV4",
         }
     }
 }

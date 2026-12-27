@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v3.1.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v3.2.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 32 Sanctum LST SOL-Value-Calculator & Depeg Pricing, Metaplex Core Plugin Authority &
+//! Permanent Freeze/Burn Delegate, Perp Insurance Fund Drawdown Cap & ADL Socialized Loss,
+//! Token-2022 Group Member Cap & Metadata Pointer Authority, and Loader-v4 Program Authority
+//! Upgrade Timelock & Buffer Close (`SG-V32-001..005`) (`152` Rules / `32` Suites -- `150+` Rules Milestone!),
 //! Suite 31 MagicBlock Ephemeral Rollup Delegation & Commit-Undelegate, Solana Actions/Blinks
 //! Gasless Paymaster Fee-Payer Spoof & Relayer Drain, CLOB Orderbook Self-Trade Wash &
 //! Post-Only Tick-Size, Token Vesting Cliff-Cancel & Linear-Stream Overdraw, and Dutch Auction
-//! Clearing-Price Floor & Sealed-Bid Reveal (`SG-V31-001..005`) (`147` Rules / `31` Suites),
+//! Clearing-Price Floor & Sealed-Bid Reveal (`SG-V31-001..005`),
 //! Suite 30 Jito Restaking / NCN Operator Slashing & Vault-Receipt Unbonding, Cross-Chain
 //! CCTP / Hyperlane ISM Domain-Replay & Nonce-Bitmap, `WSOL` `SyncNative` / Unwrap Lamport-Sweep,
 //! RWA / Stablecoin `sRFC-37` Token-ACL Freeze-List & Sanctions-Gated Redemption, and MetaDAO
@@ -95,6 +99,7 @@ pub mod v28_passkey_multisig_airdrop_curve_zk_analyzer;
 pub mod v29_vrf_session_dlmm_stake_crank_analyzer;
 pub mod v30_restaking_cctp_wsol_acl_futarchy_analyzer;
 pub mod v31_ephemeral_paymaster_clob_vesting_auction_analyzer;
+pub mod v32_sanctum_mplcore_perp_group_loaderv4_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

@@ -1,5 +1,5 @@
-name: "SolGuard CLI v3.1.0 -- Solana Static Security Scanner, Suite 31 Ephemeral Rollup/Paymaster/CLOB/Vesting/Dutch Auction + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (147 rules across 31 suites incl. Suite 31 MagicBlock Ephemeral Rollup Delegation & Commit-Undelegate, Solana Actions/Blinks Gasless Paymaster Fee-Payer Spoof & Relayer Drain, CLOB Orderbook Self-Trade Wash & Post-Only Tick-Size, Token Vesting Cliff-Cancel & Linear-Stream Overdraw, and Dutch Auction Clearing-Price Floor & Sealed-Bid Reveal, Suite 30 Jito Restaking/CCTP/WSOL/Token-ACL/Futarchy, Suite 29 On-Chain VRF/Session-Key/Meteora DLMM/Native Stake/Keeper Crank, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suites 1..27; Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v3.2.0 -- Solana Static Security Scanner, Suite 32 Sanctum LST/Metaplex Core/Perp ADL/T22 Group/Loader-v4 + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (152 rules across 32 suites -- 150+ Rules Milestone! incl. Suite 32 Sanctum LST SOL-Value-Calculator & Depeg Pricing, Metaplex Core Plugin Authority & Permanent Freeze/Burn Delegate, Perp Insurance Fund Drawdown Cap & ADL Socialized Loss, Token-2022 Group Member Cap & Metadata Pointer Authority, and Loader-v4 Program Authority Upgrade Timelock & Buffer Close, Suite 31 Ephemeral Rollup/Paymaster/CLOB/Vesting/Dutch Auction, Suite 30 Jito Restaking/CCTP/WSOL/Token-ACL/Futarchy, Suite 29 On-Chain VRF/Session-Key/Meteora DLMM/Native Stake/Keeper Crank, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suites 1..27; Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v31-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v32-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v3.1.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v3.2.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -97,10 +97,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v31-cli \
+          --bin solguard-v32-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v31-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v32-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -281,7 +281,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v31-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v32-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 
