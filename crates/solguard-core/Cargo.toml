@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v2.9.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (137 Rules across 29 Suites incl. Suite 29 On-Chain VRF Randomness Callback & Commit-Reveal, Ephemeral Session-Key Delegation Scope/Expiry/Spend-Cap, Meteora DLMM BinArray Active-Bin Alignment/Dedup, Native StakeAccount Authority/Lockup/Commission & Permissionless Keeper/Crank Bounty Griefing, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suite 27 Token-2022 CpiGuard/MemoTransfer/Lending/Gov/CLMM/pNFT, Suites 1..26; Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v3.0.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (142 Rules across 30 Suites incl. Suite 30 Jito Restaking / NCN Slashing & Vault Unbonding, Cross-Chain CCTP / Hyperlane ISM Domain-Replay & Nonce-Bitmap, WSOL SyncNative / Unwrap Lamport-Sweep, RWA sRFC-37 Token-ACL Freeze-List & Sanctions-Gated Redemption & MetaDAO Futarchy Conditional-Market TWAP Settlement, Suite 29 On-Chain VRF/Session-Key/Meteora DLMM/Native Stake/Keeper Crank, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suites 1..27; Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v29-cli"
-path = "src/bin/solguard_v29_cli.rs"
+name = "solguard-v30-cli"
+path = "src/bin/solguard_v30_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }

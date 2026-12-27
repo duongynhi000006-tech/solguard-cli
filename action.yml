@@ -1,5 +1,5 @@
-name: "SolGuard CLI v2.9.0 -- Solana Static Security Scanner, Suite 29 VRF/Session/DLMM/Stake/Crank + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (137 rules across 29 suites incl. Suite 29 On-Chain VRF Randomness Callback & Commit-Reveal, Ephemeral Session-Key Delegation Scope/Expiry/Spend-Cap, Meteora DLMM BinArray Active-Bin Alignment/Dedup, Native StakeAccount Authority/Lockup/Commission & Permissionless Keeper/Crank Bounty Griefing, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suite 27 Token-2022 CpiGuard/MemoTransfer/Lending/Gov/CLMM/pNFT, Suites 1..26; Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v3.0.0 -- Solana Static Security Scanner, Suite 30 Restaking/CCTP/WSOL/Token-ACL/Futarchy + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (142 rules across 30 suites incl. Suite 30 Jito Restaking / NCN Slashing & Vault Unbonding, Cross-Chain CCTP / Hyperlane ISM Domain-Replay & Nonce-Bitmap, WSOL SyncNative / Unwrap Lamport-Sweep, RWA sRFC-37 Token-ACL Freeze-List & Sanctions-Gated Redemption & MetaDAO Futarchy Conditional-Market TWAP Settlement, Suite 29 On-Chain VRF/Session-Key/Meteora DLMM/Native Stake/Keeper Crank, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suites 1..27; Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v29-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v30-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v2.9.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v3.0.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -97,10 +97,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v29-cli \
+          --bin solguard-v30-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v29-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v30-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -271,7 +271,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v29-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v30-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 

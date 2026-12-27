@@ -2268,6 +2268,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V30-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*jito_restaking_program.key, EXPECTED_JITO_RESTAKING_PROGRAM);\n{}    require!(ncn_slash_quorum_bps >= MIN_NCN_SLASH_QUORUM_BPS && !slash_epoch_settled && current_restake_epoch >= unbond_cooldown_epoch && slash_amount <= max_vault_slashable, ProgramError::InvalidAccountData);\n{}    slash_epoch_settled = true;",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*jito_restaking_program.key, EXPECTED_JITO_RESTAKING_PROGRAM);\n{}require!(ncn_slash_quorum_bps >= MIN_NCN_SLASH_QUORUM_BPS && !slash_epoch_settled && current_restake_epoch >= unbond_cooldown_epoch && slash_amount <= max_vault_slashable, ProgramError::InvalidAccountData);\n{}slash_epoch_settled = true;\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_JITO_RESTAKING_PROGRAM`, enforce `MIN_NCN_SLASH_QUORUM_BPS`, persist `slash_epoch_settled = true`, and bound cooldown/slash ceiling in `{}` (SG-V30-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V30-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*messenger_program.key, EXPECTED_CCTP_MESSENGER_ID);\n{}    require!(source_domain_id == expected_remote_domain && remote_sender_bytes == expected_remote_sender && ism_attestation_verified && !used_crosschain_nonce_bit, ProgramError::InvalidAccountData);\n{}    used_crosschain_nonce_bit = true;",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*messenger_program.key, EXPECTED_CCTP_MESSENGER_ID);\n{}require!(source_domain_id == expected_remote_domain && remote_sender_bytes == expected_remote_sender && ism_attestation_verified && !used_crosschain_nonce_bit, ProgramError::InvalidAccountData);\n{}used_crosschain_nonce_bit = true;\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_CCTP_MESSENGER_ID`, verify remote domain/sender and `ism_attestation_verified`, and persist `used_crosschain_nonce_bit = true` in `{}` (SG-V30-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V30-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*wsol_mint.key, spl_token::native_mint::ID);\n{}    require_keys_eq!(*close_destination.key, expected_wsol_recipient);\n{}    require!(sync_native_invoked && wsol_owner.is_signer && wsol_account_lamports >= wsol_rent_exempt_min, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*wsol_mint.key, spl_token::native_mint::ID);\n{}require_keys_eq!(*close_destination.key, expected_wsol_recipient);\n{}require!(sync_native_invoked && wsol_owner.is_signer && wsol_account_lamports >= wsol_rent_exempt_min, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `spl_token::native_mint::ID`, enforce `sync_native_invoked`, bind `wsol_owner.is_signer` and `expected_wsol_recipient`, and preserve `wsol_rent_exempt_min` in `{}` (SG-V30-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V30-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*token_acl_program.key, EXPECTED_TOKEN_ACL_PROGRAM);\n{}    require!(!account_on_sanctions_list && token_acl_gate_approved && rwa_issuer_authority.is_signer && acl_list_slot_fresh, ProgramError::IllegalOwner);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*token_acl_program.key, EXPECTED_TOKEN_ACL_PROGRAM);\n{}require!(!account_on_sanctions_list && token_acl_gate_approved && rwa_issuer_authority.is_signer && acl_list_slot_fresh, ProgramError::IllegalOwner);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_TOKEN_ACL_PROGRAM`, enforce `!account_on_sanctions_list && token_acl_gate_approved && acl_list_slot_fresh`, and require `rwa_issuer_authority.is_signer` in `{}` (SG-V30-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V30-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*futarchy_autocrat_program.key, EXPECTED_FUTARCHY_AUTOCRAT_ID);\n{}    let fail_twap_threshold = fail_twap_u128.checked_add(min_pass_margin_u128).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(futarchy_twap_slots >= MIN_FUTARCHY_TWAP_SLOTS && pass_twap_u128 > fail_twap_threshold && !futarchy_proposal_finalized, ProgramError::InvalidAccountData);\n{}    futarchy_proposal_finalized = true;",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*futarchy_autocrat_program.key, EXPECTED_FUTARCHY_AUTOCRAT_ID);\n{}let fail_twap_threshold = fail_twap_u128.checked_add(min_pass_margin_u128).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(futarchy_twap_slots >= MIN_FUTARCHY_TWAP_SLOTS && pass_twap_u128 > fail_twap_threshold && !futarchy_proposal_finalized, ProgramError::InvalidAccountData);\n{}futarchy_proposal_finalized = true;\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_FUTARCHY_AUTOCRAT_ID`, enforce `MIN_FUTARCHY_TWAP_SLOTS`, compare `pass_twap_u128 > fail_twap_threshold` via `checked_add`, and persist `futarchy_proposal_finalized = true` in `{}` (SG-V30-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -3473,6 +3598,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V29-005",
                 "programs/v29/src/crank.rs",
                 "use anchor_lang::prelude::*;\npub fn pay_crank_keeper(keeper: &AccountInfo, crank_bounty_lamports: u64) -> Result<()> {\n    settle_keeper_crank_bounty(keeper, crank_bounty_lamports)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v30_fix_21_all_five_suite30_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V30-001",
+                "programs/v30/src/restaking.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_ncn_slash(jito_restaking_program: &AccountInfo, slash_amount: u64) -> Result<()> {\n    execute_jito_ncn_slash(jito_restaking_program, slash_amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V30-002",
+                "programs/v30/src/cctp.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_cctp_msg(messenger_program: &AccountInfo, amount: u64) -> Result<()> {\n    receive_cctp_attestation_msg(messenger_program, amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V30-003",
+                "programs/v30/src/wsol.rs",
+                "use anchor_lang::prelude::*;\npub fn unwind_wsol_vault(wsol_mint: &AccountInfo, close_destination: &AccountInfo, amount: u64) -> Result<()> {\n    unwrap_wsol_vault_account(wsol_mint, close_destination, amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V30-004",
+                "programs/v30/src/token_acl.rs",
+                "use anchor_lang::prelude::*;\npub fn burn_rwa_stablecoin(token_acl_program: &AccountInfo, amount: u64) -> Result<()> {\n    redeem_rwa_stablecoin_srfc37(token_acl_program, amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V30-005",
+                "programs/v30/src/futarchy.rs",
+                "use anchor_lang::prelude::*;\npub fn close_futarchy_market(futarchy_autocrat_program: &AccountInfo, pass_twap_u128: u128, fail_twap_u128: u128) -> Result<()> {\n    finalize_futarchy_proposal_v30(futarchy_autocrat_program, pass_twap_u128, fail_twap_u128)?;\n    Ok(())\n}\n",
             ),
         ];
 

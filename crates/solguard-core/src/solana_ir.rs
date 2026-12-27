@@ -85,6 +85,7 @@ pub enum AnalyzerCategory {
     T22GuardsLendingGovClmmPnft,
     PasskeyMultisigAirdropCurveZk,
     VrfSessionDlmmStakeCrank,
+    RestakingCctpWsolAclFutarchy,
 }
 
 impl AnalyzerCategory {
@@ -119,6 +120,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::T22GuardsLendingGovClmmPnft => "T22_GUARDS_LENDING_GOV_CLMM_PNFT",
             AnalyzerCategory::PasskeyMultisigAirdropCurveZk => "PASSKEY_MULTISIG_AIRDROP_CURVE_ZK",
             AnalyzerCategory::VrfSessionDlmmStakeCrank => "VRF_SESSION_DLMM_STAKE_CRANK",
+            AnalyzerCategory::RestakingCctpWsolAclFutarchy => "RESTAKING_CCTP_WSOL_ACL_FUTARCHY",
         }
     }
 }

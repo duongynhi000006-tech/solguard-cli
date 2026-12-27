@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v2.9.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v3.0.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 30 Jito Restaking / NCN Operator Slashing & Vault-Receipt Unbonding, Cross-Chain
+//! CCTP / Hyperlane ISM Domain-Replay & Nonce-Bitmap, `WSOL` `SyncNative` / Unwrap Lamport-Sweep,
+//! RWA / Stablecoin `sRFC-37` Token-ACL Freeze-List & Sanctions-Gated Redemption, and MetaDAO
+//! Futarchy Conditional-Market TWAP Settlement (`SG-V30-001..005`) (`142` Rules / `30` Suites),
 //! Suite 29 On-Chain VRF Randomness Callback & Commit-Reveal, Ephemeral Session-Key
 //! Delegation Scope/Expiry/Spend-Cap, Meteora DLMM `BinArray` Active-Bin Alignment &
 //! Duplicate-Array Dedup, Native `StakeAccount` Authority/Lockup/Commission Cap, and
-//! Permissionless Keeper/Crank Bounty Griefing & Double-Payout (`SG-V29-001..005`)
-//! (`137` Rules / `29` Suites),
+//! Permissionless Keeper/Crank Bounty Griefing & Double-Payout (`SG-V29-001..005`),
 //! Suite 28 SIMD-0075 `Secp256r1` Passkey/WebAuthn Precompile, Squads v4 Multisig Threshold /
 //! Duplicate-Signer / Stale-Batch, SPL Merkle Distributor Claim Bitmap & Leaf Domain Separation,
 //! Bonding-Curve Constant-Product Graduation & LP Migration Authority, and Light-Protocol
@@ -86,6 +89,7 @@ pub mod v26_hooks_cnft_nonce_and_pool_analyzer;
 pub mod v27_t22_guards_lending_gov_clmm_pnft_analyzer;
 pub mod v28_passkey_multisig_airdrop_curve_zk_analyzer;
 pub mod v29_vrf_session_dlmm_stake_crank_analyzer;
+pub mod v30_restaking_cctp_wsol_acl_futarchy_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 
