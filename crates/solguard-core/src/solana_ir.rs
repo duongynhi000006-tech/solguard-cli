@@ -83,6 +83,7 @@ pub enum AnalyzerCategory {
     BpfAltOracleAndMev,
     HooksCnftNonceAndPool,
     T22GuardsLendingGovClmmPnft,
+    PasskeyMultisigAirdropCurveZk,
 }
 
 impl AnalyzerCategory {
@@ -115,6 +116,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::BpfAltOracleAndMev => "BPF_ALT_ORACLE_AND_MEV",
             AnalyzerCategory::HooksCnftNonceAndPool => "HOOKS_CNFT_NONCE_AND_POOL",
             AnalyzerCategory::T22GuardsLendingGovClmmPnft => "T22_GUARDS_LENDING_GOV_CLMM_PNFT",
+            AnalyzerCategory::PasskeyMultisigAirdropCurveZk => "PASSKEY_MULTISIG_AIRDROP_CURVE_ZK",
         }
     }
 }

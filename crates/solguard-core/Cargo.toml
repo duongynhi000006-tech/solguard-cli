@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v2.7.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (127 Rules across 27 Suites incl. Suite 27 Token-2022 CpiGuard/MemoTransfer, Lending Liquidation-Bonus/Bad-Debt Rounding, SPL-Governance Flash-Vote Snapshot/Quorum, CLMM Tick-Array Crossing/Fee-Growth Underflow & Metaplex pNFT/Core RuleSet Royalty Bypass, Suite 26 Token-2022 Transfer-Hook Confidential CPI Reentrancy/Meta Authority, Bubblegum/cNFT Merkle Root/Depth/Delegate, Durable Nonce Authority Retention/First-Ix Ordering, remaining_accounts Slice Substitution Dedup & Stake-Pool Share-Inflation Dust, Suite 25 BPF Loader v3/ALT/Oracle/Jito-MEV/Bytemuck, Suite 24 Token-2022 Deep Real-OSS Triage, Suites 1..23; Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v2.8.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (132 Rules across 28 Suites incl. Suite 28 SIMD-0075 Secp256r1 Passkey/WebAuthn Precompile, Squads v4 Multisig Threshold/Dedup/Stale-Batch, SPL Merkle Distributor Claim Bitmap/Leaf Domain Separation, Bonding-Curve Graduation/LP Migration & Light-Protocol ZK-Compression Nullifier/Validity Proof, Suite 27 Token-2022 CpiGuard/MemoTransfer/Lending/Gov/CLMM/pNFT, Suite 26 Hooks/cNFT/Nonce/Remaining/StakePool, Suite 25 BPF Loader v3/ALT/Oracle/Jito-MEV/Bytemuck, Suite 24 Token-2022 Deep Real-OSS Triage, Suites 1..23; Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v27-cli"
-path = "src/bin/solguard_v27_cli.rs"
+name = "solguard-v28-cli"
+path = "src/bin/solguard_v28_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }

@@ -2018,6 +2018,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V28-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*secp256r1_program.key, SECP256R1_PROGRAM_ID);\n{}    require!(sig_s_low_canonical && rp_id_hash == expected_rp_id_hash && challenge_nonce == expected_wallet_nonce, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*secp256r1_program.key, SECP256R1_PROGRAM_ID);\n{}require!(sig_s_low_canonical && rp_id_hash == expected_rp_id_hash && challenge_nonce == expected_wallet_nonce, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `SECP256R1_PROGRAM_ID`, enforce low-S `sig_s_low_canonical`, bind `rp_id_hash == expected_rp_id_hash`, and validate single-use `challenge_nonce` in `{}` (SG-V28-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V28-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    let mut seen_multisig_members = std::collections::BTreeSet::new();\n{}    require!(multisig_threshold >= 1 && approved_signers >= multisig_threshold && transaction_index > stale_transaction_index, ProgramError::MissingRequiredSignature);\n{}    require_keys_eq!(*multisig_vault.key, expected_multisig_vault_pda);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}let mut seen_multisig_members = std::collections::BTreeSet::new();\n{}require!(multisig_threshold >= 1 && approved_signers >= multisig_threshold && transaction_index > stale_transaction_index, ProgramError::MissingRequiredSignature);\n{}require_keys_eq!(*multisig_vault.key, expected_multisig_vault_pda);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `BTreeSet` unique signer dedup, `multisig_threshold` quorum, `stale_transaction_index` freshness, and `expected_multisig_vault_pda` pin in `{}` (SG-V28-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V28-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(!claim_status_claimed && claimant.is_signer && clock.unix_timestamp < clawback_start_ts, ProgramError::InvalidAccountData);\n{}    let _leaf_domain = (MERKLE_CLAIM_LEAF_PREFIX, distributor.key());\n{}    claim_status_claimed = true;",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(!claim_status_claimed && claimant.is_signer && clock.unix_timestamp < clawback_start_ts, ProgramError::InvalidAccountData);\n{}let _leaf_domain = (MERKLE_CLAIM_LEAF_PREFIX, distributor.key());\n{}claim_status_claimed = true;\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce double-claim bitmap lock, `(MERKLE_CLAIM_LEAF_PREFIX, distributor.key())` domain separation, `claimant.is_signer`, and `clawback_start_ts` window in `{}` (SG-V28-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V28-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(!curve_graduated && migration_authority.is_signer && lp_mint_burned, ProgramError::InvalidAccountData);\n{}    require_keys_eq!(*amm_program.key, EXPECTED_AMM_MIGRATION_PROGRAM);\n{}    let new_k = (virtual_sol_reserves as u128).checked_mul(virtual_token_reserves as u128).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(new_k >= prev_k, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(!curve_graduated && migration_authority.is_signer && lp_mint_burned, ProgramError::InvalidAccountData);\n{}require_keys_eq!(*amm_program.key, EXPECTED_AMM_MIGRATION_PROGRAM);\n{}let new_k = (virtual_sol_reserves as u128).checked_mul(virtual_token_reserves as u128).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(new_k >= prev_k, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `!curve_graduated`, `u128` `checked_mul` constant-product `new_k >= prev_k`, signed `migration_authority` + `EXPECTED_AMM_MIGRATION_PROGRAM` pin, and `lp_mint_burned` in `{}` (SG-V28-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V28-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*light_system_program.key, LIGHT_SYSTEM_PROGRAM_ID);\n{}    require!(verify_groth16_validity_proof(validity_proof) && nullifier_queue_inserted && state_tree_root_seq_idx <= active_root_seq, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*light_system_program.key, LIGHT_SYSTEM_PROGRAM_ID);\n{}require!(verify_groth16_validity_proof(validity_proof) && nullifier_queue_inserted && state_tree_root_seq_idx <= active_root_seq, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `LIGHT_SYSTEM_PROGRAM_ID`, verify `verify_groth16_validity_proof`, enforce `nullifier_queue_inserted`, and bound `state_tree_root_seq_idx <= active_root_seq` in `{}` (SG-V28-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -3129,6 +3254,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V27-005",
                 "programs/v27/src/pnft_ruleset.rs",
                 "use anchor_lang::prelude::*;\npub fn settle_programmable_nft(asset_mint: &AccountInfo, token_record: &AccountInfo, rule_set: &AccountInfo, sale_lamports: u64) -> Result<()> {\n    transfer_pnft_with_ruleset(asset_mint, token_record, rule_set, sale_lamports)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v28_fix_19_all_five_suite28_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V28-001",
+                "programs/v28/src/passkey.rs",
+                "use anchor_lang::prelude::*;\npub fn unlock_passkey_wallet(secp256r1_program: &AccountInfo, pubkey_bytes: &[u8; 33], sig_bytes: &[u8; 64]) -> Result<()> {\n    verify_secp256r1_passkey_ix(secp256r1_program, pubkey_bytes, sig_bytes)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V28-002",
+                "programs/v28/src/squads.rs",
+                "use anchor_lang::prelude::*;\npub fn run_treasury_multisig_batch(multisig_vault: &AccountInfo, transaction_index: u64) -> Result<()> {\n    execute_squads_vault_batch(multisig_vault, transaction_index)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V28-003",
+                "programs/v28/src/airdrop.rs",
+                "use anchor_lang::prelude::*;\npub fn distribute_airdrop_claim(distributor: &AccountInfo, claimant: &AccountInfo, leaf_index: u64, amount: u64) -> Result<()> {\n    claim_merkle_airdrop_tokens(distributor, claimant, leaf_index, amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V28-004",
+                "programs/v28/src/curve.rs",
+                "use anchor_lang::prelude::*;\npub fn launch_curve_graduation(amm_program: &AccountInfo, virtual_sol_reserves: u64, virtual_token_reserves: u64) -> Result<()> {\n    graduate_bonding_curve_pool(amm_program, virtual_sol_reserves, virtual_token_reserves)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V28-005",
+                "programs/v28/src/zk.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_compressed_note(light_system_program: &AccountInfo, validity_proof: &[u8], compressed_note_hash: [u8; 32]) -> Result<()> {\n    verify_zk_compressed_state_tx(light_system_program, validity_proof, compressed_note_hash)?;\n    Ok(())\n}\n",
             ),
         ];
 
