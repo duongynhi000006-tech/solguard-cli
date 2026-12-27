@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* SolGuard CLI v1.4.0 -- Strict-CSP Zero-Dependency GitHub Pages Workbench */
+/* SolGuard CLI v3.4.0 -- Strict-CSP Zero-Dependency GitHub Pages Workbench */
 
 :root {
   --bg: #070b14;
@@ -485,6 +485,14 @@ td {
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+td strong,
+td code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 th {
