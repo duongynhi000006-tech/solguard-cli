@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v3.2.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (152 Rules across 32 Suites -- 150+ Rules Milestone! incl. Suite 32 Sanctum LST SOL-Value-Calculator, Metaplex Core Plugin/Freeze Delegate, Perp Insurance Drawdown/ADL, Token-2022 Group Member Cap/Metadata Pointer & Loader-v4 Upgrade Timelock/Buffer Close, Suite 31 Ephemeral Rollup/Blinks Paymaster/CLOB/Vesting/Dutch Auction, Suite 30 Restaking/CCTP/WSOL/Token-ACL/Futarchy, Suites 1..29; Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v3.3.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (157 Rules across 33 Suites incl. Suite 33 SwitchboardSurge TEE Quote/Staleness, Kamino kVault Alloc/Idle Liquidity, Jupiter DCA Keeper Cycle/Slippage, deBridge DLN Order Hash/Replay & Lending E-Mode Category LTV, Suite 32 Sanctum LST/Metaplex Core/Perp ADL/T22 Group/Loader-v4, Suites 1..31; Day-1 TMPDIR/TEMP/TMP Env Guard, Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v32-cli"
-path = "src/bin/solguard_v32_cli.rs"
+name = "solguard-v33-cli"
+path = "src/bin/solguard_v33_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }

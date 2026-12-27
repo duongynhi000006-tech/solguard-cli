@@ -88,6 +88,7 @@ pub enum AnalyzerCategory {
     RestakingCctpWsolAclFutarchy,
     EphemeralPaymasterClobVestingAuction,
     SanctumMplCorePerpGroupLoaderV4,
+    SurgeKvaultDcaDlnEmode,
 }
 
 impl AnalyzerCategory {
@@ -125,6 +126,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::RestakingCctpWsolAclFutarchy => "RESTAKING_CCTP_WSOL_ACL_FUTARCHY",
             AnalyzerCategory::EphemeralPaymasterClobVestingAuction => "EPHEMERAL_PAYMASTER_CLOB_VESTING_AUCTION",
             AnalyzerCategory::SanctumMplCorePerpGroupLoaderV4 => "SANCTUM_MPLCORE_PERP_GROUP_LOADERV4",
+            AnalyzerCategory::SurgeKvaultDcaDlnEmode => "SURGE_KVAULT_DCA_DLN_EMODE",
         }
     }
 }

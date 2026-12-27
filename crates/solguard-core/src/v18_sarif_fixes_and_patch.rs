@@ -2643,6 +2643,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V33-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*surge_program.key, EXPECTED_SWITCHBOARD_SURGE_PROGRAM_ID);\n{}    require!(verify_ed25519_tee_quote_sig(quote_sig, quote_msg) && enclave_mr_enclave == EXPECTED_SURGE_MR_ENCLAVE, ProgramError::InvalidAccountData);\n{}    let _surge_age = current_slot.checked_sub(quote_slot).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(_surge_age <= MAX_SURGE_QUOTE_AGE_SLOTS, ProgramError::InvalidAccountData);\n{}    let _surge_dev_bps = u128::from(quote_price.abs_diff(ref_price)).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)? / u128::from(ref_price.max(1));\n{}    require!(_surge_dev_bps <= MAX_SURGE_DEVIATION_BPS, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*surge_program.key, EXPECTED_SWITCHBOARD_SURGE_PROGRAM_ID);\n{}require!(verify_ed25519_tee_quote_sig(quote_sig, quote_msg) && enclave_mr_enclave == EXPECTED_SURGE_MR_ENCLAVE, ProgramError::InvalidAccountData);\n{}let _surge_age = current_slot.checked_sub(quote_slot).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(_surge_age <= MAX_SURGE_QUOTE_AGE_SLOTS, ProgramError::InvalidAccountData);\n{}let _surge_dev_bps = u128::from(quote_price.abs_diff(ref_price)).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)? / u128::from(ref_price.max(1));\n{}require!(_surge_dev_bps <= MAX_SURGE_DEVIATION_BPS, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_SWITCHBOARD_SURGE_PROGRAM_ID`, verify TEE Ed25519 quote signature & `EXPECTED_SURGE_MR_ENCLAVE`, enforce checked slot age `<= MAX_SURGE_QUOTE_AGE_SLOTS`, and bound `u128` `checked_mul` deviation `<= MAX_SURGE_DEVIATION_BPS` in `{}` (SG-V33-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V33-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*kvault_program.key, EXPECTED_KVAULT_PROGRAM_ID);\n{}    require!(kvault_admin.is_signer && target_alloc_bps <= MAX_KVAULT_RESERVE_ALLOC_BPS, ProgramError::MissingRequiredSignature);\n{}    require!(sum_alloc_bps.checked_add(target_alloc_bps).ok_or(ProgramError::ArithmeticOverflow)? <= 10_000, ProgramError::InvalidAccountData);\n{}    require!(idle_liquidity_after >= min_idle_liquidity_floor && idle_liquidity_after >= pending_withdraw_demand, ProgramError::InsufficientFunds);",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*kvault_program.key, EXPECTED_KVAULT_PROGRAM_ID);\n{}require!(kvault_admin.is_signer && target_alloc_bps <= MAX_KVAULT_RESERVE_ALLOC_BPS, ProgramError::MissingRequiredSignature);\n{}require!(sum_alloc_bps.checked_add(target_alloc_bps).ok_or(ProgramError::ArithmeticOverflow)? <= 10_000, ProgramError::InvalidAccountData);\n{}require!(idle_liquidity_after >= min_idle_liquidity_floor && idle_liquidity_after >= pending_withdraw_demand, ProgramError::InsufficientFunds);\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_KVAULT_PROGRAM_ID`, require `kvault_admin.is_signer`, cap `target_alloc_bps <= MAX_KVAULT_RESERVE_ALLOC_BPS` and `sum_alloc_bps.checked_add(...) <= 10_000`, and enforce `idle_liquidity_after >= min_idle_liquidity_floor` above `pending_withdraw_demand` in `{}` (SG-V33-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V33-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*jupiter_dca_program.key, EXPECTED_JUPITER_DCA_PROGRAM_ID);\n{}    require!(current_dca_ts >= next_cycle_ts && cycle_frequency_secs >= MIN_DCA_CYCLE_SECS, ProgramError::InvalidAccountData);\n{}    require!(fill_out_amount >= min_out_amount_per_cycle && fill_out_amount <= max_out_amount_per_cycle && keeper_fee_bps <= MAX_DCA_KEEPER_FEE_BPS && !dca_order_closed, ProgramError::InvalidArgument);\n{}    let _dca_rem = in_deposited_remaining.checked_sub(in_amount_per_cycle).ok_or(ProgramError::ArithmeticOverflow)?;",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*jupiter_dca_program.key, EXPECTED_JUPITER_DCA_PROGRAM_ID);\n{}require!(current_dca_ts >= next_cycle_ts && cycle_frequency_secs >= MIN_DCA_CYCLE_SECS, ProgramError::InvalidAccountData);\n{}require!(fill_out_amount >= min_out_amount_per_cycle && fill_out_amount <= max_out_amount_per_cycle && keeper_fee_bps <= MAX_DCA_KEEPER_FEE_BPS && !dca_order_closed, ProgramError::InvalidArgument);\n{}let _dca_rem = in_deposited_remaining.checked_sub(in_amount_per_cycle).ok_or(ProgramError::ArithmeticOverflow)?;\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_JUPITER_DCA_PROGRAM_ID`, enforce cycle cadence, slippage band `[min_out_amount_per_cycle, max_out_amount_per_cycle]`, `keeper_fee_bps <= MAX_DCA_KEEPER_FEE_BPS`, `!dca_order_closed`, and checked `in_deposited_remaining.checked_sub(...)` in `{}` (SG-V33-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V33-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*dln_dst_program.key, EXPECTED_DLN_DST_PROGRAM_ID);\n{}    require!(computed_order_id == expected_dln_order_id && src_chain_id == expected_src_chain_id, ProgramError::InvalidAccountData);\n{}    require!(take_amount_fulfilled >= expected_take_amount && receiver_pubkey == expected_receiver_pubkey && !dln_order_fulfilled, ProgramError::InvalidAccountData);\n{}    dln_order_fulfilled = true;",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*dln_dst_program.key, EXPECTED_DLN_DST_PROGRAM_ID);\n{}require!(computed_order_id == expected_dln_order_id && src_chain_id == expected_src_chain_id, ProgramError::InvalidAccountData);\n{}require!(take_amount_fulfilled >= expected_take_amount && receiver_pubkey == expected_receiver_pubkey && !dln_order_fulfilled, ProgramError::InvalidAccountData);\n{}dln_order_fulfilled = true;\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_DLN_DST_PROGRAM_ID`, verify `computed_order_id == expected_dln_order_id` & `src_chain_id`, enforce `take_amount_fulfilled` & `receiver_pubkey`, and lock `dln_order_fulfilled = true` in `{}` (SG-V33-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V33-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(obligation_owner.is_signer && emode_category_enabled, ProgramError::MissingRequiredSignature);\n{}    require!(collateral_emode_category == obligation_emode_category && debt_emode_category == obligation_emode_category, ProgramError::InvalidAccountData);\n{}    require!(emode_ltv_bps < emode_liq_threshold_bps && emode_liq_threshold_bps <= MAX_EMODE_LIQ_THRESHOLD_BPS, ProgramError::InvalidArgument);\n{}    let max_emode_borrow_u128 = u128::from(collateral_value).checked_mul(u128::from(emode_ltv_bps)).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}    let weighted_borrow_u128 = u128::from(borrow_value).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}    require!(weighted_borrow_u128 <= max_emode_borrow_u128, ProgramError::InsufficientFunds);",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(obligation_owner.is_signer && emode_category_enabled, ProgramError::MissingRequiredSignature);\n{}require!(collateral_emode_category == obligation_emode_category && debt_emode_category == obligation_emode_category, ProgramError::InvalidAccountData);\n{}require!(emode_ltv_bps < emode_liq_threshold_bps && emode_liq_threshold_bps <= MAX_EMODE_LIQ_THRESHOLD_BPS, ProgramError::InvalidArgument);\n{}let max_emode_borrow_u128 = u128::from(collateral_value).checked_mul(u128::from(emode_ltv_bps)).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}let weighted_borrow_u128 = u128::from(borrow_value).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}require!(weighted_borrow_u128 <= max_emode_borrow_u128, ProgramError::InsufficientFunds);\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Require `obligation_owner.is_signer && emode_category_enabled`, match collateral & debt E-Mode categories, enforce `emode_ltv_bps < emode_liq_threshold_bps <= MAX_EMODE_LIQ_THRESHOLD_BPS`, and verify checked `u128` `weighted_borrow_u128 <= max_emode_borrow_u128` in `{}` (SG-V33-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -3989,6 +4114,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V32-005",
                 "programs/v32/src/loader_v4.rs",
                 "use anchor_lang::prelude::*;\npub fn execute_v4_upgrade(upgrade_buffer: &AccountInfo, close_recipient: Pubkey) -> Result<()> {\n    deploy_loader_v4_program_upgrade_v32(upgrade_buffer, close_recipient)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v33_fix_24_all_five_suite33_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V33-001",
+                "programs/v33/src/surge.rs",
+                "use anchor_lang::prelude::*;\npub fn read_surge(quote_price: u64, quote_slot: u64) -> Result<()> {\n    consume_switchboard_surge_quote_v33(quote_price, quote_slot)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V33-002",
+                "programs/v33/src/kvault.rs",
+                "use anchor_lang::prelude::*;\npub fn rebalance_kv(target_alloc_bps: u64, amount: u64) -> Result<()> {\n    rebalance_kamino_kvault_alloc_v33(target_alloc_bps, amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V33-003",
+                "programs/v33/src/jupiter_dca.rs",
+                "use anchor_lang::prelude::*;\npub fn fill_dca(in_amount_per_cycle: u64, fill_out_amount: u64) -> Result<()> {\n    fill_jupiter_dca_cycle_v33(in_amount_per_cycle, fill_out_amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V33-004",
+                "programs/v33/src/debridge_dln.rs",
+                "use anchor_lang::prelude::*;\npub fn fulfill_dln(order_id: [u8; 32], take_amount: u64) -> Result<()> {\n    fulfill_debridge_dln_order_v33(order_id, take_amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V33-005",
+                "programs/v33/src/emode.rs",
+                "use anchor_lang::prelude::*;\npub fn borrow_emode(collateral_value: u64, borrow_value: u64) -> Result<()> {\n    borrow_under_emode_ltv_v33(collateral_value, borrow_value)?;\n    Ok(())\n}\n",
             ),
         ];
 

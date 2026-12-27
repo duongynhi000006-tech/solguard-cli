@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v3.2.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v3.3.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 33 SwitchboardSurge TEE Quote Signature & Staleness, Kamino kVault Allocation Cap &
+//! Idle Liquidity Drain, Jupiter DCA Keeper Cycle Cadence & Slippage Band, deBridge DLN Order
+//! Hash Domain & Cross-Chain Replay, and Lending E-Mode Category LTV Mismatch (`SG-V33-001..005`)
+//! (`157` Rules / `33` Suites),
 //! Suite 32 Sanctum LST SOL-Value-Calculator & Depeg Pricing, Metaplex Core Plugin Authority &
 //! Permanent Freeze/Burn Delegate, Perp Insurance Fund Drawdown Cap & ADL Socialized Loss,
 //! Token-2022 Group Member Cap & Metadata Pointer Authority, and Loader-v4 Program Authority
@@ -100,6 +104,7 @@ pub mod v29_vrf_session_dlmm_stake_crank_analyzer;
 pub mod v30_restaking_cctp_wsol_acl_futarchy_analyzer;
 pub mod v31_ephemeral_paymaster_clob_vesting_auction_analyzer;
 pub mod v32_sanctum_mplcore_perp_group_loaderv4_analyzer;
+pub mod v33_surge_kvault_dca_dln_emode_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

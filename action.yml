@@ -1,5 +1,5 @@
-name: "SolGuard CLI v3.2.0 -- Solana Static Security Scanner, Suite 32 Sanctum LST/Metaplex Core/Perp ADL/T22 Group/Loader-v4 + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (152 rules across 32 suites -- 150+ Rules Milestone! incl. Suite 32 Sanctum LST SOL-Value-Calculator & Depeg Pricing, Metaplex Core Plugin Authority & Permanent Freeze/Burn Delegate, Perp Insurance Fund Drawdown Cap & ADL Socialized Loss, Token-2022 Group Member Cap & Metadata Pointer Authority, and Loader-v4 Program Authority Upgrade Timelock & Buffer Close, Suite 31 Ephemeral Rollup/Paymaster/CLOB/Vesting/Dutch Auction, Suite 30 Jito Restaking/CCTP/WSOL/Token-ACL/Futarchy, Suite 29 On-Chain VRF/Session-Key/Meteora DLMM/Native Stake/Keeper Crank, Suite 28 SIMD-0075 Secp256r1 Passkey/Squads v4 Multisig/Merkle Airdrop/Bonding-Curve/Light ZK-Compression, Suites 1..27; Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v3.3.0 -- Solana Static Security Scanner, Suite 33 SwitchboardSurge/Kamino kVault/Jupiter DCA/deBridge DLN/E-Mode + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (157 rules across 33 suites incl. Suite 33 SwitchboardSurge TEE Quote Signature & Staleness, Kamino kVault Allocation Cap & Idle Liquidity Drain, Jupiter DCA Keeper Cycle & Slippage Band, deBridge DLN Order Hash & Cross-Chain Replay, and Lending E-Mode Category LTV Mismatch, Suite 32 Sanctum LST/Metaplex Core/Perp ADL/T22 Group/Loader-v4, Suites 1..31; Day-1 TMPDIR/TEMP/TMP Env Guard, Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v32-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v33-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v3.2.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v3.3.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -88,6 +88,54 @@ runs:
         RUSTFLAGS: "-D warnings"
       run: |
         set -euo pipefail
+        normalize_leading_slashes_build() {
+          local raw="$1"
+          local norm="${raw//\\//}"
+          while [ "${norm#//}" != "${norm}" ]; do
+            norm="/${norm#//}"
+          done
+          printf '%s' "${norm}"
+        }
+        validate_safe_tmp_var_build() {
+          local vname="$1"
+          local val="$2"
+          local norm lower tok
+          [ -z "${val}" ] && return 0
+          case "${val}" in
+            [[:space:]]*|*[[:space:]])
+              echo "ERROR: leading or trailing whitespace rejected in ${vname}" >&2
+              exit 2
+              ;;
+          esac
+          if LC_ALL=C printf '%s' "${val}" | grep -q '[^ -~]'; then
+            echo "ERROR: non-ASCII or control character rejected in ${vname}" >&2
+            exit 2
+          fi
+          norm="$(normalize_leading_slashes_build "${val}")"
+          case "${norm}" in
+            *".."*|*$'\n'*|*$'\r'*|/root|/root/*|/run|/run/*|/etc|/etc/*|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*|/usr|/usr/*|/bin|/bin/*|/sbin|/sbin/*|/lib|/lib/*|/boot|/boot/*|/var/lib|/var/lib/*)
+              echo "ERROR: unsafe prefix or traversal rejected in ${vname}" >&2
+              exit 2
+              ;;
+          esac
+          lower="$(printf '%s' "${norm}" | tr '[:upper:]' '[:lower:]')"
+          for tok in kaggle token secret key env cred passwd .ssh .gnupg .aws .crunchdao _stage; do
+            case "${lower}" in
+              *"${tok}"*)
+                echo "ERROR: refusing sensitive temp path in ${vname} matching '${tok}'" >&2
+                exit 2
+                ;;
+            esac
+          done
+          if [ -L "${val}" ] || ( [ -e "${val}" ] && [ ! -d "${val}" ] ) || ( [ -d "${val}" ] && [ ! -w "${val}" ] ) || [ -f "${val}/SHA256SUMS.txt" ]; then
+            echo "ERROR: refusing symlink, non-directory, read-only, or sealed manifest temp path in ${vname}" >&2
+            exit 2
+          fi
+        }
+        validate_safe_tmp_var_build "RUNNER_TEMP" "${RUNNER_TEMP:-}"
+        validate_safe_tmp_var_build "TMPDIR" "${TMPDIR:-}"
+        validate_safe_tmp_var_build "TEMP" "${TEMP:-}"
+        validate_safe_tmp_var_build "TMP" "${TMP:-}"
         if [ -z "${SOLGUARD_ACTION_PATH}" ] || [ ! -f "${SOLGUARD_ACTION_PATH}/Cargo.toml" ]; then
           echo "ERROR: SolGuard Cargo.toml not found under action path" >&2
           exit 2
@@ -97,10 +145,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v32-cli \
+          --bin solguard-v33-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v32-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v33-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -173,6 +221,47 @@ runs:
           done
           printf '%s' "${norm}"
         }
+
+        validate_safe_tmp_env() {
+          local vname="$1"
+          local val="$2"
+          local norm lower tok
+          [ -z "${val}" ] && return 0
+          case "${val}" in
+            [[:space:]]*|*[[:space:]])
+              echo "ERROR: leading or trailing whitespace rejected in ${vname}" >&2
+              exit 2
+              ;;
+          esac
+          if LC_ALL=C printf '%s' "${val}" | grep -q '[^ -~]'; then
+            echo "ERROR: non-ASCII or control character rejected in ${vname}" >&2
+            exit 2
+          fi
+          norm="$(normalize_leading_slashes "${val}")"
+          case "${norm}" in
+            *".."*|*$'\n'*|*$'\r'*|/root|/root/*|/run|/run/*|/etc|/etc/*|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*|/usr|/usr/*|/bin|/bin/*|/sbin|/sbin/*|/lib|/lib/*|/boot|/boot/*|/var/lib|/var/lib/*)
+              echo "ERROR: unsafe characters, protected prefix, or traversal in ${vname}" >&2
+              exit 2
+              ;;
+          esac
+          lower="$(printf '%s' "${norm}" | tr '[:upper:]' '[:lower:]')"
+          for tok in kaggle token secret key env cred passwd .ssh .gnupg .aws .crunchdao _stage; do
+            case "${lower}" in
+              *"${tok}"*)
+                echo "ERROR: refusing sensitive temp path for ${vname} matching '${tok}'" >&2
+                exit 2
+                ;;
+            esac
+          done
+          if [ -L "${val}" ] || ( [ -e "${val}" ] && [ ! -d "${val}" ] ) || ( [ -d "${val}" ] && [ ! -w "${val}" ] ) || [ -f "${val}/SHA256SUMS.txt" ]; then
+            echo "ERROR: refusing symlink, non-directory, read-only, or sealed manifest temp path for ${vname}" >&2
+            exit 2
+          fi
+        }
+
+        validate_safe_tmp_env "TMPDIR" "${TMPDIR:-}"
+        validate_safe_tmp_env "TEMP" "${TEMP:-}"
+        validate_safe_tmp_env "TMP" "${TMP:-}"
 
         validate_safe_rel_path() {
           local label="$1"
@@ -281,7 +370,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v32-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v33-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 
