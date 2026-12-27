@@ -1768,6 +1768,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V26-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(!hook_reentrancy_locked && hook_authority.is_signer, ProgramError::IllegalOwner);\n{}    let expected_meta_list_pda = get_extra_account_metas_address(mint.key, hook_program.key);\n{}    require_keys_eq!(*extra_meta_list.key, expected_meta_list_pda);\n{}    require_keys_eq!(*hook_authority.key, expected_hook_authority);",
+                    orig_line, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(!hook_reentrancy_locked && hook_authority.is_signer, ProgramError::IllegalOwner);\n{}let expected_meta_list_pda = get_extra_account_metas_address(mint.key, hook_program.key);\n{}require_keys_eq!(*extra_meta_list.key, expected_meta_list_pda);\n{}require_keys_eq!(*hook_authority.key, expected_hook_authority);\n{}",
+                    indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce reentrancy lock, canonical `ExtraAccountMetaList` PDA pin, and signed `hook_authority` verification before confidential transfer-hook CPI in `{}` (SG-V26-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V26-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(merkle_root == expected_merkle_root && proof_nodes.len() == MAX_TREE_DEPTH, ProgramError::InvalidArgument);\n{}    require!(leaf_delegate.is_signer, ProgramError::MissingRequiredSignature);\n{}    require_keys_eq!(*tree_delegate.key, expected_tree_delegate);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(merkle_root == expected_merkle_root && proof_nodes.len() == MAX_TREE_DEPTH, ProgramError::InvalidArgument);\n{}require!(leaf_delegate.is_signer, ProgramError::MissingRequiredSignature);\n{}require_keys_eq!(*tree_delegate.key, expected_tree_delegate);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Validate Bubblegum/cNFT active Merkle root, `MAX_TREE_DEPTH` proof length, and signed `leaf_delegate`/`tree_delegate` in `{}` (SG-V26-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V26-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(nonce_ix_index == 0 && first_instruction_is_advance_nonce, ProgramError::InvalidInstructionData);\n{}    require!(nonce_blockhash != last_used_nonce_hash && retained_nonce_authority.is_none(), ProgramError::IllegalOwner);\n{}    require_keys_eq!(nonce_custodian.key(), expected_nonce_custodian);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(nonce_ix_index == 0 && first_instruction_is_advance_nonce, ProgramError::InvalidInstructionData);\n{}require!(nonce_blockhash != last_used_nonce_hash && retained_nonce_authority.is_none(), ProgramError::IllegalOwner);\n{}require_keys_eq!(nonce_custodian.key(), expected_nonce_custodian);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce index-0 durable nonce advance ordering, authority revocation/custodian pinning, and blockhash freshness in `{}` (SG-V26-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V26-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    let mut seen_remaining_keys = std::collections::BTreeSet::new();\n{}    for acc in remaining_slice.iter() {{\n{}        require!(seen_remaining_keys.insert(acc.key()) && acc.is_writable, ProgramError::InvalidAccountData);\n{}        require_keys_eq!(*acc.owner, EXPECTED_OWNER);\n{}        require_keys_eq!(acc.key(), expected_slice_pda);\n{}    }}",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}let mut seen_remaining_keys = std::collections::BTreeSet::new();\n{}for acc in remaining_slice.iter() {{\n{}    require!(seen_remaining_keys.insert(acc.key()) && acc.is_writable, ProgramError::InvalidAccountData);\n{}    require_keys_eq!(*acc.owner, EXPECTED_OWNER);\n{}    require_keys_eq!(acc.key(), expected_slice_pda);\n{}}}\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `BTreeSet` duplicate-key deduplication, `.is_writable`, and `.owner`/PDA validation on `remaining_accounts` slice in `{}` (SG-V26-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V26-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(lamports_in >= MIN_FIRST_STAKE_LAMPORTS, ProgramError::InvalidArgument);\n{}    let minted_shares = (((lamports_in as u128).checked_mul((pool_token_supply as u128).saturating_add(VIRTUAL_POOL_SHARES)).ok_or(ProgramError::ArithmeticOverflow)?) / ((total_lamports as u128).saturating_add(VIRTUAL_POOL_SHARES))) as u64;\n{}    require!(minted_shares > 0, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(lamports_in >= MIN_FIRST_STAKE_LAMPORTS, ProgramError::InvalidArgument);\n{}let minted_shares = (((lamports_in as u128).checked_mul((pool_token_supply as u128).saturating_add(VIRTUAL_POOL_SHARES)).ok_or(ProgramError::ArithmeticOverflow)?) / ((total_lamports as u128).saturating_add(VIRTUAL_POOL_SHARES))) as u64;\n{}require!(minted_shares > 0, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `MIN_FIRST_STAKE_LAMPORTS`, `u128` virtual-share `checked_mul`, and `minted_shares > 0` dust protection in `{}` (SG-V26-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -2072,7 +2197,7 @@ pub fn emit_unified_diff_patch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sarif_benchmark::{all_v25_rules, analyze_solana_source};
+    use crate::sarif_benchmark::{all_v26_rules, analyze_solana_source};
     use crate::v15_sarif_lsp_exporter::{
         render_sarif_v2_1_0_with_fixes, validate_sarif_v2_1_0_json,
     };
@@ -2235,16 +2360,16 @@ pub fn transfer_hook_execute(source_data: &[u8], vault: &mut VaultState, amount:
         let mut map = BTreeMap::new();
         map.insert("programs/t22/src/hook.rs".to_string(), src.to_string());
         let fixes_map = build_sarif_fixes_map(&map, &findings);
-        let rules = all_v25_rules();
+        let rules = all_v26_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &findings, &fixes_map);
 
         assert!(sarif.contains("\"fixes\": ["));
         assert!(sarif.contains("\"artifactChanges\": ["));
         assert!(sarif.contains("\"deletedRegion\":"));
         assert!(sarif.contains("\"insertedContent\":"));
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 117)
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 122)
             .expect("SARIF with fixes[] must pass strict schema validator");
-        assert_eq!(r_cnt, 117);
+        assert_eq!(r_cnt, 122);
         assert_eq!(res_cnt, findings.len());
     }
 
@@ -2420,10 +2545,10 @@ pub fn deposit_stale_read(ctx: Context<StaleReloadBad>, amount: u64) -> Result<u
             post_v19
         );
 
-        let rules = all_v25_rules();
+        let rules = all_v26_rules();
         let sarif = render_sarif_v2_1_0_with_fixes(&rules, &pre_v19, &fixes_map);
-        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 117).expect("valid v25 SARIF");
-        assert_eq!(r_cnt, 117);
+        let (r_cnt, res_cnt) = validate_sarif_v2_1_0_json(&sarif, 122).expect("valid v26 SARIF");
+        assert_eq!(r_cnt, 122);
         assert_eq!(res_cnt, 5);
     }
 
@@ -2785,6 +2910,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V25-005",
                 "programs/v25/src/bytemuck_pda.rs",
                 "use anchor_lang::prelude::*;\npub fn grow_orderbook_ring(pda: &AccountInfo, new_len: usize) -> Result<()> {\n    resize_zero_copy_pda(pda, new_len)?;\n    let _ring: &mut [u64] = bytemuck::cast_slice_mut(&mut pda.try_borrow_mut_data()?);\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v26_fix_17_all_five_suite26_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V26-001",
+                "programs/v26/src/hook_conf.rs",
+                "use anchor_lang::prelude::*;\npub fn execute_vault_hook_transfer(mint: &AccountInfo, hook_program: &AccountInfo, extra_meta_list: &AccountInfo, hook_authority: &AccountInfo, amount: u64) -> Result<()> {\n    dispatch_confidential_hook_cpi(mint, hook_program, extra_meta_list, hook_authority, amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V26-002",
+                "programs/v26/src/cnft_merkle.rs",
+                "use anchor_lang::prelude::*;\npub fn transfer_merkle_asset_leaf(merkle_tree: &AccountInfo, merkle_root: [u8; 32], leaf_hash: [u8; 32], proof_nodes: &[[u8; 32]]) -> Result<()> {\n    verify_cnft_merkle_leaf(merkle_tree, merkle_root, leaf_hash, proof_nodes)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V26-003",
+                "programs/v26/src/nonce_order.rs",
+                "use anchor_lang::prelude::*;\npub fn queue_offline_treasury_nonce(nonce_custodian: &AccountInfo, nonce_blockhash: [u8; 32]) -> Result<()> {\n    schedule_offline_nonce_tx(nonce_custodian, nonce_blockhash)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V26-004",
+                "programs/v26/src/remaining_slice.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_remaining_slice_fees(remaining_slice: &[AccountInfo], fee_lamports: u64) -> Result<()> {\n    debit_extra_accounts_slice(remaining_slice, fee_lamports)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V26-005",
+                "programs/v26/src/stake_pool_dust.rs",
+                "use anchor_lang::prelude::*;\npub fn issue_liquid_stake_shares(lamports_in: u64, pool_token_supply: u64, total_lamports: u64) -> Result<u64> {\n    let shares = mint_lst_pool_shares(lamports_in, pool_token_supply, total_lamports);\n    Ok(shares)\n}\n",
             ),
         ];
 

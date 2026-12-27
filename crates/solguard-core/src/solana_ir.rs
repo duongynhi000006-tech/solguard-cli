@@ -81,6 +81,7 @@ pub enum AnalyzerCategory {
     AltReturnDataNonceAndTransferHook,
     Token2022DeepTriage,
     BpfAltOracleAndMev,
+    HooksCnftNonceAndPool,
 }
 
 impl AnalyzerCategory {
@@ -111,6 +112,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::AltReturnDataNonceAndTransferHook => "ALT_RETURN_DATA_NONCE_AND_TRANSFER_HOOK",
             AnalyzerCategory::Token2022DeepTriage => "TOKEN_2022_DEEP_TRIAGE",
             AnalyzerCategory::BpfAltOracleAndMev => "BPF_ALT_ORACLE_AND_MEV",
+            AnalyzerCategory::HooksCnftNonceAndPool => "HOOKS_CNFT_NONCE_AND_POOL",
         }
     }
 }

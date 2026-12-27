@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v2.5.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (117 Rules across 25 Suites incl. Suite 25 BPF Loader v3 ProgramData/CPI Executable, ALT Stale-Index Swap Bypass, Pyth/Switchboard Negative-Exponent/Confidence/Staleness, DEX Zero-Min-Out/Deadline/Jito MEV Tip & Bytemuck Zero-Copy PDA Realloc/Rent Top-Up, Suite 24 Token-2022 Deep Real-OSS Triage, Suite 23 CPI Return-Data/ALT/Durable Nonce/Transfer-Hook/init_if_needed, Suite 22 Flash-Loan/Checked Sysvar/Lamport Rent/Realloc/Clock, Suite 21 Post-CPI Reload/T22/remaining_accounts/Closure/Oracle, Suite 20 T22 Transfer-Hook/CT/PDA/ALT/Sysvar + Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 19 Interprocedural CPI Taint & Anchor v0.30/v0.31 Safety, Suite 18 Token-2022 Extensions & Realloc, Suite 17 remaining_accounts & Multi-Hop CPI Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Pinocchio, 11/11 Sealevel Attacks; Native SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v2.6.0 -- Zero-Dependency Pure-Rust Solana Static Security Analyzer (122 Rules across 26 Suites incl. Suite 26 Token-2022 Transfer-Hook Confidential CPI Reentrancy/Meta Authority, Bubblegum/cNFT Merkle Root/Depth/Delegate, Durable Nonce Authority Retention/First-Ix Ordering, remaining_accounts Slice Substitution Dedup & Stake-Pool Share-Inflation Dust, Suite 25 BPF Loader v3/ALT/Oracle/Jito-MEV/Bytemuck, Suite 24 Token-2022 Deep Real-OSS Triage, Suite 23 CPI Return-Data/ALT/Durable Nonce/Transfer-Hook/init_if_needed, Suite 22 Flash-Loan/Checked Sysvar/Lamport Rent/Realloc/Clock, Suite 21 Post-CPI Reload/T22/remaining_accounts/Closure/Oracle, Suite 20 T22 Transfer-Hook/CT/PDA/ALT/Sysvar + Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 19 Interprocedural CPI Taint & Anchor v0.30/v0.31 Safety, Suite 18 Token-2022 Extensions & Realloc, Suite 17 remaining_accounts & Multi-Hop CPI Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Pinocchio, 11/11 Sealevel Attacks; Native SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v25-cli"
-path = "src/bin/solguard_v25_cli.rs"
+name = "solguard-v26-cli"
+path = "src/bin/solguard_v26_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }
