@@ -3143,6 +3143,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V37-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*perena_numeraire_program.key, EXPECTED_PERENA_NUMERAIRE_PROGRAM_ID);\n{}    require!(numeraire_amp_factor >= MIN_NUMERAIRE_AMP_FACTOR && numeraire_amp_factor <= MAX_NUMERAIRE_AMP_FACTOR && seed_pool_peg_dev_bps <= MAX_SEED_POOL_PEG_DEV_BPS, ProgramError::InvalidArgument);\n{}    let virtual_price_before_u128 = u128::from(virtual_price_before).checked_mul(1_000_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let virtual_price_after_u128 = u128::from(virtual_price_after).checked_mul(1_000_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(virtual_price_after_u128 >= virtual_price_before_u128 && numeraire_swap_out >= min_numeraire_swap_out && numeraire_lp_signer.is_signer && !seed_pool_paused, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*perena_numeraire_program.key, EXPECTED_PERENA_NUMERAIRE_PROGRAM_ID);\n{}require!(numeraire_amp_factor >= MIN_NUMERAIRE_AMP_FACTOR && numeraire_amp_factor <= MAX_NUMERAIRE_AMP_FACTOR && seed_pool_peg_dev_bps <= MAX_SEED_POOL_PEG_DEV_BPS, ProgramError::InvalidArgument);\n{}let virtual_price_before_u128 = u128::from(virtual_price_before).checked_mul(1_000_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let virtual_price_after_u128 = u128::from(virtual_price_after).checked_mul(1_000_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(virtual_price_after_u128 >= virtual_price_before_u128 && numeraire_swap_out >= min_numeraire_swap_out && numeraire_lp_signer.is_signer && !seed_pool_paused, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_PERENA_NUMERAIRE_PROGRAM_ID`, bound amp factor & peg deviation, verify checked `u128` virtual-price monotonicity, and check slippage floor, signed `numeraire_lp_signer`, and `!seed_pool_paused` in `{}` (SG-V37-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V37-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*loopscale_program.key, EXPECTED_LOOPSCALE_PROGRAM_ID);\n{}    require!(loopscale_apr_bps <= MAX_LOOPSCALE_APR_BPS && collateral_haircut_bps <= MAX_COLLATERAL_HAIRCUT_BPS && current_loan_ts <= loan_maturity_ts, ProgramError::InvalidArgument);\n{}    let loan_principal_debt_u128 = u128::from(principal).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let haircut_collateral_u128 = u128::from(collateral_usd).checked_mul(u128::from(10_000u64.saturating_sub(collateral_haircut_bps))).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(loan_principal_debt_u128 <= haircut_collateral_u128 && loopscale_borrower_signer.is_signer && !loopscale_loan_settled, ProgramError::InvalidAccountData);\n{}    loopscale_loan_settled = true;",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*loopscale_program.key, EXPECTED_LOOPSCALE_PROGRAM_ID);\n{}require!(loopscale_apr_bps <= MAX_LOOPSCALE_APR_BPS && collateral_haircut_bps <= MAX_COLLATERAL_HAIRCUT_BPS && current_loan_ts <= loan_maturity_ts, ProgramError::InvalidArgument);\n{}let loan_principal_debt_u128 = u128::from(principal).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let haircut_collateral_u128 = u128::from(collateral_usd).checked_mul(u128::from(10_000u64.saturating_sub(collateral_haircut_bps))).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(loan_principal_debt_u128 <= haircut_collateral_u128 && loopscale_borrower_signer.is_signer && !loopscale_loan_settled, ProgramError::InvalidAccountData);\n{}loopscale_loan_settled = true;\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_LOOPSCALE_PROGRAM_ID`, bound fixed APR, collateral haircut & maturity, verify checked `u128` debt ceiling, and lock `loopscale_loan_settled = true` under signed `loopscale_borrower_signer` in `{}` (SG-V37-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V37-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*raydium_launchlab_program.key, EXPECTED_RAYDIUM_LAUNCHLAB_PROGRAM_ID);\n{}    require!(launchlab_quote_raised >= launchlab_migrate_threshold && launchlab_platform_fee_bps <= MAX_LAUNCHLAB_FEE_BPS && current_launchlab_ts >= launchlab_vesting_cliff_ts, ProgramError::InvalidArgument);\n{}    let launchlab_k_before_u128 = u128::from(base_res_before).checked_mul(u128::from(quote_res_before)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let launchlab_k_after_u128 = u128::from(base_res_after).checked_mul(u128::from(quote_res_after)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(launchlab_k_after_u128 >= launchlab_k_before_u128 && launchlab_amount_out >= min_launchlab_amount_out && launchlab_migrator_signer.is_signer && !launchlab_curve_migrated, ProgramError::InvalidAccountData);\n{}    launchlab_curve_migrated = true;",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*raydium_launchlab_program.key, EXPECTED_RAYDIUM_LAUNCHLAB_PROGRAM_ID);\n{}require!(launchlab_quote_raised >= launchlab_migrate_threshold && launchlab_platform_fee_bps <= MAX_LAUNCHLAB_FEE_BPS && current_launchlab_ts >= launchlab_vesting_cliff_ts, ProgramError::InvalidArgument);\n{}let launchlab_k_before_u128 = u128::from(base_res_before).checked_mul(u128::from(quote_res_before)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let launchlab_k_after_u128 = u128::from(base_res_after).checked_mul(u128::from(quote_res_after)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(launchlab_k_after_u128 >= launchlab_k_before_u128 && launchlab_amount_out >= min_launchlab_amount_out && launchlab_migrator_signer.is_signer && !launchlab_curve_migrated, ProgramError::InvalidAccountData);\n{}launchlab_curve_migrated = true;\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_RAYDIUM_LAUNCHLAB_PROGRAM_ID`, enforce graduation threshold, fee cap & vesting cliff, verify checked `u128` constant-product curve bound & slippage floor, and lock `launchlab_curve_migrated = true` under signed `launchlab_migrator_signer` in `{}` (SG-V37-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V37-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*tensor_swap_program.key, EXPECTED_TENSOR_SWAP_PROGRAM_ID);\n{}    require!(tensor_curve_delta_bps <= MAX_TENSOR_CURVE_DELTA_BPS && creator_royalty_bps >= min_creator_royalty_bps && tensor_maker_fee_bps <= MAX_TENSOR_MAKER_FEE_BPS, ProgramError::InvalidArgument);\n{}    let tensor_escrow_paid_u128 = u128::from(escrow_lamports).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let tensor_total_price_u128 = u128::from(spot_price_lamports).checked_mul(u128::from(nft_qty)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(tensor_escrow_paid_u128 >= tensor_total_price_u128 && tensor_pool_owner.is_signer && !tensor_order_filled, ProgramError::InvalidAccountData);\n{}    tensor_order_filled = true;",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*tensor_swap_program.key, EXPECTED_TENSOR_SWAP_PROGRAM_ID);\n{}require!(tensor_curve_delta_bps <= MAX_TENSOR_CURVE_DELTA_BPS && creator_royalty_bps >= min_creator_royalty_bps && tensor_maker_fee_bps <= MAX_TENSOR_MAKER_FEE_BPS, ProgramError::InvalidArgument);\n{}let tensor_escrow_paid_u128 = u128::from(escrow_lamports).checked_mul(10_000).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let tensor_total_price_u128 = u128::from(spot_price_lamports).checked_mul(u128::from(nft_qty)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(tensor_escrow_paid_u128 >= tensor_total_price_u128 && tensor_pool_owner.is_signer && !tensor_order_filled, ProgramError::InvalidAccountData);\n{}tensor_order_filled = true;\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_TENSOR_SWAP_PROGRAM_ID`, enforce curve-delta, creator-royalty & maker-fee bounds, verify checked `u128` escrow settlement, and lock `tensor_order_filled = true` under signed `tensor_pool_owner` in `{}` (SG-V37-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V37-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*helium_subdao_program.key, EXPECTED_HELIUM_SUBDAO_PROGRAM_ID);\n{}    require!(vehnt_lockup_end_ts > current_subdao_ts && dc_burn_amount > 0 && subdao_epoch_id == current_subdao_epoch, ProgramError::InvalidArgument);\n{}    let subdao_dc_burned_u128 = u128::from(dc_prior).checked_add(u128::from(dc_burn_amount)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let vehnt_voting_power_u128 = u128::from(staked_hnt).checked_mul(u128::from(lockup_multiplier)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(subdao_dc_burned_u128 >= expected_dc_burn_u128 && vehnt_voting_power_u128 <= max_vehnt_voting_power_u128 && subdao_delegator_signer.is_signer && !subdao_epoch_claimed, ProgramError::InvalidAccountData);\n{}    subdao_epoch_claimed = true;",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*helium_subdao_program.key, EXPECTED_HELIUM_SUBDAO_PROGRAM_ID);\n{}require!(vehnt_lockup_end_ts > current_subdao_ts && dc_burn_amount > 0 && subdao_epoch_id == current_subdao_epoch, ProgramError::InvalidArgument);\n{}let subdao_dc_burned_u128 = u128::from(dc_prior).checked_add(u128::from(dc_burn_amount)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let vehnt_voting_power_u128 = u128::from(staked_hnt).checked_mul(u128::from(lockup_multiplier)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(subdao_dc_burned_u128 >= expected_dc_burn_u128 && vehnt_voting_power_u128 <= max_vehnt_voting_power_u128 && subdao_delegator_signer.is_signer && !subdao_epoch_claimed, ProgramError::InvalidAccountData);\n{}subdao_epoch_claimed = true;\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_HELIUM_SUBDAO_PROGRAM_ID`, validate veHNT lockup, DC burn & epoch alignment, verify checked `u128` DC conservation & voting-power ceiling, and lock `subdao_epoch_claimed = true` under signed `subdao_delegator_signer` in `{}` (SG-V37-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -4677,6 +4802,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V36-005",
                 "programs/v36/src/squads_smart_acct.rs",
                 "use anchor_lang::prelude::*;\npub fn run_ssa(spend_lamports: u64) -> Result<()> {\n    execute_squads_smart_account_v36(spend_lamports)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v37_fix_28_all_five_suite37_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V37-001",
+                "programs/v37/src/perena.rs",
+                "use anchor_lang::prelude::*;\npub fn run_perena(amount_in: u64, min_numeraire_swap_out: u64) -> Result<u64> {\n    swap_perena_numeraire_seed_pool_v37(amount_in, min_numeraire_swap_out)?;\n    Ok(min_numeraire_swap_out)\n}\n",
+            ),
+            (
+                "SG-V37-002",
+                "programs/v37/src/loopscale.rs",
+                "use anchor_lang::prelude::*;\npub fn run_loopscale(principal: u64, collateral_usd: u64) -> Result<()> {\n    fill_loopscale_orderbook_loan_v37(principal, collateral_usd)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V37-003",
+                "programs/v37/src/launchlab.rs",
+                "use anchor_lang::prelude::*;\npub fn run_launchlab(quote_raised: u64, min_launchlab_amount_out: u64) -> Result<u64> {\n    migrate_launchlab_to_cpswap_v37(quote_raised, min_launchlab_amount_out)?;\n    Ok(min_launchlab_amount_out)\n}\n",
+            ),
+            (
+                "SG-V37-004",
+                "programs/v37/src/tensorswap.rs",
+                "use anchor_lang::prelude::*;\npub fn run_tswap(spot_price_lamports: u64) -> Result<()> {\n    buy_tensor_swap_nft_pool_v37(spot_price_lamports)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V37-005",
+                "programs/v37/src/helium_subdao.rs",
+                "use anchor_lang::prelude::*;\npub fn run_helium(dc_burn_amount: u64) -> Result<()> {\n    claim_helium_subdao_epoch_v37(dc_burn_amount)?;\n    Ok(())\n}\n",
             ),
         ];
 

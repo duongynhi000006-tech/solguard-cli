@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v3.6.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v3.7.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 37 Perena Numeraire StableSwap Seed-Pool Peg/Virtual-Price/Ramp, Loopscale Fixed-Rate
+//! Credit Orderbook Loan/Collateral-Haircut/Settlement, Raydium LaunchLab Bonding Curve
+//! Graduation/Vesting-Cliff/CPSwap-Migration, Tensor Swap NFT AMM Curve-Delta/Royalty/Escrow,
+//! and Helium SubDAO DePIN veHNT Delegation/Data-Credit Burn/Epoch Score (`SG-V37-001..005`)
+//! (`177` Rules / `37` Suites!),
 //! Suite 36 Kamino Multiply Flash-Leverage Loop LTV/Slippage/Rebalance, Meteora DAMM v2
 //! Dynamic Fee-Scheduler/Sqrt-Price/Position-Split, Solayer sUSD T-Bill Yield Rebase/Epoch-Cap,
 //! Exponent Finance PT/YT Maturity Strip/Implied-Rate, and Squads Smart-Account Policy
@@ -120,6 +125,7 @@ pub mod v33_surge_kvault_dca_dln_emode_analyzer;
 pub mod v34_raydiumcpmm_meteoradbc_marginfi_phoenix_fragmetric_analyzer;
 pub mod v35_jitotip_jupperps_wormholentt_pumpamm_driftvault_analyzer;
 pub mod v36_kaminomult_meteoradamm_solayersusd_exponentptyt_squadssmart_analyzer;
+pub mod v37_perena_loopscale_launchlab_tensorswap_helium_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

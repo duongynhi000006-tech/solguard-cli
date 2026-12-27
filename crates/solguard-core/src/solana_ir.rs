@@ -92,6 +92,7 @@ pub enum AnalyzerCategory {
     RaydiumCpmmMeteoraDbcMarginfiPhoenixFragmetric,
     JitoTipJupPerpsWormholeNttPumpAmmDriftVault,
     KaminoMultMeteoraDammSolayerSusdExponentPtYtSquadsSmart,
+    PerenaLoopscaleLaunchLabTensorSwapHelium,
 }
 
 impl AnalyzerCategory {
@@ -133,6 +134,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::RaydiumCpmmMeteoraDbcMarginfiPhoenixFragmetric => "RAYDIUM_CPMM_METEORA_DBC_MARGINFI_PHOENIX_FRAGMETRIC",
             AnalyzerCategory::JitoTipJupPerpsWormholeNttPumpAmmDriftVault => "JITO_TIP_JUP_PERPS_WORMHOLE_NTT_PUMP_AMM_DRIFT_VAULT",
             AnalyzerCategory::KaminoMultMeteoraDammSolayerSusdExponentPtYtSquadsSmart => "KAMINO_MULT_METEORA_DAMM_SOLAYER_SUSD_EXPONENT_PT_YT_SQUADS_SMART",
+            AnalyzerCategory::PerenaLoopscaleLaunchLabTensorSwapHelium => "PERENA_LOOPSCALE_LAUNCHLAB_TENSORSWAP_HELIUM",
         }
     }
 }
