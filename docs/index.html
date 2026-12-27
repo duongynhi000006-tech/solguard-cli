@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="SolGuard CLI v4.0.0 Bicentennial 202-Rule Milestone Interactive Verification Workbench: 202 Rust rules / 42 suites, 708/708 Rust tests, 376/376 self-test, 6-repo real Solana OSS benchmark (490 + 0 = 490), 20-suite real GNU patch -p1 (incl. 25 -> 0), and 187/187 live WebCrypto 140-byte SGATTEST verifier.">
-  <title>SolGuard CLI v4.0.0 -- Bicentennial 202-Rule Milestone Workbench (202R / 42S | 708 Rust Tests | 376 Self-Test | 187 SGATTEST)</title>
+  <meta name="description" content="SolGuard CLI v5.0.0 Interprocedural Call-Graph & Cross-Instruction Taint Workbench: 227 Rust rules / 47 suites, 778/778 Rust tests, 426/426 self-test, 6-repo real Solana OSS InterprocCallGraph benchmark (4,558 fns / 4,091 edges / 490 + 0 = 490), 21-suite real GNU patch -p1 (incl. cross-file 25 -> 0), and 194/194 live WebCrypto 140-byte SGATTEST verifier.">
+  <title>SolGuard CLI v5.0.0 -- Interprocedural Call-Graph Workbench (227R / 47S | 778 Rust Tests | 426 Self-Test | 194 SGATTEST)</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -18,14 +18,15 @@
       <div class="brand-group">
         <img src="./media/logo_solguard_v13_1024x1024.png" alt="SolGuard CLI Shield Emblem" class="brand-logo" width="44" height="44">
         <div>
-          <div class="brand-title">SolGuard CLI <span class="ver-pill">v4.0.0 &middot; 202R / 42S</span></div>
-          <div class="brand-sub">Colosseum Eternal Hackathon (Project #18310) &middot; Bicentennial 202-Rule Milestone Workbench</div>
+          <div class="brand-title">SolGuard CLI <span class="ver-pill">v5.0.0 &middot; 227R / 47S</span></div>
+          <div class="brand-sub">Colosseum Eternal Hackathon (Project #18310) &middot; Whole-Workspace InterprocCallGraph Workbench</div>
         </div>
       </div>
       <nav class="header-links" aria-label="External resources">
+        <a href="./deck/solguard_v50_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-purple">10-Slide Deck PDF</a>
         <a href="https://youtu.be/jffP7NqfvQo" target="_blank" rel="noopener noreferrer" class="btn btn-amber">Week-1 Sprint (60s)</a>
         <a href="https://youtu.be/Y7F8NCtf-t8" target="_blank" rel="noopener noreferrer" class="btn btn-teal">Product Demo (150s)</a>
-        <a href="https://youtu.be/-sfSrBUHJcA" target="_blank" rel="noopener noreferrer" class="btn btn-purple">Founder Pitch (115s)</a>
+        <a href="https://youtu.be/-sfSrBUHJcA" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Founder Pitch (115s)</a>
         <a href="https://github.com/duongynhi000006-tech/solguard-cli" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">GitHub</a>
         <a href="https://colosseum.com/arena/projects/solguard-cli" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Colosseum #18310</a>
       </nav>
@@ -36,16 +37,16 @@
     <!-- Hero Section -->
     <section class="hero-card" aria-labelledby="hero-heading">
       <div class="hero-copy">
-        <div class="eyebrow">BICENTENNIAL 202-RULE MILESTONE &middot; ZERO EXTERNAL CRATES &middot; STRICT-CSP OFFLINE WORKBENCH</div>
-        <h1 id="hero-heading">202-Rule Pure-Rust Solana Security Engine, 20-Suite Real Patch Autofix (incl. 25 -&gt; 0) &amp; 187-Vector WebCrypto SGATTEST Verifier</h1>
+        <div class="eyebrow">V5.0.0 ARCHITECTURAL LEAP &middot; WHOLE-WORKSPACE INTERPROCCALLGRAPH &middot; STRICT-CSP OFFLINE WORKBENCH</div>
+        <h1 id="hero-heading">227-Rule Pure-Rust Interprocedural Call-Graph Engine, 21-Suite Real Patch Autofix (25 -&gt; 0 Cross-File) &amp; 194-Vector WebCrypto SGATTEST Verifier</h1>
         <p class="hero-lead">
-          All numbers below are loaded deterministically from <code>docs/data/v40_benchmark_and_vectors.json</code>, pinned to LIVE <code>SolGuard CLI v4.0.0</code> Core (commit <code>e055ad48</code> on GitHub <code>main</code>; LIVE Pages baseline <code>dfbb0b70</code>; <code>708/708</code> Rust tests, <code>376/376</code> self-test, <code>20/20</code> real GNU <code>patch -p1</code> suites, Day-1 <code>TMPDIR</code> guard, <code>0</code> external Rust crates, <code>0</code> npm runtime deps, <code>#![forbid(unsafe_code)]</code>).
+          All numbers below are loaded deterministically from <code>docs/data/v50_benchmark_and_vectors.json</code>, pinned 1:1 to LIVE <code>SolGuard CLI v5.0.0</code> Core (commit <code>041d73c5</code> on GitHub <code>main</code>; prior Pages baseline <code>e3238dc7</code>; <code>778/778</code> Rust tests, <code>426/426</code> self-test, <code>4,558</code> fns / <code>4,091</code> call edges / <code>2,743</code> cross-file edges / <code>34</code> cycles broken, <code>21/21</code> real GNU <code>patch -p1</code> suites, <code>0</code> external Rust crates, <code>0</code> npm runtime deps, <code>#![forbid(unsafe_code)]</code>).
         </p>
         <div class="status-pills" id="heroPills">
-          <span class="pill pill-teal">202 Rules &middot; 42 Suites</span>
-          <span class="pill pill-cyan">708/708 Rust Tests &middot; 376/376 Self-Test</span>
-          <span class="pill pill-purple">490 + 0 = 490 (0 S38-42 FP)</span>
-          <span class="pill pill-amber">187/187 SGATTEST &middot; 25 -&gt; 0 Patch</span>
+          <span class="pill pill-teal">227 Rules &middot; 47 Suites</span>
+          <span class="pill pill-cyan">778/778 Rust Tests &middot; 426/426 Self-Test</span>
+          <span class="pill pill-purple">4,558 Fns / 4,091 Edges &middot; 490 + 0 = 490</span>
+          <span class="pill pill-amber">194/194 SGATTEST &middot; 21/21 Real Patch</span>
         </div>
       </div>
       <div class="hero-media">
@@ -61,41 +62,41 @@
     <section class="disclosure-banner" aria-label="Honest Git Release State and Solana Devnet Scope Disclosure">
       <div class="disclosure-badge">HONEST SCOPE DISCLOSURE</div>
       <div class="disclosure-text">
-        <strong>GitHub Release State:</strong> <code>main</code> HEAD is LIVE at <code>e055ad48</code> (v4.0.0 Core: 202R/42S/708 Rust/376 Self-Test/187 SGATTEST); LIVE GitHub Pages is at <code>dfbb0b70</code> (v3.6.0 HTTP 200) + LIVE 60s Video at <code>7a1f5685</code>; this v4.0.0 Strict-CSP Workbench &amp; Deck brings Pages to 1:1 parity with <code>e055ad48</code>.
-        <strong>Solana Devnet / Mainnet Flags:</strong> <code>devnet_program_deployed = false</code>, <code>live_mainnet_program_deployed = false</code>, <code>claimed_zero_days = 0</code>, <code>fabricated_tx_hashes = 0</code>. Prepared ephemeral Devnet deployer pubkey: <code>DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm</code> (cluster <code>requestAirdrop</code> HTTP 410 Gone; awaiting free faucet SOL). All 490 real-OSS hits are candid heuristic audit candidates.
+        <strong>GitHub Release State:</strong> <code>SolGuard CLI v5.0.0</code> Core is LIVE on <code>main</code> at commit <code>041d73c5</code> (227R/47S/778 Rust/426 Self-Test/194 SGATTEST); prior LIVE GitHub Pages baseline is <code>e3238dc7</code> (v4.0.0 HTTP 200) + LIVE 60s Video at <code>7a1f5685</code>; this v5.0.0 Strict-CSP Workbench &amp; 10-Slide Deck brings Pages to 1:1 parity with <code>041d73c5</code>.
+        <strong>Solana Devnet / Mainnet Flags:</strong> <code>devnet_program_deployed = false</code>, <code>live_mainnet_program_deployed = false</code>, <code>claimed_zero_days = 0</code>, <code>fabricated_tx_hashes = 0</code>, <code>paid_gpu_spend_usd = $0.00</code>. Prepared ephemeral Devnet deployer pubkey: <code>DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm</code> (cluster <code>requestAirdrop</code> HTTP 410 Gone; awaiting free faucet SOL). All 490 real-OSS hits are candid heuristic audit candidates.
       </div>
     </section>
 
     <!-- Top KPI Bar -->
     <section class="kpi-grid" id="kpiGrid" aria-label="Key verified telemetry">
       <article class="kpi-card kpi-teal">
-        <div class="kpi-label">Bicentennial Rule Engine</div>
-        <div class="kpi-value" id="kpiRules">202 / 42</div>
-        <div class="kpi-sub" id="kpiSelfTest">376/376 self-test (194 TP / 182 TN / 0 FP)</div>
+        <div class="kpi-label">Interproc Rule Engine</div>
+        <div class="kpi-value" id="kpiRules">227 / 47</div>
+        <div class="kpi-sub" id="kpiSelfTest">426/426 self-test (219 TP / 207 TN / 0 FP)</div>
       </article>
       <article class="kpi-card kpi-cyan">
-        <div class="kpi-label">6-Repo Real Solana OSS</div>
+        <div class="kpi-label">6-Repo InterprocCallGraph</div>
         <div class="kpi-value" id="kpiProd">490 (+0)</div>
-        <div class="kpi-sub" id="kpiWall">231,127 prod LOC in 3.74s (-67.44% noise)</div>
+        <div class="kpi-sub" id="kpiWall">4,558 fns | 4,091 edges (2,743 x-file) | 4.60s</div>
       </article>
       <article class="kpi-card kpi-purple">
         <div class="kpi-label">SARIF fixes[] &amp; Real Patch</div>
         <div class="kpi-value" id="kpiFixes">266 / 235</div>
-        <div class="kpi-sub" id="kpiPatch">88 files &middot; 6/6 dry-run + 19x 5-&gt;0 + v4.0 25-&gt;0</div>
+        <div class="kpi-sub" id="kpiPatch">88 files &middot; 6/6 dry-run + 21/21 real patch (v5.0 25-&gt;0)</div>
       </article>
       <article class="kpi-card kpi-amber">
         <div class="kpi-label">Offline Tests &amp; SGATTEST</div>
-        <div class="kpi-value" id="kpiTests">708 + 5</div>
-        <div class="kpi-sub" id="kpiVectors">187/187 140B vectors &middot; 28/28 action negs rc=2</div>
+        <div class="kpi-value" id="kpiTests">778 + 5</div>
+        <div class="kpi-sub" id="kpiVectors">194/194 140B vectors &middot; 28 releases &middot; 0 ext crates</div>
       </article>
     </section>
 
     <!-- Primary Tab Navigation -->
     <nav class="tab-bar" role="tablist" aria-label="Workbench sections">
-      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="verifier" id="tabBtnVerifier">1. Live 140B SGATTEST Verifier (187)</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="benchmarks" id="tabBtnBenchmarks">2. 6-Repo OSS &amp; 20-Suite Patch</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rules" id="tabBtnRules">3. 202-Rule Catalog (42 Suites)</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="difflab" id="tabBtnDiffLab">4. 130-Class Diff Lab</button>
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="verifier" id="tabBtnVerifier">1. Live 140B SGATTEST Verifier (194)</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="benchmarks" id="tabBtnBenchmarks">2. 6-Repo CallGraph &amp; 21-Suite Patch</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rules" id="tabBtnRules">3. 227-Rule Catalog (47 Suites)</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="difflab" id="tabBtnDiffLab">4. 135-Class Diff Lab</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="artifacts" id="tabBtnArtifacts">5. 300-DPI Figures &amp; Deck Pins</button>
     </nav>
 
@@ -103,17 +104,18 @@
     <section class="tab-panel active" id="panel-verifier" role="tabpanel" aria-labelledby="tabBtnVerifier">
       <div class="panel-header">
         <div>
-          <h2>Live In-Browser 140-Byte <code>SGATTEST</code> Cryptographic Verifier (187 Vectors Across 27 Releases)</h2>
+          <h2>Live In-Browser 140-Byte <code>SGATTEST</code> Cryptographic Verifier (194 Vectors Across 28 Releases)</h2>
           <p class="panel-sub">Powered by verbatim zero-dependency <code>docs/lib/solguard-verify.mjs</code> using browser WebCrypto <code>crypto.subtle.digest("SHA-256")</code> and pure-JS FIPS 180-4 SHA-256 cross-checking.</p>
         </div>
-        <div class="badge-counter" id="presetCountBadge">187 / 187 vectors</div>
+        <div class="badge-counter" id="presetCountBadge">194 / 194 vectors</div>
       </div>
 
       <div class="card">
         <div class="filter-bar">
-          <div class="filter-label">Filter by Release (28 Zero-Overflow Pills: All + v4.0 + v3.7..v1.2):</div>
+          <div class="filter-label">Filter by Release (29 Zero-Overflow Pills: All + v5.0 + v4.0 + v3.7..v1.2):</div>
           <div class="pill-wrap" id="releaseFilterPills" role="group" aria-label="Filter SGATTEST vectors by release">
-            <button type="button" class="filter-pill active" data-release="ALL">All (187)</button>
+            <button type="button" class="filter-pill active" data-release="ALL">All (194)</button>
+            <button type="button" class="filter-pill" data-release="v5.0">v5.0 (227R)</button>
             <button type="button" class="filter-pill" data-release="v4.0">v4.0 (202R)</button>
             <button type="button" class="filter-pill" data-release="v3.7">v3.7 (177R)</button>
             <button type="button" class="filter-pill" data-release="v3.6">v3.6 (172R)</button>
@@ -151,7 +153,7 @@
           </div>
           <div class="control-actions">
             <button type="button" class="btn btn-teal" id="btnVerifyActive">Verify Active Preset</button>
-            <button type="button" class="btn btn-purple" id="btnVerifyAll">Batch Verify All 187 Vectors</button>
+            <button type="button" class="btn btn-purple" id="btnVerifyAll">Batch Verify All 194 Vectors</button>
           </div>
         </div>
 
@@ -179,22 +181,22 @@
           </div>
         </div>
 
-        <div class="batch-banner" id="batchResultBox">Click "Batch Verify All 187 Vectors" to cross-check every v1.2..v4.0 receipt in-browser.</div>
+        <div class="batch-banner" id="batchResultBox">Click "Batch Verify All 194 Vectors" to cross-check every v1.2..v5.0 receipt in-browser.</div>
       </div>
     </section>
 
-    <!-- TAB 2: 6-REPO REAL OSS BENCHMARK & 20-SUITE PATCH INSPECTOR -->
+    <!-- TAB 2: 6-REPO REAL OSS BENCHMARK & 21-SUITE PATCH INSPECTOR -->
     <section class="tab-panel" id="panel-benchmarks" role="tabpanel" aria-labelledby="tabBtnBenchmarks">
       <div class="panel-header">
         <div>
-          <h2>6-Repo Real Solana OSS Benchmark, Candid Triage &amp; 20-Suite Real GNU <code>patch -p1</code> Proofs</h2>
-          <p class="panel-sub">Exact <code>490 + 0 = 490</code> zero-FP parity across <code>231,127</code> production LOC in <code>3.74s</code> (<code>0</code> crashes, <code>0</code> Suites 38..42 FP, <code>claimed_zero_days = 0</code>).</p>
+          <h2>6-Repo Real Solana OSS <code>InterprocCallGraph</code> Benchmark &amp; 21-Suite Real GNU <code>patch -p1</code> Proofs</h2>
+          <p class="panel-sub">Exact <code>490 + 0 = 490</code> zero-FP parity across <code>231,127</code> production LOC in <code>4.60s</code> (<code>4,558</code> fns, <code>343</code> Anchor structs, <code>4,091</code> call edges, <code>2,743</code> cross-file, <code>34</code> cycles broken, <code>0</code> crashes, <code>claimed_zero_days = 0</code>).</p>
         </div>
-        <div class="badge-counter">6/6 dry-run PASS &middot; 20/20 Real Patch</div>
+        <div class="badge-counter">6/6 dry-run PASS &middot; 21/21 Real Patch</div>
       </div>
 
       <div class="card">
-        <h3>6 Flagship Solana OSS Repositories (Pinned Commits &amp; Deterministic Patch SHAs)</h3>
+        <h3>6 Flagship Solana OSS Repositories (Pinned Commits, InterprocCallGraph &amp; Patch SHAs)</h3>
         <div class="table-scroll">
           <table class="data-table" id="reposTable">
             <thead>
@@ -202,8 +204,9 @@
                 <th>Repository &amp; Commit</th>
                 <th>Files (Raw -&gt; Prod)</th>
                 <th>Prod LOC</th>
+                <th>InterprocCallGraph (Fns / Edges / X-File / Cycles)</th>
                 <th>Findings (Raw -&gt; Prod)</th>
-                <th>Suites 38-42 Delta</th>
+                <th>Suites 43-47 Delta</th>
                 <th>Wall (ms)</th>
                 <th>SARIF fixes[] / Hunks</th>
                 <th>GNU patch -p1</th>
@@ -226,31 +229,31 @@
       </div>
 
       <div class="card">
-        <h3>Bicentennial Suites 38..42 Real GNU <code>patch -p1</code> Inspector (<code>25 -&gt; 0</code> Across 5 Files / 5 Hunks)</h3>
+        <h3>v5.0.0 Interprocedural Suites 43..47 Real GNU <code>patch -p1</code> Inspector (<code>25 -&gt; 0</code> Across 15 Vuln / 20 Safe Cross-File Vault)</h3>
         <div class="pill-wrap" id="patchInspectorButtons"></div>
         <div class="patch-meta" id="patchInspectorMeta"></div>
         <pre class="code-pre" id="patchInspectorDiff"></pre>
       </div>
 
       <div class="card">
-        <h3>20 Multi-File Real GNU <code>patch -p1</code> Fixture Suites (Suites 19..37 <code>5 -&gt; 0</code> + Bicentennial Suites 38..42 <code>25 -&gt; 0</code>)</h3>
+        <h3>21 Multi-File Real GNU <code>patch -p1</code> Fixture Suites (Suites 19..37 <code>5 -&gt; 0</code> + v4.0 <code>25 -&gt; 0</code> + v5.0 Cross-File <code>25 -&gt; 0</code>)</h3>
         <div class="fixture-grid" id="fixturePairsGrid"></div>
       </div>
     </section>
 
-    <!-- TAB 3: 202-RULE CATALOG -->
+    <!-- TAB 3: 227-RULE CATALOG -->
     <section class="tab-panel" id="panel-rules" role="tabpanel" aria-labelledby="tabBtnRules">
       <div class="panel-header">
         <div>
-          <h2>Compiled Pure-Rust 202-Rule Catalog Across 42 Analyzer Suites</h2>
-          <p class="panel-sub">Filter by keyword, severity, or Bicentennial Suite 37..42 quick-filters. Every rule ships with CWE taxonomy and deterministic remediation guidance.</p>
+          <h2>Compiled Pure-Rust 227-Rule Catalog Across 47 Analyzer Suites</h2>
+          <p class="panel-sub">Filter by keyword, severity, or v5.0.0 Interprocedural Suites 43..47 &amp; v4.0.0 Suites 38..42 quick-filters. Every rule ships with CWE taxonomy and deterministic remediation guidance.</p>
         </div>
-        <div class="badge-counter" id="ruleCountBadge">202 / 202 rules</div>
+        <div class="badge-counter" id="ruleCountBadge">227 / 227 rules</div>
       </div>
 
       <div class="card">
         <div class="catalog-controls">
-          <input type="search" id="ruleSearchInput" class="text-input" placeholder="Search rule ID, name, CWE, or keyword (e.g., SG-V38, Pyth, Token2022, Bubblegum, Blink, Agave)..." aria-label="Search 202-rule catalog">
+          <input type="search" id="ruleSearchInput" class="text-input" placeholder="Search rule ID, name, CWE, or keyword (e.g., SG-V43, Interproc, CPI, PDA, Token2022, Flash, Alut)..." aria-label="Search 227-rule catalog">
           <select id="ruleSeverityFilter" class="select-input compact-select" aria-label="Filter by severity">
             <option value="ALL">All Severities</option>
             <option value="CRITICAL">CRITICAL</option>
@@ -259,16 +262,16 @@
             <option value="LOW">LOW</option>
           </select>
           <select id="ruleCategoryFilter" class="select-input compact-select" aria-label="Filter by suite category">
-            <option value="ALL">All 42 Categories</option>
+            <option value="ALL">All 47 Categories</option>
           </select>
         </div>
         <div class="pill-wrap" id="suiteQuickFilters">
-          <button type="button" class="filter-pill active" data-suite-prefix="ALL">All 202 Rules</button>
-          <button type="button" class="filter-pill" data-suite-prefix="SG-V37-">Suite 37 (5)</button>
-          <button type="button" class="filter-pill" data-suite-prefix="SG-V38-">Suite 38 Pyth/SB (5)</button>
-          <button type="button" class="filter-pill" data-suite-prefix="SG-V39-">Suite 39 T22 ZK (5)</button>
-          <button type="button" class="filter-pill" data-suite-prefix="SG-V40-">Suite 40 cNFT/Light (5)</button>
-          <button type="button" class="filter-pill" data-suite-prefix="SG-V41-">Suite 41 Blinks/Anchor (5)</button>
+          <button type="button" class="filter-pill active" data-suite-prefix="ALL">All 227 Rules</button>
+          <button type="button" class="filter-pill" data-suite-prefix="SG-V43-">Suite 43 CPI/Signer (5)</button>
+          <button type="button" class="filter-pill" data-suite-prefix="SG-V44-">Suite 44 PDA/Alias (5)</button>
+          <button type="button" class="filter-pill" data-suite-prefix="SG-V45-">Suite 45 T22/Oracle (5)</button>
+          <button type="button" class="filter-pill" data-suite-prefix="SG-V46-">Suite 46 Flash/AMM (5)</button>
+          <button type="button" class="filter-pill" data-suite-prefix="SG-V47-">Suite 47 Gov/Bridge/ZK (5)</button>
           <button type="button" class="filter-pill" data-suite-prefix="SG-V42-">Suite 42 Agave v2 (5)</button>
         </div>
         <div class="table-scroll">
@@ -289,35 +292,35 @@
       </div>
     </section>
 
-    <!-- TAB 4: 130-CLASS INTERACTIVE DIFF LAB -->
+    <!-- TAB 4: 135-CLASS INTERACTIVE DIFF LAB -->
     <section class="tab-panel" id="panel-difflab" role="tabpanel" aria-labelledby="tabBtnDiffLab">
       <div class="panel-header">
         <div>
-          <h2>130-Class Interactive Vulnerable vs Hardened Solana Rust Diff Lab</h2>
-          <p class="panel-sub">Includes Classes #1..#125 plus 5 new Bicentennial Suites 38..42 classes (#126 Pyth Pull v2, #127 Token-2022 Confidential ZK, #128 Light ZK Compression v2, #129 Solana Actions/Blinks, #130 Agave v2 ALUT Freeze).</p>
+          <h2>135-Class Interactive Vulnerable vs Hardened Solana Rust Diff Lab</h2>
+          <p class="panel-sub">Includes Classes #1..#130 plus 5 new v5.0.0 Interprocedural Multi-Hop Suites 43..47 classes (#131 Cross-File CPI Target Taint, #132 Cross-Ix PDA Domain Collision, #133 Cross-File Token-2022 Hook CEI, #134 Cross-Ix Flash-Loan Introspection, #135 Cross-File Governance Timelock).</p>
         </div>
-        <div class="badge-counter" id="diffCountBadge">130 classes</div>
+        <div class="badge-counter" id="diffCountBadge">135 classes</div>
       </div>
 
       <div class="card">
         <div class="verifier-controls">
           <div class="control-group grow">
-            <label for="diffClassSelect">Select Vulnerability Class (#1 .. #130):</label>
+            <label for="diffClassSelect">Select Vulnerability Class (#1 .. #135):</label>
             <select id="diffClassSelect" class="select-input"></select>
           </div>
           <div class="control-actions">
-            <button type="button" class="btn btn-teal" id="btnJumpV40Diff">Jump to Class #126 (Suite 38)</button>
-            <button type="button" class="btn btn-purple" id="btnJumpLastDiff">Jump to Class #130 (Suite 42)</button>
+            <button type="button" class="btn btn-teal" id="btnJumpV50Diff">Jump to Class #131 (Suite 43)</button>
+            <button type="button" class="btn btn-purple" id="btnJumpLastDiff">Jump to Class #135 (Suite 47)</button>
           </div>
         </div>
         <div id="diffMetaBanner" class="diff-meta"></div>
         <div class="two-col-grid">
           <div class="subcard danger-border">
-            <h3>Vulnerable Pattern (Flagged by SolGuard v4.0.0)</h3>
+            <h3>Vulnerable Cross-File Pattern (Flagged by SolGuard v5.0.0)</h3>
             <pre class="code-pre" id="diffVulnCode"></pre>
           </div>
           <div class="subcard ok-border">
-            <h3>Hardened Control (0 Findings / SARIF Fix Verified)</h3>
+            <h3>Hardened Transitive Guard Control (0 Findings / SARIF Fix Verified)</h3>
             <pre class="code-pre" id="diffSafeCode"></pre>
           </div>
         </div>
@@ -329,38 +332,38 @@
       <div class="panel-header">
         <div>
           <h2>300-DPI Pure-Vector Benchmark Figures &amp; 10-Slide $250k Colosseum Accelerator Deck</h2>
-          <p class="panel-sub">Zero embedded rasters in PDF (1440x810 pt, 6/6 clickable links) and exact 3600x2100 300-DPI (pHYs 11811x11811) PNG mirrors.</p>
+          <p class="panel-sub">Zero embedded rasters in PDF (1440x810 pt, 6/6 clickable links) and exact 3600x2100 300-DPI (pHYs 11811x11811) PNG figures served directly from GitHub Pages.</p>
         </div>
         <div class="badge-counter">0 PDF Rasters &middot; 300 DPI</div>
       </div>
 
       <div class="two-col-grid">
         <article class="card figure-card">
-          <h3>Figure 1: 6-Repo 202-Rule Bicentennial Benchmark (3600x2100, 300 DPI)</h3>
-          <img src="./media/fig1_solguard_v40_6repo_202rule_bicentennial_300dpi.png" alt="SolGuard CLI v4.0.0 Figure 1 6-Repo Bicentennial Benchmark 300 DPI" class="figure-img" id="fig1Img" width="3600" height="2100">
+          <h3>Figure 1: 6-Repo 227-Rule InterprocCallGraph Benchmark (3600x2100, 300 DPI)</h3>
+          <img src="./media/fig1_solguard_v50_6repo_227rule_interproc_300dpi.png" alt="SolGuard CLI v5.0.0 Figure 1 6-Repo InterprocCallGraph Benchmark 300 DPI" class="figure-img" id="fig1Img" width="3600" height="2100">
           <div class="pin-footer">
-            <span>File: <code>fig1_solguard_v40_6repo_202rule_bicentennial_300dpi.png</code></span>
-            <span>SHA-256: <code id="fig1PinCode">71bbd1724d916d98...</code></span>
+            <span>File: <code>fig1_solguard_v50_6repo_227rule_interproc_300dpi.png</code></span>
+            <span>SHA-256: <code id="fig1PinCode">bb35ebebdd199f05...</code></span>
           </div>
         </article>
         <article class="card figure-card">
-          <h3>Figure 2: Suites 38..42, 20-Suite Patch &amp; 187 SGATTEST (3600x2100, 300 DPI)</h3>
-          <img src="./media/fig2_solguard_v40_triage_20suite_25to0_and_187vectors_300dpi.png" alt="SolGuard CLI v4.0.0 Figure 2 Bicentennial Suites and 187 SGATTEST Vectors 300 DPI" class="figure-img" id="fig2Img" width="3600" height="2100">
+          <h3>Figure 2: Suites 43..47 Cross-File Patch (25 -&gt; 0), 21 Suites &amp; 194 SGATTEST (3600x2100, 300 DPI)</h3>
+          <img src="./media/fig2_solguard_v50_interproc_callgraph_21patch_and_194vectors_300dpi.png" alt="SolGuard CLI v5.0.0 Figure 2 Interprocedural Suites and 194 SGATTEST Vectors 300 DPI" class="figure-img" id="fig2Img" width="3600" height="2100">
           <div class="pin-footer">
-            <span>File: <code>fig2_solguard_v40_triage_20suite_25to0_and_187vectors_300dpi.png</code></span>
-            <span>SHA-256: <code id="fig2PinCode">42bbee0c7ac58431...</code></span>
+            <span>File: <code>fig2_solguard_v50_interproc_callgraph_21patch_and_194vectors_300dpi.png</code></span>
+            <span>SHA-256: <code id="fig2PinCode">100a38fc4699100d...</code></span>
           </div>
         </article>
       </div>
 
       <div class="card">
-        <h3>Pinned v4.0.0 Artifacts &amp; Cryptographic Provenance</h3>
+        <h3>Pinned v5.0.0 Artifacts &amp; Cryptographic Provenance</h3>
         <ul class="artifact-list">
-          <li><strong>10-Slide Pure-Vector Pitch Deck (0 Rasters, 6/6 /URIs):</strong> <code>deck/solguard_v40_colosseum_accelerator_deck.pdf</code> &middot; SHA-256 <code id="deckPinCode">3c5af0be822654c9...</code></li>
-          <li><strong>Pinned Workbench Data JSON:</strong> <code>docs/data/v40_benchmark_and_vectors.json</code> &middot; 202 rules, 42 suites, 187 SGATTEST presets, 130 Diff Lab classes, 20 real patch suites</li>
-          <li><strong>LIVE Core Commit (GitHub <code>main</code> HEAD):</strong> <code>e055ad48af5432e3dd9819efd44f546c36f73ad6</code> (<code>e055ad48</code>) &middot; Core <code>SHA256SUMS.txt</code> <code>c72785042704495c...</code></li>
-          <li><strong>LIVE Pages Baseline Commit:</strong> <code>dfbb0b70b96259ff34b3fda126519319eebcee24</code> (<code>dfbb0b70</code>) &middot; Week-1 60s Video <code>7a1f5685</code></li>
-          <li><strong>Verbatim Apache-2.0 LICENSE:</strong> <code>df9859f7a0ea8019...</code> &middot; Verbatim <code>docs/lib/solguard-verify.mjs</code>: <code>0527eba43d91c777...</code></li>
+          <li><strong>10-Slide Pure-Vector Pitch Deck (0 Rasters, 6/6 /URIs):</strong> <a href="./deck/solguard_v50_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer"><code>docs/deck/solguard_v50_colosseum_accelerator_deck.pdf</code></a> &middot; SHA-256 <code id="deckPinCode">1829d9ae445f438e...</code></li>
+          <li><strong>Pinned Workbench Data JSON:</strong> <code>docs/data/v50_benchmark_and_vectors.json</code> &middot; 227 rules, 47 suites, 194 SGATTEST presets, 135 Diff Lab classes, 21 real patch suites</li>
+          <li><strong>LIVE Core Commit (#508 on GitHub <code>main</code>):</strong> <code>041d73c5b141353789c181be62af6d1afc68f945</code> (<code>041d73c5</code>) &middot; Core <code>SHA256SUMS.txt</code> <code>198b54f5542bc36b...</code></li>
+          <li><strong>Prior LIVE Pages Baseline Commit (#509):</strong> <code>e3238dc7040dc2ad6086ab48dd66e8c81afe3229</code> (<code>e3238dc7</code>) &middot; Week-1 60s Video <code>7a1f5685</code></li>
+          <li><strong>Core <code>v50_interproc_callgraph_taint_engine.rs</code>:</strong> <code>1f92ca0fa6bb3e89...</code> &middot; Verbatim <code>docs/lib/solguard-verify.mjs</code>: <code>0527eba43d91c777...</code></li>
         </ul>
       </div>
     </section>
@@ -368,8 +371,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>SolGuard CLI v4.0.0 &middot; Apache-2.0 &middot; Author: Nguyen Quang Huy &middot; Zero-Dependency Pure-Rust + WebCrypto Workbench</span>
-      <span>LIVE Core/main <code>e055ad48</code> &middot; LIVE Pages <code>dfbb0b70</code> &middot; <code>devnet_program_deployed = false</code></span>
+      <span>SolGuard CLI v5.0.0 &middot; Apache-2.0 &middot; Author: Nguyen Quang Huy &middot; Zero-Dependency Pure-Rust InterprocCallGraph + WebCrypto Workbench</span>
+      <span>LIVE Core <code>041d73c5</code> &middot; Prior Pages <code>e3238dc7</code> &middot; <code>devnet_program_deployed = false</code></span>
     </div>
   </footer>
 

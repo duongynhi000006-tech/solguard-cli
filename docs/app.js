@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* SolGuard CLI v4.0.0 -- Strict-CSP Zero-Dependency Browser Workbench (202R / 42S / 187 SGATTEST) */
+/* SolGuard CLI v5.0.0 -- Strict-CSP Zero-Dependency Browser Workbench (227R / 47S / 194 SGATTEST) */
 
 import {
   decodeAttestation,
@@ -7,7 +7,7 @@ import {
   verifyAttestationAsync,
 } from "./lib/solguard-verify.mjs";
 
-const DATA_URL = "./data/v40_benchmark_and_vectors.json";
+const DATA_URL = "./data/v50_benchmark_and_vectors.json";
 
 let appData = null;
 let activeReleaseFilter = "ALL";
@@ -72,23 +72,24 @@ function setupTabs() {
 
 function renderTopKpis(data) {
   const ct = data.corpus_totals;
+  const ip = ct.v50_interproc_graph_totals;
   const qa = data.quality_gates;
   const st = data.self_test;
   document.getElementById("kpiRules").textContent = `${data.rules_count} / ${data.analyzer_suites}`;
   document.getElementById("kpiSelfTest").textContent =
     `${st.fixtures}/${st.fixtures} self-test (${st.tp} TP / ${st.tn} TN / ${st.fp} FP)`;
   document.getElementById("kpiProd").textContent =
-    `${ct.total_prod_findings} (+${ct.total_v40_suites38_42_prod_findings})`;
+    `${ct.total_prod_findings} (+${ct.total_v50_suites43_47_prod_findings})`;
   document.getElementById("kpiWall").textContent =
-    `${ct.total_loc.toLocaleString("en-US")} prod LOC in ${ct.total_prod_wall_sec.toFixed(2)}s (-${ct.corpus_noise_reduction_pct.toFixed(2)}% noise)`;
+    `${ip.functions_indexed.toLocaleString("en-US")} fns | ${ip.call_edges_resolved.toLocaleString("en-US")} edges (${ip.cross_file_edges_resolved.toLocaleString("en-US")} x-file) | ${ct.total_prod_wall_sec.toFixed(2)}s`;
   document.getElementById("kpiFixes").textContent =
     `${ct.total_prod_sarif_fixes} / ${ct.total_prod_patch_hunks}`;
   document.getElementById("kpiPatch").textContent =
-    `${ct.total_prod_patch_files} files | 6/6 dry-run + 19x 5->0 + v4.0 25->0`;
+    `${ct.total_prod_patch_files} files | 6/6 dry-run + ${qa.multi_file_real_patch_suites_passed}/${qa.multi_file_real_patch_suites_passed} real patch (v5.0 25->0)`;
   document.getElementById("kpiTests").textContent =
     `${qa.cargo_tests_passed} + ${qa.ts_sdk_tests_passed}`;
   document.getElementById("kpiVectors").textContent =
-    `${qa.sgattest_vectors_total}/${qa.sgattest_vectors_total} 140B vectors | ${qa.action_bash_negatives_blocked}/${qa.action_bash_negatives_blocked} action negs rc=2`;
+    `${qa.sgattest_vectors_total}/${qa.sgattest_vectors_total} 140B vectors | ${qa.sgattest_releases_count} releases | 0 ext crates`;
 }
 
 function populatePresetDropdown() {
@@ -215,7 +216,7 @@ async function runBatchVerifyAll() {
   const elapsed = (performance.now() - t0).toFixed(1);
   if (failed === 0 && passed === appData.attestation_presets.length) {
     banner.className = "batch-banner valid";
-    banner.textContent = `BATCH PASS: ${passed}/${appData.attestation_presets.length} SGATTEST vectors (v1.2..v3.7 + v4.0, 27 releases) verified bit-exact by WebCrypto + FIPS 180-4 in ${elapsed} ms (0 failures).`;
+    banner.textContent = `BATCH PASS: ${passed}/${appData.attestation_presets.length} SGATTEST vectors (v1.2..v4.0 + v5.0, 28 releases) verified bit-exact by WebCrypto + FIPS 180-4 in ${elapsed} ms (0 failures).`;
   } else {
     banner.className = "batch-banner rejected";
     banner.textContent = `BATCH FAILED: ${passed} passed, ${failed} failed in ${elapsed} ms.`;
@@ -276,7 +277,6 @@ function setupVerifierControls() {
       return;
     }
     const bytes = hexToBytes(activePreset.receipt.raw_140b_hex);
-    // Force critical_count >= 1 while setting flags = 0x01 (invalid clean gate claim)
     bytes[126] = 1;
     bytes[127] = 0;
     bytes[131] = 0x01;
@@ -295,6 +295,7 @@ function renderBenchmarksTab(data) {
   const tbody = document.getElementById("reposTableBody");
   clearNode(tbody);
   data.repositories.forEach((r) => {
+    const ip = r.v50_interproc_graph;
     const tr = document.createElement("tr");
     const tdRepo = document.createElement("td");
     tdRepo.appendChild(el("strong", "", r.repo));
@@ -304,10 +305,17 @@ function renderBenchmarksTab(data) {
 
     tr.appendChild(el("td", "", `${r.raw_files} -> ${r.prod_files}`));
     tr.appendChild(el("td", "", r.total_loc.toLocaleString("en-US")));
+    tr.appendChild(
+      el(
+        "td",
+        "",
+        `${ip.functions_indexed} / ${ip.call_edges_resolved} / ${ip.cross_file_edges_resolved} / c=${ip.cycles_broken} (d=${ip.max_call_depth})`
+      )
+    );
     tr.appendChild(el("td", "", `${r.raw_findings} -> ${r.prod_findings} (-${r.noise_reduction_pct.toFixed(2)}%)`));
-    tr.appendChild(el("td", "", `+${r.v40_suites38_42_prod_delta} (0 FP)`));
+    tr.appendChild(el("td", "", `+${r.v50_suites43_47_prod_delta} (0 FP)`));
     tr.appendChild(el("td", "", r.prod_wall_ms.toFixed(2)));
-    tr.appendChild(el("td", "", `${r.v40_sarif_fixes} fixes / ${r.v40_patch_hunks} hunks (${r.v40_patch_files}f)`));
+    tr.appendChild(el("td", "", `${r.v50_sarif_fixes} fixes / ${r.v50_patch_hunks} hunks (${r.v50_patch_files}f)`));
 
     const tdStatus = document.createElement("td");
     tdStatus.appendChild(el("span", "badge ok", "PASS"));
@@ -340,8 +348,8 @@ function renderBenchmarksTab(data) {
   const triageBox = document.getElementById("triageSummaryBox");
   clearNode(triageBox);
   const items = [
-    `Token-2022 Suites 24..42 SPL-internal FP: 0 across all 19 suites (incl. new Suite 39 Confidential/CpiGuard/Memo rules!).`,
-    `Token-2022 clients/rust-legacy/src/token.rs:639 (${t22.suite23_client_nonce_triage.rule_id}): ${t22.suite23_client_nonce_triage.classification} (claimed_zero_day=false).`,
+    `Whole-Workspace InterprocCallGraph: 4,558 functions, 343 Anchor structs, 4,091 call edges (2,743 cross-file, 34 cycles broken, depth=8) with 0 Suites 43..47 FP across 231,127 prod LOC.`,
+    `Token-2022 Suites 24..47 SPL-internal FP: 0 across all 24 suites; clients/rust-legacy/src/token.rs:639 (${t22.suite23_client_nonce_triage.rule_id}): ${t22.suite23_client_nonce_triage.classification} (claimed_zero_day=false).`,
     `Drift programs/drift/src/state/oracle.rs:425 (SG-V25-003): INLINE_HELPER_DELEGATES_ORACLE_GUARDS_TO_CALLER (claimed_zero_day=false).`,
     `Sealevel Attacks Recall: ${data.quality_gates.sealevel_insecure_recall} insecure/ detected with ${data.quality_gates.sealevel_recommended_fp}/11 recommended/ FP; claimed_zero_days=${t22.claimed_zero_days}.`,
   ];
@@ -349,14 +357,14 @@ function renderBenchmarksTab(data) {
   items.forEach((txt) => ul.appendChild(el("li", "", txt)));
   triageBox.appendChild(ul);
 
-  // Bicentennial 25 -> 0 Patch Inspector
+  // v5.0 Interprocedural 25 -> 0 Cross-File Patch Inspector
   const btnWrap = document.getElementById("patchInspectorButtons");
   const metaEl = document.getElementById("patchInspectorMeta");
   const diffEl = document.getElementById("patchInspectorDiff");
   clearNode(btnWrap);
 
   function showPatchSample(idx) {
-    const sample = data.v40_patch_inspector_samples[idx];
+    const sample = data.v50_patch_inspector_samples[idx];
     Array.from(btnWrap.querySelectorAll("button")).forEach((b, i) => {
       b.classList.toggle("active", i === idx);
     });
@@ -364,7 +372,7 @@ function renderBenchmarksTab(data) {
     diffEl.textContent = sample.diff;
   }
 
-  data.v40_patch_inspector_samples.forEach((sample, idx) => {
+  data.v50_patch_inspector_samples.forEach((sample, idx) => {
     const btn = el("button", `filter-pill${idx === 0 ? " active" : ""}`, `Suite ${sample.suite} (${sample.before_after})`);
     btn.type = "button";
     btn.addEventListener("click", () => showPatchSample(idx));
@@ -372,7 +380,7 @@ function renderBenchmarksTab(data) {
   });
   showPatchSample(0);
 
-  // 20 Multi-File Real GNU patch -p1 Fixture Suites (v19..v37 + v40 Bicentennial 25 -> 0)
+  // 21 Multi-File Real GNU patch -p1 Fixture Suites (v19..v37 + v40 + v50 Cross-File Interproc 25 -> 0)
   const fxGrid = document.getElementById("fixturePairsGrid");
   clearNode(fxGrid);
   const suiteKeys = [];
@@ -386,10 +394,17 @@ function renderBenchmarksTab(data) {
     });
   }
   suiteKeys.push({
-    label: "Suites 38..42 (Bicentennial)",
+    label: "Suites 38..42 (v4.0 Bicentennial)",
     key: "v40_multi_file_fixtures",
     vKey: "vulnerable_v40_vault",
     sKey: "safe_v40_vault",
+    expectedTotal: 25,
+  });
+  suiteKeys.push({
+    label: "Suites 43..47 (v5.0 Cross-File Interproc)",
+    key: "v50_multi_file_fixtures",
+    vKey: "vulnerable_v50_interproc_vault",
+    sKey: "safe_v50_interproc_vault",
     expectedTotal: 25,
   });
 
@@ -531,17 +546,17 @@ function setupDiffLab(data) {
   select.addEventListener("change", (evt) => {
     renderDiffClass(Number(evt.target.value));
   });
-  document.getElementById("btnJumpV40Diff").addEventListener("click", () => {
-    select.value = "125";
-    renderDiffClass(125);
+  document.getElementById("btnJumpV50Diff").addEventListener("click", () => {
+    select.value = "130";
+    renderDiffClass(130);
   });
   document.getElementById("btnJumpLastDiff").addEventListener("click", () => {
     const lastIdx = data.diff_lab.length - 1;
     select.value = String(lastIdx);
     renderDiffClass(lastIdx);
   });
-  select.value = "125";
-  renderDiffClass(125);
+  select.value = "130";
+  renderDiffClass(130);
 }
 
 async function init() {
