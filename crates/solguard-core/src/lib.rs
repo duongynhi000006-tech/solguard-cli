@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v2.6.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v2.7.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 27 Token-2022 `CpiGuard`/`RequiredMemoTransfers`, Lending Liquidation-Bonus &
+//! Bad-Debt Rounding, SPL-Governance Flash-Vote Snapshot/Quorum, CLMM Tick-Array Crossing &
+//! Q64.64 Fee-Growth Underflow, and Metaplex pNFT/Core `RuleSet` Royalty Enforcement
+//! (`SG-V27-001..005`) (`127` Rules / `27` Suites),
 //! Suite 26 Token-2022 Transfer-Hook Confidential CPI Reentrancy, Bubblegum/cNFT Merkle
 //! Root/Depth/Delegate Confusion, Durable Nonce Authority Retention & First-Instruction
 //! Ordering Hijack, `remaining_accounts` Slice Substitution Deduplication & Stake-Pool
-//! First-Depositor Share-Inflation Dust (`SG-V26-001..005`) (`122` Rules / `26` Suites),
+//! First-Depositor Share-Inflation Dust (`SG-V26-001..005`),
 //! Suite 25 BPF Loader v3 Upgrade, ALT Poisoning, Oracle Staleness & Jito/MEV Slippage
 //! (`SG-V25-001..005`: BPF Loader v3 `ProgramData` Authority Retention & CPI Executable Pin,
 //! Address Lookup Table Stale-Index Account-Swap CPI Bypass, Pyth/Switchboard Negative-Exponent
@@ -70,6 +74,7 @@ pub mod v23_alt_return_data_nonce_and_transfer_hook_analyzer;
 pub mod v24_token2022_deep_triage_analyzer;
 pub mod v25_bpf_alt_oracle_and_mev_analyzer;
 pub mod v26_hooks_cnft_nonce_and_pool_analyzer;
+pub mod v27_t22_guards_lending_gov_clmm_pnft_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

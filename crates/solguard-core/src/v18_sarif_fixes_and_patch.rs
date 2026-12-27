@@ -1893,6 +1893,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V27-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(cpi_guard_locked && require_incoming_transfer_memos, ProgramError::IllegalOwner);\n{}    require_keys_eq!(*memo_program.key, spl_memo::ID);",
+                    orig_line, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(cpi_guard_locked && require_incoming_transfer_memos, ProgramError::IllegalOwner);\n{}require_keys_eq!(*memo_program.key, spl_memo::ID);\n{}",
+                    indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce Token-2022 `cpi_guard_locked`, `require_incoming_transfer_memos`, and `spl_memo::ID` program pin in `{}` (SG-V27-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V27-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(liquidation_bonus_bps <= MAX_LIQ_BONUS_BPS && close_factor_bps <= MAX_CLOSE_FACTOR_BPS, ProgramError::InvalidArgument);\n{}    require!(repay_amount <= max_close_factor_repay && protocol_reserves >= bad_debt_reserve_floor, ProgramError::InvalidArgument);\n{}    let _seized_u128 = (repay_amount as u128).checked_mul(10_000u128 + liquidation_bonus_bps as u128).ok_or(ProgramError::ArithmeticOverflow)?.div_ceil(10_000u128);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(liquidation_bonus_bps <= MAX_LIQ_BONUS_BPS && close_factor_bps <= MAX_CLOSE_FACTOR_BPS, ProgramError::InvalidArgument);\n{}require!(repay_amount <= max_close_factor_repay && protocol_reserves >= bad_debt_reserve_floor, ProgramError::InvalidArgument);\n{}let _seized_u128 = (repay_amount as u128).checked_mul(10_000u128 + liquidation_bonus_bps as u128).ok_or(ProgramError::ArithmeticOverflow)?.div_ceil(10_000u128);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce `MAX_LIQ_BONUS_BPS`, `MAX_CLOSE_FACTOR_BPS`, `u128` `div_ceil`, and `bad_debt_reserve_floor` in `{}` (SG-V27-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V27-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(voter_deposit_slot < proposal_snapshot_slot && votes_cast_bps >= MIN_QUORUM_BPS, ProgramError::InvalidArgument);\n{}    require!(voter_authority.is_signer, ProgramError::MissingRequiredSignature);\n{}    require_keys_eq!(*voter_weight_record.owner, EXPECTED_REALM_GOV_PROGRAM);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(voter_deposit_slot < proposal_snapshot_slot && votes_cast_bps >= MIN_QUORUM_BPS, ProgramError::InvalidArgument);\n{}require!(voter_authority.is_signer, ProgramError::MissingRequiredSignature);\n{}require_keys_eq!(*voter_weight_record.owner, EXPECTED_REALM_GOV_PROGRAM);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce pre-proposal `proposal_snapshot_slot` deposit lockup, `MIN_QUORUM_BPS`, signer check, and `EXPECTED_REALM_GOV_PROGRAM` pin in `{}` (SG-V27-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V27-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require!(start_tick_index % (TICK_ARRAY_SIZE * tick_spacing) == 0, ProgramError::InvalidArgument);\n{}    require!(tick_array_next.key() != tick_array_curr.key(), ProgramError::InvalidAccountData);\n{}    let _delta = fee_growth_global_x64.wrapping_sub(fee_growth_outside_x64);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require!(start_tick_index % (TICK_ARRAY_SIZE * tick_spacing) == 0, ProgramError::InvalidArgument);\n{}require!(tick_array_next.key() != tick_array_curr.key(), ProgramError::InvalidAccountData);\n{}let _delta = fee_growth_global_x64.wrapping_sub(fee_growth_outside_x64);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Enforce CLMM `TICK_ARRAY_SIZE * tick_spacing` alignment, duplicate tick-array check, and modular `wrapping_sub` fee growth in `{}` (SG-V27-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V27-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*auth_rules_program.key, MPL_TOKEN_AUTH_RULES_ID);\n{}    require_keys_eq!(*rule_set.key, expected_rule_set_pda);\n{}    require!(token_record_state == TokenState::Unlocked && royalty_paid >= required_royalty_bps_amount, ProgramError::IllegalOwner);",
+                    orig_line, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*auth_rules_program.key, MPL_TOKEN_AUTH_RULES_ID);\n{}require_keys_eq!(*rule_set.key, expected_rule_set_pda);\n{}require!(token_record_state == TokenState::Unlocked && royalty_paid >= required_royalty_bps_amount, ProgramError::IllegalOwner);\n{}",
+                    indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `MPL_TOKEN_AUTH_RULES_ID`, `expected_rule_set_pda`, `TokenState::Unlocked`, and creator royalty enforcement in `{}` (SG-V27-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -2957,6 +3082,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V26-005",
                 "programs/v26/src/stake_pool_dust.rs",
                 "use anchor_lang::prelude::*;\npub fn issue_liquid_stake_shares(lamports_in: u64, pool_token_supply: u64, total_lamports: u64) -> Result<u64> {\n    let shares = mint_lst_pool_shares(lamports_in, pool_token_supply, total_lamports);\n    Ok(shares)\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v27_fix_18_all_five_suite27_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V27-001",
+                "programs/v27/src/t22_cpi_memo.rs",
+                "use anchor_lang::prelude::*;\npub fn execute_memo_gated_payout(token_account: &AccountInfo, memo_ix: &AccountInfo, amount: u64) -> Result<()> {\n    dispatch_cpi_guarded_transfer(token_account, memo_ix, amount)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V27-002",
+                "programs/v27/src/lending_liq.rs",
+                "use anchor_lang::prelude::*;\npub fn process_underwater_seize(repay_amount: u64, total_debt: u64, liquidation_bonus_bps: u64) -> Result<u64> {\n    let seized = compute_liquidation_bonus_seize(repay_amount, total_debt, liquidation_bonus_bps);\n    Ok(seized)\n}\n",
+            ),
+            (
+                "SG-V27-003",
+                "programs/v27/src/gov_flash_vote.rs",
+                "use anchor_lang::prelude::*;\npub fn submit_dao_ballot(voter_weight_record: &AccountInfo, proposal: &AccountInfo, ballot_weight: u64) -> Result<()> {\n    cast_governance_ballot_v27(voter_weight_record, proposal, ballot_weight)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V27-004",
+                "programs/v27/src/clmm_tick.rs",
+                "use anchor_lang::prelude::*;\npub fn advance_clmm_tick_step(tick_array_curr: &AccountInfo, tick_array_next: &AccountInfo, start_tick_index: i32, fee_growth_global_x64: u128, fee_growth_outside_x64: u128) -> Result<u128> {\n    let inside = cross_clmm_tick_array_step(tick_array_curr, tick_array_next, start_tick_index, fee_growth_global_x64, fee_growth_outside_x64)?;\n    Ok(inside)\n}\n",
+            ),
+            (
+                "SG-V27-005",
+                "programs/v27/src/pnft_ruleset.rs",
+                "use anchor_lang::prelude::*;\npub fn settle_programmable_nft(asset_mint: &AccountInfo, token_record: &AccountInfo, rule_set: &AccountInfo, sale_lamports: u64) -> Result<()> {\n    transfer_pnft_with_ruleset(asset_mint, token_record, rule_set, sale_lamports)?;\n    Ok(())\n}\n",
             ),
         ];
 

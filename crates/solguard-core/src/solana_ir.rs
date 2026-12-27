@@ -82,6 +82,7 @@ pub enum AnalyzerCategory {
     Token2022DeepTriage,
     BpfAltOracleAndMev,
     HooksCnftNonceAndPool,
+    T22GuardsLendingGovClmmPnft,
 }
 
 impl AnalyzerCategory {
@@ -113,6 +114,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::Token2022DeepTriage => "TOKEN_2022_DEEP_TRIAGE",
             AnalyzerCategory::BpfAltOracleAndMev => "BPF_ALT_ORACLE_AND_MEV",
             AnalyzerCategory::HooksCnftNonceAndPool => "HOOKS_CNFT_NONCE_AND_POOL",
+            AnalyzerCategory::T22GuardsLendingGovClmmPnft => "T22_GUARDS_LENDING_GOV_CLMM_PNFT",
         }
     }
 }

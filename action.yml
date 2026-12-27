@@ -1,5 +1,5 @@
-name: "SolGuard CLI v2.6.0 -- Solana Static Security Scanner, Suite 26 Hooks/cNFT/Nonce/Remaining/StakePool + SARIF Fixes / --emit-patch Engine"
-description: "Zero-dependency Pure-Rust Solana static security analyzer (122 rules across 26 suites incl. Suite 26 Token-2022 Transfer-Hook Confidential CPI Reentrancy/Meta Authority, Bubblegum/cNFT Merkle Root/Depth/Delegate, Durable Nonce Authority Retention/First-Ix Ordering, remaining_accounts Slice Substitution Dedup & Stake-Pool Share-Inflation Dust, Suite 25 BPF Loader v3/ALT/Oracle/Jito-MEV/Bytemuck, Suite 24 Token-2022 Deep Real-OSS Triage, Suite 23 CPI Return-Data/ALT/Nonce/Transfer-Hook/init_if_needed, Suite 22 Flash-Loan/Checked Sysvar/Lamport Rent/Realloc/Clock, Suite 21 Post-CPI Reload/T22/remaining_accounts/Closure/Oracle, Suite 20 T22 Transfer-Hook/CT/PDA/ALT/Sysvar, Suite 19 Interprocedural CPI Taint & Anchor v0.30/v0.31 Safety, Suite 18 Token-2022 Extensions & Realloc + Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Suite 17 remaining_accounts & Multi-Hop CPI Call-Graph, DeFi Oracle/Flash-Loan/CEI/AMM/PDA Hardening, Anchor IDL Cross-Verification, Interprocedural CPI Taint, Pinocchio, 11/11 Sealevel Attacks; Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v2.7.0 -- Solana Static Security Scanner, Suite 27 T22Guards/Lending/Gov/CLMM/pNFT + SARIF Fixes / --emit-patch Engine"
+description: "Zero-dependency Pure-Rust Solana static security analyzer (127 rules across 27 suites incl. Suite 27 Token-2022 CpiGuard/MemoTransfer, Lending Liquidation-Bonus/Bad-Debt Rounding, SPL-Governance Flash-Vote Snapshot/Quorum, CLMM Tick-Array Crossing/Fee-Growth Underflow & Metaplex pNFT/Core RuleSet Royalty Bypass, Suite 26 Token-2022 Transfer-Hook Confidential CPI Reentrancy/Bubblegum cNFT/Durable Nonce/remaining_accounts Slice Dedup/Stake-Pool Dust, Suite 25 BPF Loader v3/ALT/Oracle/Jito-MEV/Bytemuck, Suite 24 Token-2022 Deep Real-OSS Triage, Suites 1..23; Machine-Applicable OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Regression Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v26-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v27-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v2.6.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v2.7.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -97,10 +97,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v26-cli \
+          --bin solguard-v27-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v26-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v27-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -271,7 +271,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v26-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v27-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 
