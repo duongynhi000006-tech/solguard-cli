@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v4.0.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer
-//! (`202` Rules / `42` Suites -- Bicentennial Milestone!), adding Suites 38..42 (`+25` rules):
-//! Suite 38 Pyth Pull v2 / Wormhole Accumulator VAA / Switchboard On-Demand SGX & VRF / Dual-Oracle (`SG-V38-001..005`),
+//! SolGuard CLI v5.0.0 (`solguard-core`) -- Pure-Rust Interprocedural Call-Graph & Cross-Instruction
+//! Solana Static Security Analyzer (`227` Rules / `47` Suites -- Architectural Leap!), adding a
+//! Zero-Dependency Whole-Workspace `InterprocCallGraph` Engine (`v50_interproc_callgraph_taint_engine`,
+//! bounded depth=8 DFS/BFS, cycle breaking, Anchor `#[derive(Accounts)]` extraction & transitive cross-file
+//! guard summary propagation) powering Suites 43..47 (`+25` multi-hop cross-file exploit rules):
+//! Suite 43 Multi-Hop CPI Target / PDA Signer Leak / Extra-Accounts Relay / Post-CPI Reload / Return-Data Spoof (`SG-V43-001..005`),
+//! Suite 44 Interprocedural PDA Seed Domain / Close Revival / Duplicate Alias / Realloc Resize / Lazy-Init Takeover (`SG-V44-001..005`),
+//! Suite 45 Interprocedural Token-2022 Hook Reentrancy / Fee-Transfer Credit / PermanentDelegate / Oracle Confidence / Negative-Exponent Scale (`SG-V45-001..005`),
+//! Suite 46 Interprocedural Flash-Loan Introspection / Vault Share Rounding / AMM k-Invariant & Slippage / Perp Margin-Funding / Lending Liquidation (`SG-V46-001..005`),
+//! Suite 47 Interprocedural Governance Timelock / Bridge VAA Replay / ZK Nullifier / Blinks Paymaster / Agave v2 ALUT & Upgrade Buffer (`SG-V47-001..005`),
+//! atop Suites 1..42 (`202` Rules): Suite 38 Pyth Pull v2 / Wormhole Accumulator VAA / Switchboard On-Demand SGX & VRF / Dual-Oracle (`SG-V38-001..005`),
 //! Suite 39 Token-2022 Confidential Transfer v2 / Confidential Mint-Burn / CPI Guard / Required Memo + Scaled-UI / Default-Frozen Group (`SG-V39-001..005`),
 //! Suite 40 Metaplex Bubblegum v2 cNFT / Collection Authority / Light Protocol ZK Compression v2 / Compressed Pool / cNFT Escrow (`SG-V40-001..005`),
 //! Suite 41 Solana Actions-Blinks Dialect Domain & Durable Nonce / Anchor v0.31 InitSpace / Event-CPI / Remaining-Accounts Cosplay (`SG-V41-001..005`),
@@ -138,6 +146,13 @@ pub mod v40_bicentennial_fixes_and_corpus;
 pub mod v40_cnft_bubblegum_v2_zk_compression_analyzer;
 pub mod v41_blinks_actions_anchor_v031_cpi_analyzer;
 pub mod v42_svm_agave_v2_alut_priority_fee_bpf_analyzer;
+pub mod v43_interproc_cpi_signer_taint_analyzer;
+pub mod v44_interproc_pda_lifecycle_aliasing_analyzer;
+pub mod v45_interproc_t22_hook_oracle_taint_analyzer;
+pub mod v46_interproc_flashloan_vault_amm_taint_analyzer;
+pub mod v47_interproc_gov_bridge_zk_svm_taint_analyzer;
+pub mod v50_interproc_callgraph_taint_engine;
+pub mod v50_interproc_fixes_and_corpus;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

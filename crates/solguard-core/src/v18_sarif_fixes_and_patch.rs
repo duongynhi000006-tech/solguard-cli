@@ -3270,7 +3270,12 @@ pub fn synthesize_fix_for_finding(
         }
         _ => crate::v40_bicentennial_fixes_and_corpus::build_v40_bicentennial_fix(
             finding, &orig_line, &indent,
-        ),
+        )
+        .or_else(|| {
+            crate::v50_interproc_fixes_and_corpus::build_v50_interproc_fix(
+                finding, &orig_line, &indent,
+            )
+        }),
     }
 }
 

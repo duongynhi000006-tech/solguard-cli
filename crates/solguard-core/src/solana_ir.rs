@@ -98,6 +98,11 @@ pub enum AnalyzerCategory {
     CnftBubblegumV2ZkCompression,
     BlinksActionsAnchorV031Cpi,
     SvmAgaveV2AlutPriorityFeeBpf,
+    InterprocCpiSignerTaint,
+    InterprocPdaLifecycleAliasing,
+    InterprocT22HookOracleTaint,
+    InterprocFlashloanVaultAmmTaint,
+    InterprocGovBridgeZkSvmTaint,
 }
 
 impl AnalyzerCategory {
@@ -145,6 +150,11 @@ impl AnalyzerCategory {
             AnalyzerCategory::CnftBubblegumV2ZkCompression => "CNFT_BUBBLEGUM_V2_ZK_COMPRESSION",
             AnalyzerCategory::BlinksActionsAnchorV031Cpi => "BLINKS_ACTIONS_ANCHOR_V031_CPI",
             AnalyzerCategory::SvmAgaveV2AlutPriorityFeeBpf => "SVM_AGAVE_V2_ALUT_PRIORITY_FEE_BPF",
+            AnalyzerCategory::InterprocCpiSignerTaint => "INTERPROC_CPI_SIGNER_TAINT",
+            AnalyzerCategory::InterprocPdaLifecycleAliasing => "INTERPROC_PDA_LIFECYCLE_ALIASING",
+            AnalyzerCategory::InterprocT22HookOracleTaint => "INTERPROC_T22_HOOK_ORACLE_TAINT",
+            AnalyzerCategory::InterprocFlashloanVaultAmmTaint => "INTERPROC_FLASHLOAN_VAULT_AMM_TAINT",
+            AnalyzerCategory::InterprocGovBridgeZkSvmTaint => "INTERPROC_GOV_BRIDGE_ZK_SVM_TAINT",
         }
     }
 }
