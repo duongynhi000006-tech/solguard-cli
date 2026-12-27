@@ -2768,6 +2768,131 @@ pub fn synthesize_fix_for_finding(
                 inserted,
             ))
         }
+        "SG-V34-001" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*cpmm_program.key, EXPECTED_RAYDIUM_CPMM_PROGRAM_ID);\n{}    require!(cpmm_trade_fee_bps <= MAX_CPMM_TRADE_FEE_BPS && current_cpmm_ts >= pool_open_time && !cpmm_pool_paused, ProgramError::InvalidAccountData);\n{}    require!(min_cpmm_amount_out > 0 && cpmm_amount_out >= min_cpmm_amount_out && observation_state_owner == EXPECTED_RAYDIUM_CPMM_PROGRAM_ID, ProgramError::InvalidArgument);\n{}    let k_before_u128 = u128::from(reserve_x_before).checked_mul(u128::from(reserve_y_before)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    let k_after_u128 = u128::from(reserve_x_after).checked_mul(u128::from(reserve_y_after)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(k_after_u128 >= k_before_u128, ProgramError::InvalidAccountData);",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*cpmm_program.key, EXPECTED_RAYDIUM_CPMM_PROGRAM_ID);\n{}require!(cpmm_trade_fee_bps <= MAX_CPMM_TRADE_FEE_BPS && current_cpmm_ts >= pool_open_time && !cpmm_pool_paused, ProgramError::InvalidAccountData);\n{}require!(min_cpmm_amount_out > 0 && cpmm_amount_out >= min_cpmm_amount_out && observation_state_owner == EXPECTED_RAYDIUM_CPMM_PROGRAM_ID, ProgramError::InvalidArgument);\n{}let k_before_u128 = u128::from(reserve_x_before).checked_mul(u128::from(reserve_y_before)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}let k_after_u128 = u128::from(reserve_x_after).checked_mul(u128::from(reserve_y_after)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(k_after_u128 >= k_before_u128, ProgramError::InvalidAccountData);\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_RAYDIUM_CPMM_PROGRAM_ID` & observation owner, bound fee/open-time/slippage, and enforce checked `u128` `checked_mul` constant-product `k_after_u128 >= k_before_u128` in `{}` (SG-V34-001).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V34-002" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*meteora_dbc_program.key, EXPECTED_METEORA_DBC_PROGRAM_ID);\n{}    require!(next_sqrt_price_x64 >= min_sqrt_price_x64 && next_sqrt_price_x64 <= max_sqrt_price_x64, ProgramError::InvalidArgument);\n{}    let _dbc_scaled_u128 = u128::from(quote_reserve_accumulated).checked_mul(virtual_liq_x64).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(quote_reserve_accumulated >= migration_quote_threshold && dbc_fee_bps <= MAX_DBC_FEE_BPS && dbc_migration_authority.is_signer && !dbc_pool_migrated, ProgramError::InvalidAccountData);\n{}    dbc_pool_migrated = true;",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*meteora_dbc_program.key, EXPECTED_METEORA_DBC_PROGRAM_ID);\n{}require!(next_sqrt_price_x64 >= min_sqrt_price_x64 && next_sqrt_price_x64 <= max_sqrt_price_x64, ProgramError::InvalidArgument);\n{}let _dbc_scaled_u128 = u128::from(quote_reserve_accumulated).checked_mul(virtual_liq_x64).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(quote_reserve_accumulated >= migration_quote_threshold && dbc_fee_bps <= MAX_DBC_FEE_BPS && dbc_migration_authority.is_signer && !dbc_pool_migrated, ProgramError::InvalidAccountData);\n{}dbc_pool_migrated = true;\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_METEORA_DBC_PROGRAM_ID`, bound Q64.64 `next_sqrt_price_x64` with checked `u128` `checked_mul`, check `migration_quote_threshold` & `MAX_DBC_FEE_BPS`, and lock `dbc_pool_migrated = true` under signed `dbc_migration_authority` in `{}` (SG-V34-002).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V34-003" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*marginfi_program.key, EXPECTED_MARGINFI_PROGRAM_ID);\n{}    require!(asset_weight_maint_bps <= asset_weight_init_max_bps && liability_weight_maint_bps >= 10_000 && (!bank_is_isolated || active_liability_banks == 1), ProgramError::InvalidAccountData);\n{}    let weighted_assets_u128 = u128::from(collateral_usd).checked_mul(u128::from(asset_weight_maint_bps)).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}    let weighted_liabilities_u128 = u128::from(borrow_usd).checked_mul(u128::from(liability_weight_maint_bps)).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}    require!(weighted_assets_u128 >= weighted_liabilities_u128 && marginfi_authority.is_signer && bank_borrow_after <= bank_borrow_limit && !marginfi_account_disabled, ProgramError::InsufficientFunds);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*marginfi_program.key, EXPECTED_MARGINFI_PROGRAM_ID);\n{}require!(asset_weight_maint_bps <= asset_weight_init_max_bps && liability_weight_maint_bps >= 10_000 && (!bank_is_isolated || active_liability_banks == 1), ProgramError::InvalidAccountData);\n{}let weighted_assets_u128 = u128::from(collateral_usd).checked_mul(u128::from(asset_weight_maint_bps)).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}let weighted_liabilities_u128 = u128::from(borrow_usd).checked_mul(u128::from(liability_weight_maint_bps)).ok_or(ProgramError::ArithmeticOverflow)? / 10_000;\n{}require!(weighted_assets_u128 >= weighted_liabilities_u128 && marginfi_authority.is_signer && bank_borrow_after <= bank_borrow_limit && !marginfi_account_disabled, ProgramError::InsufficientFunds);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_MARGINFI_PROGRAM_ID`, enforce bank weight bounds & isolated tier, verify checked `u128` `weighted_assets_u128 >= weighted_liabilities_u128`, and check `marginfi_authority.is_signer`, `bank_borrow_limit` & `!marginfi_account_disabled` in `{}` (SG-V34-003).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V34-004" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*phoenix_program.key, EXPECTED_PHOENIX_CLOB_PROGRAM_ID);\n{}    require!(phoenix_trader.is_signer && seat_status == SEAT_APPROVED && phoenix_market_status == MARKET_ACTIVE, ProgramError::MissingRequiredSignature);\n{}    require!(price_in_ticks > 0 && num_base_lots > 0 && phoenix_maker_key != phoenix_taker_key, ProgramError::InvalidArgument);\n{}    let _phoenix_notional_u128 = u128::from(price_in_ticks).checked_mul(u128::from(num_base_lots)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}    require!(quote_lots_filled >= min_quote_lots_out, ProgramError::InvalidArgument);",
+                    orig_line, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*phoenix_program.key, EXPECTED_PHOENIX_CLOB_PROGRAM_ID);\n{}require!(phoenix_trader.is_signer && seat_status == SEAT_APPROVED && phoenix_market_status == MARKET_ACTIVE, ProgramError::MissingRequiredSignature);\n{}require!(price_in_ticks > 0 && num_base_lots > 0 && phoenix_maker_key != phoenix_taker_key, ProgramError::InvalidArgument);\n{}let _phoenix_notional_u128 = u128::from(price_in_ticks).checked_mul(u128::from(num_base_lots)).ok_or(ProgramError::ArithmeticOverflow)?;\n{}require!(quote_lots_filled >= min_quote_lots_out, ProgramError::InvalidArgument);\n{}",
+                    indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_PHOENIX_CLOB_PROGRAM_ID`, enforce signed `SEAT_APPROVED` & `MARKET_ACTIVE`, check positive tick/lot & STP (`phoenix_maker_key != phoenix_taker_key`), and compute checked `u128` notional with `quote_lots_filled >= min_quote_lots_out` in `{}` (SG-V34-004).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
+        "SG-V34-005" => {
+            let inserted = if orig_line.trim_start().starts_with("pub fn ")
+                || orig_line.trim_start().starts_with("fn ")
+            {
+                format!(
+                    "{}\n{}    require_keys_eq!(*fragmetric_program.key, EXPECTED_FRAGMETRIC_PROGRAM_ID);\n{}    let _frag_shares_u128 = u128::from(deposit_lamports).checked_mul(u128::from(fund_receipt_supply.max(1))).ok_or(ProgramError::ArithmeticOverflow)? / u128::from(fund_net_nav_lamports.max(1));\n{}    require!(receipt_shares_minted > 0 && receipt_shares_minted >= min_receipt_shares_out, ProgramError::InvalidArgument);\n{}    require!(current_frag_epoch >= withdrawal_claimable_epoch && frag_withdrawal_fee_bps <= MAX_FRAG_WITHDRAWAL_FEE_BPS && ncn_slash_snapshot_synced, ProgramError::InvalidAccountData);\n{}    require!(frag_user_authority.is_signer && !frag_batch_settled, ProgramError::MissingRequiredSignature);\n{}    frag_batch_settled = true;",
+                    orig_line, indent, indent, indent, indent, indent, indent
+                )
+            } else {
+                format!(
+                    "{}require_keys_eq!(*fragmetric_program.key, EXPECTED_FRAGMETRIC_PROGRAM_ID);\n{}let _frag_shares_u128 = u128::from(deposit_lamports).checked_mul(u128::from(fund_receipt_supply.max(1))).ok_or(ProgramError::ArithmeticOverflow)? / u128::from(fund_net_nav_lamports.max(1));\n{}require!(receipt_shares_minted > 0 && receipt_shares_minted >= min_receipt_shares_out, ProgramError::InvalidArgument);\n{}require!(current_frag_epoch >= withdrawal_claimable_epoch && frag_withdrawal_fee_bps <= MAX_FRAG_WITHDRAWAL_FEE_BPS && ncn_slash_snapshot_synced, ProgramError::InvalidAccountData);\n{}require!(frag_user_authority.is_signer && !frag_batch_settled, ProgramError::MissingRequiredSignature);\n{}frag_batch_settled = true;\n{}",
+                    indent, indent, indent, indent, indent, indent, orig_line
+                )
+            };
+            Some(make_single_line_fix(
+                &finding.file_uri,
+                finding.line,
+                &orig_line,
+                format!(
+                    "Pin `EXPECTED_FRAGMETRIC_PROGRAM_ID`, verify checked `u128` receipt pricing (`receipt_shares_minted > 0 && receipt_shares_minted >= min_receipt_shares_out`), enforce withdrawal epoch, fee cap & `ncn_slash_snapshot_synced`, and lock `frag_batch_settled = true` under signed `frag_user_authority` in `{}` (SG-V34-005).",
+                    finding.symbol
+                ),
+                inserted,
+            ))
+        }
         _ => None,
     }
 }
@@ -4161,6 +4286,53 @@ pub fn mint_and_read_supply(ctx: Context<MintSupplyBad>, amount: u64) -> Result<
                 "SG-V33-005",
                 "programs/v33/src/emode.rs",
                 "use anchor_lang::prelude::*;\npub fn borrow_emode(collateral_value: u64, borrow_value: u64) -> Result<()> {\n    borrow_under_emode_ltv_v33(collateral_value, borrow_value)?;\n    Ok(())\n}\n",
+            ),
+        ];
+
+        for (rule_id, uri, src) in cases {
+            let findings = analyze_solana_source(uri, src);
+            assert_eq!(findings.len(), 1, "expected 1 {} finding on {}, got {:?}", rule_id, uri, findings);
+            assert_eq!(findings[0].rule_id, rule_id);
+            let mut map = BTreeMap::new();
+            map.insert(uri.to_string(), src.to_string());
+            let fixes_map = build_sarif_fixes_map(&map, &findings);
+            assert_eq!(fixes_map.len(), 1, "missing SARIF fix for {}", rule_id);
+            let all_fixes: Vec<SarifFix> = fixes_map.values().flatten().cloned().collect();
+            let (patched, applied, skipped) = apply_sarif_fixes_to_source(src, &all_fixes).unwrap();
+            assert_eq!(applied, 1);
+            assert_eq!(skipped, 0);
+            let post = analyze_solana_source(uri, &patched);
+            assert!(post.is_empty(), "expected 0 post-patch findings for {}, got {:?}\npatched =\n{}", rule_id, post, patched);
+        }
+    }
+
+    #[test]
+    fn test_v34_fix_25_all_five_suite34_rules_roundtrip_5_to_0() {
+        let cases = [
+            (
+                "SG-V34-001",
+                "programs/v34/src/raydium_cpmm.rs",
+                "use anchor_lang::prelude::*;\npub fn swap_cpmm(amount_in: u64, min_cpmm_amount_out: u64) -> Result<()> {\n    swap_raydium_cpmm_base_in_v34(amount_in, min_cpmm_amount_out)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V34-002",
+                "programs/v34/src/meteora_dbc.rs",
+                "use anchor_lang::prelude::*;\npub fn migrate_dbc(next_sqrt_price_x64: u128, quote_reserve_accumulated: u64) -> Result<()> {\n    migrate_meteora_dbc_to_damm_v34(next_sqrt_price_x64, quote_reserve_accumulated)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V34-003",
+                "programs/v34/src/marginfi.rs",
+                "use anchor_lang::prelude::*;\npub fn borrow_mfi(collateral_usd: u64, borrow_usd: u64) -> Result<()> {\n    borrow_marginfi_bank_asset_v34(collateral_usd, borrow_usd)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V34-004",
+                "programs/v34/src/phoenix_clob.rs",
+                "use anchor_lang::prelude::*;\npub fn place_phoenix(price_in_ticks: u64, num_base_lots: u64) -> Result<()> {\n    place_phoenix_clob_limit_order_v34(price_in_ticks, num_base_lots)?;\n    Ok(())\n}\n",
+            ),
+            (
+                "SG-V34-005",
+                "programs/v34/src/fragmetric.rs",
+                "use anchor_lang::prelude::*;\npub fn mint_frag(deposit_lamports: u64, receipt_shares_minted: u64) -> Result<()> {\n    mint_fragmetric_restake_receipt_v34(deposit_lamports, receipt_shares_minted)?;\n    Ok(())\n}\n",
             ),
         ];
 

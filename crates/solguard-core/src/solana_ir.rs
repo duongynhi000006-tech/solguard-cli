@@ -89,6 +89,7 @@ pub enum AnalyzerCategory {
     EphemeralPaymasterClobVestingAuction,
     SanctumMplCorePerpGroupLoaderV4,
     SurgeKvaultDcaDlnEmode,
+    RaydiumCpmmMeteoraDbcMarginfiPhoenixFragmetric,
 }
 
 impl AnalyzerCategory {
@@ -127,6 +128,7 @@ impl AnalyzerCategory {
             AnalyzerCategory::EphemeralPaymasterClobVestingAuction => "EPHEMERAL_PAYMASTER_CLOB_VESTING_AUCTION",
             AnalyzerCategory::SanctumMplCorePerpGroupLoaderV4 => "SANCTUM_MPLCORE_PERP_GROUP_LOADERV4",
             AnalyzerCategory::SurgeKvaultDcaDlnEmode => "SURGE_KVAULT_DCA_DLN_EMODE",
+            AnalyzerCategory::RaydiumCpmmMeteoraDbcMarginfiPhoenixFragmetric => "RAYDIUM_CPMM_METEORA_DBC_MARGINFI_PHOENIX_FRAGMETRIC",
         }
     }
 }

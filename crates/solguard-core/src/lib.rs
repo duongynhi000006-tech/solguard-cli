@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 #![forbid(unsafe_code)]
-//! SolGuard CLI v3.3.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! SolGuard CLI v3.4.0 (`solguard-core`) -- Pure-Rust Solana Static Security Analyzer,
+//! Suite 34 Raydium CPMM Swap Constant-Product/Observation, Meteora DBC Q64.64 Sqrt-Price &
+//! Graduation Migration, Marginfi v2 Bank Weights/Isolated Tier/Health, Phoenix CLOB Maker Seat &
+//! Tick-Lot/STP, and Fragmetric Liquid Restake Receipt Pricing/Withdrawal Queue/NCN Slash
+//! (`SG-V34-001..005`) (`162` Rules / `34` Suites -- `160+` Rules Milestone!),
 //! Suite 33 SwitchboardSurge TEE Quote Signature & Staleness, Kamino kVault Allocation Cap &
 //! Idle Liquidity Drain, Jupiter DCA Keeper Cycle Cadence & Slippage Band, deBridge DLN Order
 //! Hash Domain & Cross-Chain Replay, and Lending E-Mode Category LTV Mismatch (`SG-V33-001..005`)
@@ -105,6 +109,7 @@ pub mod v30_restaking_cctp_wsol_acl_futarchy_analyzer;
 pub mod v31_ephemeral_paymaster_clob_vesting_auction_analyzer;
 pub mod v32_sanctum_mplcore_perp_group_loaderv4_analyzer;
 pub mod v33_surge_kvault_dca_dln_emode_analyzer;
+pub mod v34_raydiumcpmm_meteoradbc_marginfi_phoenix_fragmetric_analyzer;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 
