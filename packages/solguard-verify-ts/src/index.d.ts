@@ -138,3 +138,57 @@ export declare function verifyAttestationReceiptJson(
 
 export declare function encodeRecordInstruction(ix: RecordAttestationInstruction): Uint8Array;
 export declare function decodeRecordInstruction(data: Uint8Array): Required<RecordAttestationInstruction>;
+
+export declare const WEEK2_ARTIFACT_SCHEMA: "SGATTEST-W2-V60";
+export declare const WEEK2_ARTIFACT_VERSION: "6.0.0";
+export declare const WEEK2_RULE_COUNT: 252;
+export declare const WEEK2_ANALYZER_SUITES: 52;
+export declare const WEEK2_REGISTRY_DOMAIN_LABEL: string;
+
+export interface Week2AttestEntryJson extends AttestationReceiptJson {
+  label: string;
+  revoked: boolean;
+  record_ix_91b_hex: string;
+  revoke_ix_1b_hex: string;
+  pda_seed_hash: string;
+  lifecycle_invariants_verified: boolean;
+}
+
+export interface Week2VerificationArtifactJson {
+  schema: "SGATTEST-W2-V60";
+  version: "6.0.0";
+  rule_count: number;
+  analyzer_suites: number;
+  registry_program_id: string;
+  self_test_sarif_sha256: string;
+  self_test_corpus_sha256: string;
+  devnet_program_deployed: boolean;
+  live_mainnet_program_deployed: boolean;
+  claimed_zero_days: number;
+  fabricated_tx_hashes: number;
+  entry_count: number;
+  artifact_bundle_sha256: string;
+  entries: Week2AttestEntryJson[];
+}
+
+export interface Week2ArtifactVerificationResult {
+  ok: true;
+  webCryptoVerified: boolean;
+  schema: string;
+  version: string;
+  ruleCount: number;
+  entriesVerified: number;
+  cleanGateEntries: number;
+  artifactBundleSha256: string;
+}
+
+export declare function computePdaSeedHash(
+  registryProgramIdHex: string,
+  targetProgramHex: string,
+  commitShaHex: string,
+  bump: number
+): string;
+export declare function computeWeek2BundleSha256(artifact: Week2VerificationArtifactJson): string;
+export declare function verifyWeek2AttestationArtifactAsync(
+  artifact: Week2VerificationArtifactJson
+): Promise<Week2ArtifactVerificationResult>;

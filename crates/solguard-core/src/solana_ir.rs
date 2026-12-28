@@ -103,6 +103,11 @@ pub enum AnalyzerCategory {
     InterprocT22HookOracleTaint,
     InterprocFlashloanVaultAmmTaint,
     InterprocGovBridgeZkSvmTaint,
+    AnchorCpiAccountInvariantsV60,
+    Token2022DeepExtensionsV60,
+    ClmmTickAmmInvariantsV60,
+    MevJitoOracleFlashloanV60,
+    AttestationGovSvmV60,
 }
 
 impl AnalyzerCategory {
@@ -155,6 +160,11 @@ impl AnalyzerCategory {
             AnalyzerCategory::InterprocT22HookOracleTaint => "INTERPROC_T22_HOOK_ORACLE_TAINT",
             AnalyzerCategory::InterprocFlashloanVaultAmmTaint => "INTERPROC_FLASHLOAN_VAULT_AMM_TAINT",
             AnalyzerCategory::InterprocGovBridgeZkSvmTaint => "INTERPROC_GOV_BRIDGE_ZK_SVM_TAINT",
+            AnalyzerCategory::AnchorCpiAccountInvariantsV60 => "V60_ANCHOR_CPI_ACCOUNT_INVARIANTS",
+            AnalyzerCategory::Token2022DeepExtensionsV60 => "V60_TOKEN2022_DEEP_EXTENSIONS",
+            AnalyzerCategory::ClmmTickAmmInvariantsV60 => "V60_CLMM_TICK_AMM_INVARIANTS",
+            AnalyzerCategory::MevJitoOracleFlashloanV60 => "V60_MEV_JITO_ORACLE_FLASHLOAN",
+            AnalyzerCategory::AttestationGovSvmV60 => "V60_ATTESTATION_GOV_SVM_INVARIANTS",
         }
     }
 }

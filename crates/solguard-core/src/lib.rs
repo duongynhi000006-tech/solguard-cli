@@ -151,8 +151,15 @@ pub mod v44_interproc_pda_lifecycle_aliasing_analyzer;
 pub mod v45_interproc_t22_hook_oracle_taint_analyzer;
 pub mod v46_interproc_flashloan_vault_amm_taint_analyzer;
 pub mod v47_interproc_gov_bridge_zk_svm_taint_analyzer;
+pub mod v48_anchor_cpi_account_invariants_v60_analyzer;
+pub mod v49_token2022_deep_extensions_v60_analyzer;
+pub mod v50_clmm_tick_amm_invariants_v60_analyzer;
 pub mod v50_interproc_callgraph_taint_engine;
 pub mod v50_interproc_fixes_and_corpus;
+pub mod v51_mev_jito_oracle_flashloan_v60_analyzer;
+pub mod v52_attestation_gov_svm_v60_analyzer;
+pub mod v60_fixes_and_corpus;
+pub mod v60_symbolic_invariant_engine;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

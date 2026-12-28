@@ -3275,6 +3275,11 @@ pub fn synthesize_fix_for_finding(
             crate::v50_interproc_fixes_and_corpus::build_v50_interproc_fix(
                 finding, &orig_line, &indent,
             )
+        })
+        .or_else(|| {
+            crate::v60_fixes_and_corpus::build_v60_symbolic_fix(
+                finding, &orig_line, &indent,
+            )
         }),
     }
 }

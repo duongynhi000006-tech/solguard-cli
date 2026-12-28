@@ -3,15 +3,15 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v5.0.0 -- Zero-Dependency Pure-Rust Interprocedural Call-Graph & Cross-Instruction Solana Security Analyzer (227 Rules across 47 Suites -- Architectural Leap! Adds Zero-Dependency Whole-Workspace InterprocCallGraph Engine with Bounded DFS/BFS Depth=8, Cycle Breaking, Anchor Accounts-Struct Context Extraction & Fixed-Point Transitive Cross-File Guard Propagation powering Suites 43..47: Multi-Hop CPI/Signer Taint, PDA Lifecycle/Aliasing, Token-2022 Hook/Oracle Taint, Flash-Loan/Vault/AMM Taint, and Gov/Bridge/ZK/Blinks/Agave-v2 Taint atop Suites 1..42; Day-1 TMPDIR/TEMP/TMP & 13/13 Paid-GPU Env Guard, Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
+description = "SolGuard CLI v6.0.0 -- Zero-Dependency Pure-Rust Interprocedural Symbolic-Invariant & Cross-Instruction Solana Security Analyzer (252 Rules across 52 Suites Mega-Milestone + Deterministic Week-2 solguard-attest Verification Artifact SGATTEST-W2-V60! Adds Suites 48..52: Anchor/CPI Account Invariants, Token-2022 Deep Extensions, CLMM/AMM Tick-Liquidity Invariants, MEV/Jito/Oracle/FlashLoan Exploits, and Attestation/Gov/ZK/BPF-v4 Invariants powered by V60SymbolicGuardEngine atop InterprocCallGraph & Suites 1..47; Day-1 TMPDIR/TEMP/TMP & 13/13 Paid-GPU Env Guard, Machine-Applicable OASIS SARIF 2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP-JSON & 140-Byte SBF Attestation)"
 
 [lib]
 name = "solguard_core"
 path = "src/lib.rs"
 
 [[bin]]
-name = "solguard-v50-cli"
-path = "src/bin/solguard_v50_cli.rs"
+name = "solguard-v60-cli"
+path = "src/bin/solguard_v60_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }
