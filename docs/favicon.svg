@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SolGuard CLI">
-  <rect width="64" height="64" rx="14" fill="#070b14"/>
-  <path d="M32 8L52 16V31C52 44.5 43.4 53.6 32 58C20.6 53.6 12 44.5 12 31V16L32 8Z" fill="#131e33" stroke="#14f195" stroke-width="3.5"/>
-  <path d="M23 32L29.5 38.5L42 25" fill="none" stroke="#a855f7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#070b17"/><path d="M32 7 L53 16 L53 33 C53 45 43 53 32 57 C21 53 11 45 11 33 L11 16 Z" fill="#0d2a29" stroke="#14f195" stroke-width="3.5"/><path d="M22 33 L29 40 L43 24" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>

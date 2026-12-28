@@ -1,0 +1,687 @@
+{
+  "colosseum_url": "https://colosseum.com/arena/projects/solguard-cli",
+  "core_artifact_hashes": {
+    "benchmark_v80_sha256": "a8ce39bfda545ac15e95d2fd975e13c1bfb94a3bd6c0ebc3393f9817ce5e9a3b",
+    "core_sha256sums_sha256": "4244d39a491cba2774943a474e93d1814a737bc0a61f1ad53a0cb7b049f2aa1c",
+    "sdk_index_mjs_sha256": "1d7bebaa29b68053275bdf1e9b49da386eee97798f48733d5e18275aa7523daa",
+    "week2_v80_artifact_sha256": "be43575f39c96350dd3d4152c7c2d3db3abd3e102274aee7657b35a6f55504d1"
+  },
+  "hazards_14": [
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:float_math_as_f64_f32",
+      "variant": "FloatMathInFinancialPath"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:silent_unwrap_or_default_or_zero",
+      "variant": "SilentUnwrapOrFallback"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:realloc_zero_init_false",
+      "variant": "UnzeroedReallocFalse"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:deprecated_unchecked_sysvar_load",
+      "variant": "DeprecatedUncheckedSysvarLoad"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:unchecked_narrowing_as_cast",
+      "variant": "UncheckedNarrowingCast"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:unchecked_zerocopy_raw_access",
+      "variant": "UncheckedZeroCopyRawAccess"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:zero_min_amount_out_literal",
+      "variant": "ZeroSlippageFloorLiteral"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:disable_cpi_guard_call",
+      "variant": "DisableCpiGuardCall"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:unsafe_block_or_transmute",
+      "variant": "UnsafeMemoryMutation"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:non_canonical_create_pda_fallback",
+      "variant": "NonCanonicalCreatePdaFallback"
+    },
+    {
+      "category": "V8.0 CFG/Dataflow",
+      "label": "cfg_hazard:post_cpi_stale_state_read",
+      "variant": "PostCpiStaleStateRead"
+    },
+    {
+      "category": "V8.0 CFG/Dataflow",
+      "label": "cfg_hazard:clock_unix_timestamp_unchecked_cast",
+      "variant": "ClockUnixTimestampUncheckedCast"
+    },
+    {
+      "category": "V8.0 CFG/Dataflow",
+      "label": "cfg_hazard:empty_or_unchecked_signer_seeds",
+      "variant": "EmptyOrUncheckedSignerSeeds"
+    },
+    {
+      "category": "V8.0 CFG/Dataflow",
+      "label": "cfg_hazard:unchecked_raw_balance_arithmetic",
+      "variant": "UncheckedRawBalanceArithmetic"
+    }
+  ],
+  "honest_devnet_disclosure": {
+    "claimed_zero_days": 0,
+    "devnet_program_deployed": false,
+    "fabricated_tx_hashes": 0,
+    "live_mainnet_program_deployed": false,
+    "prepared_devnet_deployer_pubkey": "DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm",
+    "registry_program_id": "48cfb5b467b957633cca15970faea559bc649c446f6fc3391dee31d1644fec80"
+  },
+  "kpis": {
+    "attestation_vectors_total": 215,
+    "cargo_attest_tests": 20,
+    "cargo_core_tests": 870,
+    "cargo_tests_passed": 890,
+    "external_crates": 0,
+    "graph_cycles_broken": 34,
+    "graph_edges": 4091,
+    "graph_functions": 4558,
+    "hazard_detectors_total": 14,
+    "hazard_v70_ast": 10,
+    "hazard_v80_cfg": 4,
+    "oss_noise_reduction_pct": 68.99,
+    "oss_prod_files": 708,
+    "oss_prod_findings": 490,
+    "oss_prod_loc": 231127,
+    "oss_raw_findings": 1580,
+    "oss_repos": 6,
+    "oss_v60_paths": 303,
+    "oss_v70_paths": 193,
+    "oss_v80_6bit_proven": 115,
+    "oss_v80_checked_u128": 113,
+    "oss_v80_cross_file": 115,
+    "oss_v80_paths": 115,
+    "patch_suites_total": 24,
+    "provenance_bits": 6,
+    "provenance_mask_hex": "0x3f",
+    "rules_total": 302,
+    "rules_v80_new": 25,
+    "sarif_diff_exit_codes": [
+      0,
+      1,
+      0
+    ],
+    "self_test_corpus_sha256": "4274e67f600dbd621838e55ee64ba9cd11c4b21e070027f95011111d34354806",
+    "self_test_fixtures": 576,
+    "self_test_fn": 0,
+    "self_test_fp": 0,
+    "self_test_sarif_sha256": "244296da2d96539622905d4ae7c0245336eb9422e164a2e2da3299ea017d2515",
+    "self_test_tn": 282,
+    "self_test_tp": 294,
+    "suites_total": 62,
+    "ts_sdk_tests_passed": 11,
+    "week2_bundle_sha256": "1966da4393cdaae20fa2140027b2cf163f613e7c8b4e8a4ddc33fedcb88a527c",
+    "week2_entries_count": 7
+  },
+  "live_core_commit": "9150770f51570afad70e453f1973f23666bd1199",
+  "pages_url": "https://duongynhi000006-tech.github.io/solguard-cli/",
+  "repo_url": "https://github.com/duongynhi000006-tech/solguard-cli",
+  "repositories": [
+    {
+      "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+      "critical_count": 43,
+      "high_count": 39,
+      "key": "orca_whirlpools",
+      "name": "orca-so/whirlpools",
+      "prod_files": 165,
+      "prod_findings": 82,
+      "prod_loc": 52132,
+      "suites58_62_fp": 0,
+      "v60_paths": 96,
+      "v70_paths": 11,
+      "v80_6bit_proven": 33,
+      "v80_checked_u128": 32,
+      "v80_cross_file": 33,
+      "v80_multi_hop": 33
+    },
+    {
+      "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+      "critical_count": 94,
+      "high_count": 73,
+      "key": "drift_protocol_v2",
+      "name": "drift-labs/protocol-v2",
+      "prod_files": 137,
+      "prod_findings": 167,
+      "prod_loc": 77140,
+      "suites58_62_fp": 0,
+      "v60_paths": 136,
+      "v70_paths": 113,
+      "v80_6bit_proven": 68,
+      "v80_checked_u128": 68,
+      "v80_cross_file": 68,
+      "v80_multi_hop": 68
+    },
+    {
+      "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+      "critical_count": 90,
+      "high_count": 40,
+      "key": "kamino_klend",
+      "name": "kamino-finance/klend",
+      "prod_files": 154,
+      "prod_findings": 130,
+      "prod_loc": 37259,
+      "suites58_62_fp": 0,
+      "v60_paths": 69,
+      "v70_paths": 68,
+      "v80_6bit_proven": 14,
+      "v80_checked_u128": 13,
+      "v80_cross_file": 14,
+      "v80_multi_hop": 14
+    },
+    {
+      "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+      "critical_count": 42,
+      "high_count": 25,
+      "key": "token_2022",
+      "name": "solana-program/token-2022",
+      "prod_files": 165,
+      "prod_findings": 67,
+      "prod_loc": 55566,
+      "suites58_62_fp": 0,
+      "v60_paths": 2,
+      "v70_paths": 1,
+      "v80_6bit_proven": 0,
+      "v80_checked_u128": 0,
+      "v80_cross_file": 0,
+      "v80_multi_hop": 0
+    },
+    {
+      "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+      "critical_count": 19,
+      "high_count": 9,
+      "key": "marinade_liquid_staking",
+      "name": "marinade-finance/liquid-staking-program",
+      "prod_files": 52,
+      "prod_findings": 28,
+      "prod_loc": 7896,
+      "suites58_62_fp": 0,
+      "v60_paths": 0,
+      "v70_paths": 0,
+      "v80_6bit_proven": 0,
+      "v80_checked_u128": 0,
+      "v80_cross_file": 0,
+      "v80_multi_hop": 0
+    },
+    {
+      "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+      "critical_count": 12,
+      "high_count": 4,
+      "key": "sealevel_attacks",
+      "name": "coral-xyz/sealevel-attacks",
+      "prod_files": 35,
+      "prod_findings": 16,
+      "prod_loc": 1134,
+      "suites58_62_fp": 0,
+      "v60_paths": 0,
+      "v70_paths": 0,
+      "v80_6bit_proven": 0,
+      "v80_checked_u128": 0,
+      "v80_cross_file": 0,
+      "v80_multi_hop": 0
+    }
+  ],
+  "schema": "solguard_v80_pages_portal_data_v1",
+  "six_bit_provenance": [
+    {
+      "bit": "BIT 0 (0x01)",
+      "color": "#14f195",
+      "desc": "Program-ID / owner / Anchor typed-account pin",
+      "name": "V80_PROV_AUTHORITY_PIN"
+    },
+    {
+      "bit": "BIT 1 (0x02)",
+      "color": "#38bdf8",
+      "desc": "Rule-specific Solana protocol invariant check",
+      "name": "V80_PROV_PROTOCOL_INVARIANT"
+    },
+    {
+      "bit": "BIT 2 (0x04)",
+      "color": "#a78bfa",
+      "desc": "Checked integer / fixed-point arithmetic bound",
+      "name": "V80_PROV_CHECKED_U128_MATH"
+    },
+    {
+      "bit": "BIT 3 (0x08)",
+      "color": "#f59e0b",
+      "desc": "Signer / authority / replay lock verification",
+      "name": "V80_PROV_SIGNER_REPLAY_LOCK"
+    },
+    {
+      "bit": "BIT 4 (0x10)",
+      "color": "#f472b6",
+      "desc": "0 hits across 14 structural AST + CFG hazards",
+      "name": "V80_PROV_AST_HAZARD_FREE"
+    },
+    {
+      "bit": "BIT 5 (0x20)",
+      "color": "#22d3ee",
+      "desc": "Guard-Before-Sink dominance & post-CPI reload",
+      "name": "V80_PROV_CFG_ORDER_VERIFIED"
+    }
+  ],
+  "suites_58_62_rules": [
+    {
+      "cwe": "CWE-362",
+      "description": "Cross-file `token_2022::transfer_checked` / `anchor_spl::token::transfer_checked` CPI lacks 6-bit CFG/AST provenance (token program pin, post-CPI `.reload()`/balance-delta check, checked `u128` amount bound, authority signer, guard-before-sink order, or contains post-CPI stale state read / float hazard).",
+      "id": "SG-V58-001",
+      "name": "V80Token2022TransferCheckedPostCpiReload",
+      "severity": "CRITICAL",
+      "suite": "Suite 58",
+      "suite_label": "CPI Post-Call Reload & Signer-Seeds"
+    },
+    {
+      "cwe": "CWE-269",
+      "description": "Cross-file `solana_program::program::invoke_signed` / `anchor_lang::context::CpiContext::new_with_signer` PDA dispatch lacks program-ID pin, canonical bump & pool/vault seed-domain isolation, checked `u128` outflow cap, authority signer, guard-before-sink order, or passes empty signer seeds `&[]`.",
+      "id": "SG-V58-002",
+      "name": "V80CpiSignerSeedsCrossProgramDispatch",
+      "severity": "CRITICAL",
+      "suite": "Suite 58",
+      "suite_label": "CPI Post-Call Reload & Signer-Seeds"
+    },
+    {
+      "cwe": "CWE-672",
+      "description": "Cross-file `anchor_spl::token::close_account` / `token_interface::set_authority` / `token_interface::revoke` lacks token-program pin, zero-balance & destination/new-authority verification, checked `u128` dust/rent bound, owner signer, or contains silent unwrap/unsafe AST hazard.",
+      "id": "SG-V58-003",
+      "name": "V80TokenInterfaceCloseAccountAndRevokeDrain",
+      "severity": "CRITICAL",
+      "suite": "Suite 58",
+      "suite_label": "CPI Post-Call Reload & Signer-Seeds"
+    },
+    {
+      "cwe": "CWE-200",
+      "description": "Cross-file `emit_cpi!` / `sol_set_return_data` event or CPI return-data emission lacks self-program/event-authority pin, payload-length & discriminator tag verification, checked `u128` payload bound, authority signer, or contains silent unwrap / narrowing cast AST hazard.",
+      "id": "SG-V58-004",
+      "name": "V80AnchorEmitCpiAndReturnDataDomainSafety",
+      "severity": "HIGH",
+      "suite": "Suite 58",
+      "suite_label": "CPI Post-Call Reload & Signer-Seeds"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file `token_interface::burn` / `token_interface::sync_native` / `token_2022::mint_to` supply mutation lacks mint/token-program pin, non-zero supply & lamport-parity check, checked `u128` supply cap, authority signer, or contains unchecked raw balance arithmetic / float AST hazard.",
+      "id": "SG-V58-005",
+      "name": "V80TokenInterfaceBurnAndSyncNativeSupply",
+      "severity": "CRITICAL",
+      "suite": "Suite 58",
+      "suite_label": "CPI Post-Call Reload & Signer-Seeds"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file `initialize_transfer_fee_config` / `set_transfer_fee` / `withdraw_withheld_tokens_from_accounts` lacks `spl_token_2022::ID` pin, `MAX_FEE_BASIS_POINTS` & fee-authority validation, checked `u128` fee-cap bound, authority signer, or contains float / narrowing / raw-arithmetic AST hazard.",
+      "id": "SG-V59-001",
+      "name": "V80Token2022InitializeTransferFeeConfigBpsCap",
+      "severity": "CRITICAL",
+      "suite": "Suite 59",
+      "suite_label": "Token-2022 Extensions, Hook & Pausable"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file `initialize_interest_bearing_mint` / `update_interest_bearing_mint_rate` / `initialize_scaled_ui_amount_config` / `update_scaled_ui_amount_multiplier` lacks `spl_token_2022::ID` pin, monotonic rate/multiplier & effective-timestamp guard, checked `u128` cap, signer, or contains float / unchecked clock-cast hazard.",
+      "id": "SG-V59-002",
+      "name": "V80Token2022InitializeInterestAndScaledUiAuthority",
+      "severity": "HIGH",
+      "suite": "Suite 59",
+      "suite_label": "Token-2022 Extensions, Hook & Pausable"
+    },
+    {
+      "cwe": "CWE-284",
+      "description": "Cross-file `initialize_immutable_owner` / `disable_required_memo_transfers` / `initialize_non_transferable_mint` / `initialize_account3` lacks `spl_token_2022::ID` pin, `ImmutableOwner` & memo-policy check, checked `u128` bound, owner signer, or invokes `disable_cpi_guard` / silent unwrap AST hazard.",
+      "id": "SG-V59-003",
+      "name": "V80Token2022ImmutableOwnerAndMemoDisableGuard",
+      "severity": "HIGH",
+      "suite": "Suite 59",
+      "suite_label": "Token-2022 Extensions, Hook & Pausable"
+    },
+    {
+      "cwe": "CWE-841",
+      "description": "Cross-file `transfer_hook::instruction::initialize` / `transfer_hook::instruction::update` / `update_extra_account_meta_list` / `spl_transfer_hook_interface::instruction::execute` lacks `spl_token_2022::ID` & whitelisted hook-program pin, canonical `extra-account-metas` PDA + reentrancy lock, checked `u128` bound, signer, or passes empty signer seeds.",
+      "id": "SG-V59-004",
+      "name": "V80Token2022TransferHookInitAndUpdateProgramPin",
+      "severity": "CRITICAL",
+      "suite": "Suite 59",
+      "suite_label": "Token-2022 Extensions, Hook & Pausable"
+    },
+    {
+      "cwe": "CWE-269",
+      "description": "Cross-file `initialize_pausable_config` / `pausable::instruction::pause` / `pausable::instruction::resume` / `token_interface::freeze_account` / `thaw_account` lacks token-program pin, pause/freeze governance & cooldown check, checked `u128` bound, signer, or contains unchecked clock-cast / unwrap hazard.",
+      "id": "SG-V59-005",
+      "name": "V80Token2022PausableExtensionAndFreezeAuthorityGuard",
+      "severity": "CRITICAL",
+      "suite": "Suite 59",
+      "suite_label": "Token-2022 Extensions, Hook & Pausable"
+    },
+    {
+      "cwe": "CWE-681",
+      "description": "Cross-file `Clock::get()?.unix_timestamp` / `Clock::from_account_info` time-bound calculation lacks sysvar/program pin, `unix_timestamp >= 0` & monotonic deadline check, checked `u128`/`i128` duration math, authority signer, or contains `unix_timestamp as u64` wraparound cast hazard.",
+      "id": "SG-V60-001",
+      "name": "V80ClockSysvarUnixTimestampNegativeCastWrap",
+      "severity": "CRITICAL",
+      "suite": "Suite 60",
+      "suite_label": "Clock Casts, Vesting, Timelock & Auction"
+    },
+    {
+      "cwe": "CWE-369",
+      "description": "Cross-file `calculate_vested_amount` / `claim_vested_tokens` / `create_vesting_schedule` / `cancel_vesting_stream` lacks vault/program pin, `duration > 0` & `now >= cliff_ts` & `claimed <= total` guards, checked `u128` pro-rata math, beneficiary/authority signer, or contains unchecked clock-cast / float / raw-arithmetic hazard.",
+      "id": "SG-V60-002",
+      "name": "V80VestingLinearCliffScheduleZeroDurationDiv",
+      "severity": "CRITICAL",
+      "suite": "Suite 60",
+      "suite_label": "Clock Casts, Vesting, Timelock & Auction"
+    },
+    {
+      "cwe": "CWE-840",
+      "description": "Cross-file `queue_timelock_transaction` / `execute_timelock_transaction` / `cancel_timelock_transaction` / `schedule_upgrade_timelock` lacks governance program pin, `now >= eta && now <= eta + grace_period` & `delay >= min_delay` guard, checked `u128` delay bound, governance signer, or contains unchecked clock-cast / unwrap hazard.",
+      "id": "SG-V60-003",
+      "name": "V80TimelockQueueExecuteGraceWindowBypass",
+      "severity": "CRITICAL",
+      "suite": "Suite 60",
+      "suite_label": "Clock Casts, Vesting, Timelock & Auction"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file `EpochSchedule::get` / `get_epoch_and_slot_index` / `get_first_slot_in_epoch` / `StakeHistory::get` boundary computation lacks sysvar/pool pin, epoch-boundary freshness & `current_epoch >= target_epoch` check, checked `u128` epoch math, signer, or contains unchecked slot/narrowing cast or float hazard.",
+      "id": "SG-V60-004",
+      "name": "V80EpochScheduleAndStakeHistoryBoundaryDrift",
+      "severity": "HIGH",
+      "suite": "Suite 60",
+      "suite_label": "Clock Casts, Vesting, Timelock & Auction"
+    },
+    {
+      "cwe": "CWE-362",
+      "description": "Cross-file `settle_dutch_auction` / `place_order_with_expiry` / `cancel_expired_order` / `fill_timed_auction_bid` lacks market/program pin, `clock.slot <= expiry_slot` & clearing-price floor guard, checked `u128` clearing-price math, signer, or contains zero-slippage / float / unchecked slot-cast hazard.",
+      "id": "SG-V60-005",
+      "name": "V80AuctionAndOrderbookExpirySlotEnforcement",
+      "severity": "CRITICAL",
+      "suite": "Suite 60",
+      "suite_label": "Clock Casts, Vesting, Timelock & Auction"
+    },
+    {
+      "cwe": "CWE-345",
+      "description": "Cross-file `Pubkey::try_find_program_address` / `derive_vault_pda_seeds` / `derive_user_position_pda` lacks program-ID pin, fixed domain prefix & canonical bump verification, checked `u128` seed-length bound, signer, or contains silent unwrap / non-canonical fallback hazard.",
+      "id": "SG-V61-001",
+      "name": "V80PdaTryFindProgramAddressSeedPrefixCollision",
+      "severity": "CRITICAL",
+      "suite": "Suite 61",
+      "suite_label": "PDA Seeds, Idempotent ATA & Dust DoS"
+    },
+    {
+      "cwe": "CWE-665",
+      "description": "Cross-file `create_associated_token_account_idempotent` / `associated_token::create_idempotent` / `associated_token::create` lacks ATA & token-program pin, post-create owner/mint/zero-delegate binding, checked `u128` rent/deposit cap, payer signer, or contains silent unwrap / empty-seeds hazard.",
+      "id": "SG-V61-002",
+      "name": "V80AssociatedTokenIdempotentCreateOwnerTakeover",
+      "severity": "CRITICAL",
+      "suite": "Suite 61",
+      "suite_label": "PDA Seeds, Idempotent ATA & Dust DoS"
+    },
+    {
+      "cwe": "CWE-284",
+      "description": "Cross-file `get_associated_token_address_with_program_id` / `get_associated_token_address` lacks token-program & ATA-program pin, `token_account.key == expected_ata && mint == expected_mint` check, checked `u128` transfer bound, owner signer, or contains silent unwrap / unsafe hazard.",
+      "id": "SG-V61-003",
+      "name": "V80AssociatedTokenAddressWithProgramIdMintSpoof",
+      "severity": "CRITICAL",
+      "suite": "Suite 61",
+      "suite_label": "PDA Seeds, Idempotent ATA & Dust DoS"
+    },
+    {
+      "cwe": "CWE-400",
+      "description": "Cross-file `system_instruction::create_account` / `system_program::create_account` / `system_instruction::allocate` / `assign` lacks `system_program::ID` pin, pre-funded lamport dust tolerance (`allocate`+`assign`+delta top-up), checked `u128` rent bound, payer signer, or contains empty seeds / raw balance arithmetic hazard.",
+      "id": "SG-V61-004",
+      "name": "V80SystemInstructionCreateAccountFrontRunDustDos",
+      "severity": "HIGH",
+      "suite": "Suite 61",
+      "suite_label": "PDA Seeds, Idempotent ATA & Dust DoS"
+    },
+    {
+      "cwe": "CWE-287",
+      "description": "Cross-file `invoke_signed_with_signer_seeds` / `sign_vault_pda_transfer` / `authorize_pool_pda_withdraw` / `pinocchio_system::instructions::Transfer` lacks pool/vault program pin, per-pool pubkey seed scoping & canonical bump check, checked `u128` outflow cap, signer, or contains empty seeds / post-CPI stale read hazard.",
+      "id": "SG-V61-005",
+      "name": "V80PdaSignerSeedsCrossPoolAuthorityReuse",
+      "severity": "CRITICAL",
+      "suite": "Suite 61",
+      "suite_label": "PDA Seeds, Idempotent ATA & Dust DoS"
+    },
+    {
+      "cwe": "CWE-345",
+      "description": "Cross-file `get_feed_id_from_hex` / `PriceUpdateV2::get_price_no_older_than` / `PullFeedAccountData::parse` / `verify_oracle_feed_quote` lacks oracle receiver program pin, exact `feed_id` + `conf * MAX_CONF_BPS <= price` + staleness check, checked `u128`/`i128` exponent math, signer/market lock, or contains float / unchecked clock-cast hazard.",
+      "id": "SG-V62-001",
+      "name": "V80PythV2FeedIdAndSwitchboardQuoteFreshness",
+      "severity": "CRITICAL",
+      "suite": "Suite 62",
+      "suite_label": "Pyth V2, Stake, Jito, ALUT & SGATTEST"
+    },
+    {
+      "cwe": "CWE-284",
+      "description": "Cross-file `stake::instruction::delegate_stake` / `withdraw` / `deactivate_stake` / `split` lacks `stake::program::ID` pin, lockup-custodian & validator-vote verification, checked `u128` stake lamport bound, staker/withdrawer signer, or contains unchecked clock-cast / raw balance arithmetic hazard.",
+      "id": "SG-V62-002",
+      "name": "V80NativeStakeProgramDelegateAndWithdrawLockup",
+      "severity": "CRITICAL",
+      "suite": "Suite 62",
+      "suite_label": "Pyth V2, Stake, Jito, ALUT & SGATTEST"
+    },
+    {
+      "cwe": "CWE-840",
+      "description": "Cross-file `submit_jito_bundle_tip` / `distribute_jito_mev_tip` / `claim_tip_distribution` / `execute_protected_mev_swap` lacks whitelisted tip-program pin, `tip_lamports <= max_tip_cap` & `min_amount_out > 0` & deadline guard, checked `u128` tip/slippage bound, signer, or contains `min_amount_out == 0` / float hazard.",
+      "id": "SG-V62-003",
+      "name": "V80JitoBundleTipFloorAndMevSlippageEnforcement",
+      "severity": "CRITICAL",
+      "suite": "Suite 62",
+      "suite_label": "Pyth V2, Stake, Jito, ALUT & SGATTEST"
+    },
+    {
+      "cwe": "CWE-284",
+      "description": "Cross-file `freeze_lookup_table` / `close_lookup_table` / `create_lookup_table` lacks `address_lookup_table::ID` pin, `deactivation_slot == u64::MAX` / cooldown-slot & authority check, checked `u128` index bound, authority signer, or contains unchecked slot/narrowing cast or unwrap hazard.",
+      "id": "SG-V62-004",
+      "name": "V80AddressLookupTableFreezeAndCloseDeactivation",
+      "severity": "HIGH",
+      "suite": "Suite 62",
+      "suite_label": "Pyth V2, Stake, Jito, ALUT & SGATTEST"
+    },
+    {
+      "cwe": "CWE-345",
+      "description": "Cross-file `SolguardAttestation::from_bytes` / `AttestInstruction::RecordAttestation` / `RevokeAttestation` / `verify_sgattest_pda_gate` lacks `solguard_attest` program pin, `!is_revoked() && clean_critical_gate_passed() && rule_count >= 302 && pda_verified` check, checked `u128` slot freshness bound, authority signer, or contains unwrap/narrowing/clock-cast hazard.",
+      "id": "SG-V62-005",
+      "name": "V80SolguardAttestRecordAndRevokePdaEnforcement",
+      "severity": "CRITICAL",
+      "suite": "Suite 62",
+      "suite_label": "Pyth V2, Stake, Jito, ALUT & SGATTEST"
+    }
+  ],
+  "version": "8.0.0",
+  "week2_v80_artifact": {
+    "analyzer_suites": 62,
+    "artifact_bundle_sha256": "1966da4393cdaae20fa2140027b2cf163f613e7c8b4e8a4ddc33fedcb88a527c",
+    "claimed_zero_days": 0,
+    "devnet_program_deployed": false,
+    "entries": [
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 12,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "label": "coral-xyz/sealevel-attacks",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "bff93ea5a717f0b2e03335fb3dbd2f5174690624e58d80e765aaefd12d4e73c1",
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6d0488252f2a8d6a08483ee232cbb0223c702807b6f4198fe79da09ba822a83bf52e010c000400ff00f19e9f1200000000",
+        "record_ix_91b_hex": "00111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6d0488252f2a8d6a08483ee232cbb0223c702807b6f4198fe79da09ba822a83bf52e010c000400",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 302,
+        "sarif_sha256": "0488252f2a8d6a08483ee232cbb0223c702807b6f4198fe79da09ba822a83bf5",
+        "slot": 312450801,
+        "state_sha256": "af2a1a7b1d3eeff0807cd2615c6219b7dddc8cdacf3a3a670083cf1a960ff3ac",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 94,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 73,
+        "label": "drift-labs/protocol-v2",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "1eae989894059d58af2e65720623e93be5c1528f77471cc6af658e13127a2320",
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb17075f8761c9bd04bf912bb8653f2760b15d086d68e9b7f096869a77746b83542e015e004900ff00f49e9f1200000000",
+        "record_ix_91b_hex": "00333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb17075f8761c9bd04bf912bb8653f2760b15d086d68e9b7f096869a77746b83542e015e004900",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 302,
+        "sarif_sha256": "17075f8761c9bd04bf912bb8653f2760b15d086d68e9b7f096869a77746b8354",
+        "slot": 312450804,
+        "state_sha256": "ff2b7188b1f7e8e899a696f011edf477ac9b16263f295a0bbf70491813652bc7",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 90,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 40,
+        "label": "kamino-finance/klend",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "6e48aff4a1c0476dc28338bb177ad67487016f8f298a847d4438c6dad11cb0fb",
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae595ce9d3d42662b109e44b62fae3586a9e88ad0504bcf14f36963517125f01d6ae52e015a002800ff00f59e9f1200000000",
+        "record_ix_91b_hex": "004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae595ce9d3d42662b109e44b62fae3586a9e88ad0504bcf14f36963517125f01d6ae52e015a002800",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 302,
+        "sarif_sha256": "ce9d3d42662b109e44b62fae3586a9e88ad0504bcf14f36963517125f01d6ae5",
+        "slot": 312450805,
+        "state_sha256": "483cb8ed3e53feb8eb03d67e71069c164094227fad0151caef2ca86cb7d1d4fe",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "label": "marinade-finance/liquid-staking-program",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "c1a406a48ceeca4326ac39d0ebb33cca38a438263f966098922b45aaaa4e1e6f",
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca2ffcdd329a3bbcf165614bcc8b6b688e08d4390a0690fab24e73b77a9ed24b8a32e0113000900ff00f69e9f1200000000",
+        "record_ix_91b_hex": "005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca2ffcdd329a3bbcf165614bcc8b6b688e08d4390a0690fab24e73b77a9ed24b8a32e0113000900",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 302,
+        "sarif_sha256": "ffcdd329a3bbcf165614bcc8b6b688e08d4390a0690fab24e73b77a9ed24b8a3",
+        "slot": 312450806,
+        "state_sha256": "3f8b35757a7c6eed5b0b3df7875ee2ea798d50de763ba0de27a9e90536efafa7",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "critical_count": 43,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 39,
+        "label": "orca-so/whirlpools",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "15117735b4d14a201d91710b7b927b182e8c27fdb097f858ef38d2cb9f32f3df",
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcd200d76eafb90686e1351bc39af20de6351231540262146397e5c34234ca944b12e012b002700ff00f29e9f1200000000",
+        "record_ix_91b_hex": "002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcd200d76eafb90686e1351bc39af20de6351231540262146397e5c34234ca944b12e012b002700",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 302,
+        "sarif_sha256": "200d76eafb90686e1351bc39af20de6351231540262146397e5c34234ca944b1",
+        "slot": 312450802,
+        "state_sha256": "6ba16735495d53dc96340ed85543c9a722c6fa43e80020715e750ef93491dfcd",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+        "critical_count": 42,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 25,
+        "label": "solana-program/token-2022",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "4a215b3b2a79d6b2aa2c9c74a3f21e528bbfa155410c6cc59353ee10ede40955",
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa877d8e379e618dec815f4b13c8039d1372decb161525678ce50cb290e4024245d2e012a001900ff00f39e9f1200000000",
+        "record_ix_91b_hex": "00666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa877d8e379e618dec815f4b13c8039d1372decb161525678ce50cb290e4024245d2e012a001900",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 302,
+        "sarif_sha256": "77d8e379e618dec815f4b13c8039d1372decb161525678ce50cb290e4024245d",
+        "slot": 312450803,
+        "state_sha256": "51bb44766ed94f58c13a346df1a399eb9c512e48883c30dc6b4f5bf6e1064980",
+        "target_program": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": true,
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "critical_count": 0,
+        "discriminator": "SGATTEST",
+        "flags": 1,
+        "high_count": 0,
+        "label": "solguard_attest_dogfood",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "a1bf51a0a38fa55c576edc52b7778829cdb5c28fb3a3955682af9e9a90d5c374",
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef012345674a9027f7975213189f18c4b5a43be555bb40112ca31d9d455c5af1b94232d4862e0100000000ff01f09e9f1200000000",
+        "record_ix_91b_hex": "00aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef012345674a9027f7975213189f18c4b5a43be555bb40112ca31d9d455c5af1b94232d4862e0100000000",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 302,
+        "sarif_sha256": "4a9027f7975213189f18c4b5a43be555bb40112ca31d9d455c5af1b94232d486",
+        "slot": 312450800,
+        "state_sha256": "21b00b363765eefe80ecd129204baa3491da7e1792501f368763ab6026be124a",
+        "target_program": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "entry_count": 7,
+    "fabricated_tx_hashes": 0,
+    "live_mainnet_program_deployed": false,
+    "registry_program_id": "48cfb5b467b957633cca15970faea559bc649c446f6fc3391dee31d1644fec80",
+    "rule_count": 302,
+    "schema": "SGATTEST-W2-V80",
+    "self_test_corpus_sha256": "4274e67f600dbd621838e55ee64ba9cd11c4b21e070027f95011111d34354806",
+    "self_test_sarif_sha256": "244296da2d96539622905d4ae7c0245336eb9422e164a2e2da3299ea017d2515",
+    "version": "8.0.0"
+  }
+}
