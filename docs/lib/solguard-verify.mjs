@@ -592,6 +592,12 @@ export const WEEK2_V80_RULE_COUNT = 302;
 export const WEEK2_V80_ANALYZER_SUITES = 62;
 export const WEEK2_V80_REGISTRY_DOMAIN_LABEL = "solguard-attest-v80-week2-offline-registry-domain";
 
+export const WEEK2_V90_ARTIFACT_SCHEMA = "SGATTEST-W2-V90";
+export const WEEK2_V90_ARTIFACT_VERSION = "9.0.0";
+export const WEEK2_V90_RULE_COUNT = 327;
+export const WEEK2_V90_ANALYZER_SUITES = 67;
+export const WEEK2_V90_REGISTRY_DOMAIN_LABEL = "solguard-attest-v90-week2-offline-registry-domain";
+
 function concatBytes(chunks) {
   let total = 0;
   for (const c of chunks) total += c.length;
@@ -676,7 +682,9 @@ function buildWeek2BundlePreimageForSchema(artifact, schemaHeader) {
 
 function buildWeek2BundlePreimage(artifact) {
   let schemaHeader = WEEK2_ARTIFACT_SCHEMA;
-  if (artifact && artifact.schema === WEEK2_V80_ARTIFACT_SCHEMA) {
+  if (artifact && artifact.schema === WEEK2_V90_ARTIFACT_SCHEMA) {
+    schemaHeader = WEEK2_V90_ARTIFACT_SCHEMA;
+  } else if (artifact && artifact.schema === WEEK2_V80_ARTIFACT_SCHEMA) {
     schemaHeader = WEEK2_V80_ARTIFACT_SCHEMA;
   } else if (artifact && artifact.schema === WEEK2_V70_ARTIFACT_SCHEMA) {
     schemaHeader = WEEK2_V70_ARTIFACT_SCHEMA;
@@ -710,6 +718,15 @@ export function computeWeek2V70BundleSha256(artifact) {
  */
 export function computeWeek2V80BundleSha256(artifact) {
   return bytesToHex(sha256Bytes(buildWeek2BundlePreimageForSchema(artifact, WEEK2_V80_ARTIFACT_SCHEMA)));
+}
+
+/**
+ * Computes canonical binary Week-2 V9.0 artifact bundle SHA-256 (`SGATTEST-W2-V90`).
+ * @param {object} artifact
+ * @returns {string}
+ */
+export function computeWeek2V90BundleSha256(artifact) {
+  return bytesToHex(sha256Bytes(buildWeek2BundlePreimageForSchema(artifact, WEEK2_V90_ARTIFACT_SCHEMA)));
 }
 
 async function verifyWeek2ArtifactWithSpec(artifact, spec) {
@@ -851,5 +868,19 @@ export async function verifyWeek2V80AttestationArtifactAsync(artifact) {
     version: WEEK2_V80_ARTIFACT_VERSION,
     ruleCount: WEEK2_V80_RULE_COUNT,
     suites: WEEK2_V80_ANALYZER_SUITES,
+  });
+}
+
+/**
+ * Cryptographically verifies a deterministic Week-2 V9.0 `solguard-attest` verification artifact
+ * (`SGATTEST-W2-V90`, 327 rules / 67 suites) using both pure-JS FIPS 180-4 SHA-256 and WebCrypto.
+ * @param {object} artifact
+ */
+export async function verifyWeek2V90AttestationArtifactAsync(artifact) {
+  return verifyWeek2ArtifactWithSpec(artifact, {
+    schema: WEEK2_V90_ARTIFACT_SCHEMA,
+    version: WEEK2_V90_ARTIFACT_VERSION,
+    ruleCount: WEEK2_V90_RULE_COUNT,
+    suites: WEEK2_V90_ANALYZER_SUITES,
   });
 }

@@ -1,6 +1,6 @@
 import {
   decodeAttestation,
-  verifyWeek2V80AttestationArtifactAsync
+  verifyWeek2V90AttestationArtifactAsync
 } from './lib/solguard-verify.mjs';
 
 let portalData = null;
@@ -19,23 +19,23 @@ function clear(node) {
 function renderOverview(d) {
   const k = d.kpis;
   document.getElementById('kpi-rules').textContent = `${k.rules_total} Rules`;
-  document.getElementById('kpi-rules-sub').textContent = `${k.suites_total} Suites (+${k.rules_v80_new} Suites 58..62)`;
-  document.getElementById('kpi-cfg').textContent = `${k.provenance_mask_hex} / ${k.hazard_detectors_total}`;
+  document.getElementById('kpi-rules-sub').textContent = `${k.suites_total} Suites (+${k.rules_v90_new} Suites 63..67)`;
+  document.getElementById('kpi-sbf').textContent = `${k.provenance_mask_hex} / ${k.hazard_detectors_total}`;
   document.getElementById('kpi-cargo').textContent = `${k.cargo_tests_passed} / ${k.cargo_tests_passed}`;
   document.getElementById('kpi-selftest').textContent = `${k.self_test_fixtures} / ${k.self_test_fixtures}`;
   document.getElementById('kpi-oss').textContent = `${k.oss_prod_findings} (-${k.oss_noise_reduction_pct}%)`;
   document.getElementById('kpi-vec').textContent = `${k.attestation_vectors_total} / ${k.attestation_vectors_total}`;
-  document.getElementById('footer-sha').textContent = `SGATTEST-W2-V80 Bundle SHA-256: ${k.week2_bundle_sha256.slice(0, 16)}...`;
+  document.getElementById('footer-sha').textContent = `SGATTEST-W2-V90 Bundle SHA-256: ${k.week2_bundle_sha256.slice(0, 16)}...`;
 
-  const bg = document.getElementById('six-bit-grid');
+  const bg = document.getElementById('seven-bit-grid');
   clear(bg);
-  for (const b of d.six_bit_provenance) {
-    const c = el('div', 'bit-card');
+  d.seven_bit_provenance.forEach((b, idx) => {
+    const c = el('div', `bit-card${idx >= 4 ? ' lock' : ''}`);
     c.appendChild(el('span', 'bit-tag', b.bit));
     c.appendChild(el('strong', null, b.name));
     c.appendChild(el('span', null, b.desc));
     bg.appendChild(c);
-  }
+  });
 
   const rt = document.getElementById('repos-tbody');
   clear(rt);
@@ -44,10 +44,10 @@ function renderOverview(d) {
     tr.appendChild(el('td', null, `${r.name} (${r.commit_sha.slice(0, 8)})`));
     tr.appendChild(el('td', null, r.prod_loc.toLocaleString()));
     tr.appendChild(el('td', null, `${r.prod_findings} (${r.critical_count}C / ${r.high_count}H)`));
-    tr.appendChild(el('td', null, String(r.v80_multi_hop)));
-    tr.appendChild(el('td', null, String(r.v80_6bit_proven)));
-    tr.appendChild(el('td', null, String(r.v80_checked_u128)));
-    tr.appendChild(el('td', null, String(r.suites58_62_fp)));
+    tr.appendChild(el('td', null, `${r.v60_paths} / ${r.v70_paths} / ${r.v80_paths}`));
+    tr.appendChild(el('td', null, String(r.v90_paths)));
+    tr.appendChild(el('td', null, String(r.v90_checked_u128)));
+    tr.appendChild(el('td', null, String(r.suites63_67_fp)));
     rt.appendChild(tr);
   }
 }
@@ -55,9 +55,9 @@ function renderOverview(d) {
 function renderHazards(d) {
   const hg = document.getElementById('hazards-grid');
   clear(hg);
-  d.hazards_14.forEach((h, idx) => {
-    const isCfg = h.category === 'V8.0 CFG/Dataflow';
-    const box = el('div', `hazard-item ${isCfg ? 'cfg' : 'ast'}`);
+  d.hazards_18.forEach((h, idx) => {
+    const cls = h.category === 'V9.0 SBF CEI/Lifecycle' ? 'cei' : (h.category === 'V8.0 CFG/Dataflow' ? 'cfg' : 'ast');
+    const box = el('div', `hazard-item ${cls}`);
     box.appendChild(el('strong', null, `${String(idx + 1).padStart(2, '0')}. ${h.variant}  [${h.category}]`));
     box.appendChild(el('code', null, h.label));
     hg.appendChild(box);
@@ -69,7 +69,7 @@ function renderRules() {
   const q = (document.getElementById('rule-search').value || '').trim().toLowerCase();
   const su = document.getElementById('rule-suite').value;
   const sv = document.getElementById('rule-sev').value;
-  const rows = portalData.suites_58_62_rules.filter((r) => {
+  const rows = portalData.suites_63_67_rules.filter((r) => {
     if (su !== 'ALL' && r.suite !== su) return false;
     if (sv !== 'ALL' && r.severity !== sv) return false;
     if (q) {
@@ -78,7 +78,7 @@ function renderRules() {
     }
     return true;
   });
-  document.getElementById('rules-count').textContent = `${rows.length} / ${portalData.suites_58_62_rules.length} rules`;
+  document.getElementById('rules-count').textContent = `${rows.length} / ${portalData.suites_63_67_rules.length} rules`;
   const tb = document.getElementById('rules-tbody');
   clear(tb);
   for (const r of rows) {
@@ -103,17 +103,17 @@ async function runWeek2Verify(tamper = false) {
   bOk.classList.toggle('active', !tamper);
   bBad.classList.toggle('active', tamper);
 
-  const clone = JSON.parse(JSON.stringify(portalData.week2_v80_artifact));
+  const clone = JSON.parse(JSON.stringify(portalData.week2_v90_artifact));
   if (tamper) {
     clone.entries[0].critical_count = Number(clone.entries[0].critical_count) + 1;
   }
   try {
-    const res = await verifyWeek2V80AttestationArtifactAsync(clone);
+    const res = await verifyWeek2V90AttestationArtifactAsync(clone);
     const verifiedCount = Array.isArray(res.entries) ? res.entries.length : clone.entries.length;
     pill.textContent = `VERIFIED ${verifiedCount}/${verifiedCount} PASS`;
     box.className = 'verdict-box verdict-pass';
     box.textContent =
-      `STATUS: SGATTEST_W2_V80_VERIFIED_IN_BROWSER  |  entries=${verifiedCount}  |  rule_count=302\n` +
+      `STATUS: SGATTEST_W2_V90_VERIFIED_IN_BROWSER  |  entries=${verifiedCount}  |  rule_count=327\n` +
       `artifact_bundle_sha256: ${res.artifactBundleSha256}\n` +
       `dogfood_clean_gate: crates/solguard-attest -> 0 findings, flags=0x01 (PASS)`;
   } catch (err) {
@@ -126,7 +126,7 @@ async function runWeek2Verify(tamper = false) {
 
   const tb = document.getElementById('w2-tbody');
   clear(tb);
-  for (const ent of portalData.week2_v80_artifact.entries) {
+  for (const ent of portalData.week2_v90_artifact.entries) {
     const dec = decodeAttestation(ent.raw_140b_hex);
     const tr = el('tr');
     tr.appendChild(el('td', null, ent.label));
@@ -165,7 +165,7 @@ async function boot() {
   document.getElementById('btn-tamper-w2').addEventListener('click', () => runWeek2Verify(true));
 
   try {
-    const resp = await fetch('data/solguard_v80_portal_data.json');
+    const resp = await fetch('data/solguard_v90_portal_data.json');
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     portalData = await resp.json();
     renderOverview(portalData);

@@ -1,0 +1,721 @@
+{
+  "colosseum_url": "https://colosseum.com/arena/projects/solguard-cli",
+  "core_artifact_hashes": {
+    "benchmark_v90_sha256": "bddcf77116e935b84f688e1cf2b7a35490d475fd3bd806c94105cb01782bd25d",
+    "core_sha256sums_sha256": "c65d12210944c24f4f183ba55d142acde2fa118b23c524af52d0e7b3ccfb4349",
+    "sdk_index_mjs_sha256": "77028dbbb2d3c47df905771bc8d8cfb120dd88a4501680a8d24b6428662c8e65",
+    "week2_v90_artifact_sha256": "dcb8c09f606557f46009d51f78f4d900a898553e708dbcf5866f3e83f5eea28c"
+  },
+  "hazards_18": [
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:float_math_as_f64_f32",
+      "variant": "FloatMathInFinancialPath"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:silent_unwrap_or_default_or_zero",
+      "variant": "SilentUnwrapOrFallback"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:realloc_zero_init_false",
+      "variant": "UnzeroedReallocFalse"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:deprecated_unchecked_sysvar_load",
+      "variant": "DeprecatedUncheckedSysvarLoad"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:unchecked_narrowing_as_cast",
+      "variant": "UncheckedNarrowingCast"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:unchecked_zerocopy_raw_access",
+      "variant": "UncheckedZeroCopyRawAccess"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:zero_min_amount_out_literal",
+      "variant": "ZeroSlippageFloorLiteral"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:disable_cpi_guard_call",
+      "variant": "DisableCpiGuardCall"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:unsafe_block_or_transmute",
+      "variant": "UnsafeMemoryMutation"
+    },
+    {
+      "category": "V7.0 Structural AST",
+      "label": "ast_hazard:non_canonical_create_pda_fallback",
+      "variant": "NonCanonicalCreatePdaFallback"
+    },
+    {
+      "category": "V8.0 CFG/Dataflow",
+      "label": "cfg_hazard:post_cpi_stale_state_read",
+      "variant": "PostCpiStaleStateRead"
+    },
+    {
+      "category": "V8.0 CFG/Dataflow",
+      "label": "cfg_hazard:clock_unix_timestamp_unchecked_cast",
+      "variant": "ClockUnixTimestampUncheckedCast"
+    },
+    {
+      "category": "V8.0 CFG/Dataflow",
+      "label": "cfg_hazard:empty_or_unchecked_signer_seeds",
+      "variant": "EmptyOrUncheckedSignerSeeds"
+    },
+    {
+      "category": "V8.0 CFG/Dataflow",
+      "label": "cfg_hazard:unchecked_raw_balance_arithmetic",
+      "variant": "UncheckedRawBalanceArithmetic"
+    },
+    {
+      "category": "V9.0 SBF CEI/Lifecycle",
+      "label": "cei_hazard:state_mutation_after_external_cpi",
+      "variant": "StateMutationAfterExternalCpi"
+    },
+    {
+      "category": "V9.0 SBF CEI/Lifecycle",
+      "label": "lifecycle_hazard:close_account_without_discriminator_zero",
+      "variant": "CloseAccountWithoutDiscriminatorZero"
+    },
+    {
+      "category": "V9.0 SBF CEI/Lifecycle",
+      "label": "oracle_hazard:unchecked_oracle_price_result",
+      "variant": "UncheckedOraclePriceResult"
+    },
+    {
+      "category": "V9.0 SBF CEI/Lifecycle",
+      "label": "lifecycle_hazard:unbounded_realloc_size_without_rent_check",
+      "variant": "UnboundedReallocSizeHazard"
+    }
+  ],
+  "honest_devnet_disclosure": {
+    "claimed_zero_days": 0,
+    "devnet_program_deployed": false,
+    "fabricated_tx_hashes": 0,
+    "live_mainnet_program_deployed": false,
+    "prepared_devnet_deployer_pubkey": "DtUUEVnRAXoSq634hc9DUmm864xsWYDJgN3koDFz78nm",
+    "registry_program_id": "48cfb5b467b957633cca15970faea559bc649c446f6fc3391dee31d1644fec80"
+  },
+  "kpis": {
+    "attestation_vectors_total": 222,
+    "cargo_attest_tests": 25,
+    "cargo_core_tests": 901,
+    "cargo_tests_passed": 926,
+    "external_crates": 0,
+    "graph_cycles_broken": 34,
+    "graph_edges": 4091,
+    "graph_functions": 4558,
+    "hazard_detectors_total": 18,
+    "hazard_v70_ast": 10,
+    "hazard_v80_cfg": 4,
+    "hazard_v90_cei": 4,
+    "oss_noise_reduction_pct": 69.01,
+    "oss_prod_files": 708,
+    "oss_prod_findings": 490,
+    "oss_prod_loc": 231127,
+    "oss_raw_findings": 1581,
+    "oss_repos": 6,
+    "oss_v60_paths": 303,
+    "oss_v70_paths": 193,
+    "oss_v80_paths": 115,
+    "oss_v90_7bit_proven": 58,
+    "oss_v90_checked_u128": 58,
+    "oss_v90_cross_file": 58,
+    "oss_v90_paths": 58,
+    "patch_suites_total": 25,
+    "provenance_bits": 7,
+    "provenance_mask_hex": "0x7f",
+    "rules_total": 327,
+    "rules_v90_new": 25,
+    "sarif_diff_exit_codes": [
+      0,
+      1,
+      0
+    ],
+    "self_test_corpus_sha256": "a1733816d2be2573539e0d8fa15edef8819284da78cb8ab64f97263a3282bfcf",
+    "self_test_fixtures": 626,
+    "self_test_fn": 0,
+    "self_test_fp": 0,
+    "self_test_sarif_sha256": "34d433f45d33653c44797ab9f42bbd6549bdb68e31310be869b41e4e463fb7fe",
+    "self_test_tn": 307,
+    "self_test_tp": 319,
+    "suites_total": 67,
+    "ts_sdk_tests_passed": 13,
+    "week2_bundle_sha256": "81f16e277ffb21560ae84f4ce0f5c958c74e7bc8b67932444962c5dde943220c",
+    "week2_entries_count": 7
+  },
+  "live_core_commit": "7b7e1b1323aec4b57e09a31b8e51e6108dadba60",
+  "pages_url": "https://duongynhi000006-tech.github.io/solguard-cli/",
+  "repo_url": "https://github.com/duongynhi000006-tech/solguard-cli",
+  "repositories": [
+    {
+      "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+      "critical_count": 43,
+      "high_count": 39,
+      "key": "orca_whirlpools",
+      "name": "orca-so/whirlpools",
+      "prod_files": 165,
+      "prod_findings": 82,
+      "prod_loc": 52132,
+      "suites63_67_fp": 0,
+      "v60_paths": 96,
+      "v70_paths": 11,
+      "v80_paths": 33,
+      "v90_7bit_proven": 19,
+      "v90_checked_u128": 19,
+      "v90_cross_file": 19,
+      "v90_paths": 19
+    },
+    {
+      "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+      "critical_count": 94,
+      "high_count": 73,
+      "key": "drift_protocol_v2",
+      "name": "drift-labs/protocol-v2",
+      "prod_files": 137,
+      "prod_findings": 167,
+      "prod_loc": 77140,
+      "suites63_67_fp": 0,
+      "v60_paths": 136,
+      "v70_paths": 113,
+      "v80_paths": 68,
+      "v90_7bit_proven": 18,
+      "v90_checked_u128": 18,
+      "v90_cross_file": 18,
+      "v90_paths": 18
+    },
+    {
+      "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+      "critical_count": 90,
+      "high_count": 40,
+      "key": "kamino_klend",
+      "name": "kamino-finance/klend",
+      "prod_files": 154,
+      "prod_findings": 130,
+      "prod_loc": 37259,
+      "suites63_67_fp": 0,
+      "v60_paths": 69,
+      "v70_paths": 68,
+      "v80_paths": 14,
+      "v90_7bit_proven": 21,
+      "v90_checked_u128": 21,
+      "v90_cross_file": 21,
+      "v90_paths": 21
+    },
+    {
+      "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+      "critical_count": 42,
+      "high_count": 25,
+      "key": "token_2022",
+      "name": "solana-program/token-2022",
+      "prod_files": 165,
+      "prod_findings": 67,
+      "prod_loc": 55566,
+      "suites63_67_fp": 0,
+      "v60_paths": 2,
+      "v70_paths": 1,
+      "v80_paths": 0,
+      "v90_7bit_proven": 0,
+      "v90_checked_u128": 0,
+      "v90_cross_file": 0,
+      "v90_paths": 0
+    },
+    {
+      "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+      "critical_count": 19,
+      "high_count": 9,
+      "key": "marinade_liquid_staking",
+      "name": "marinade-finance/liquid-staking-program",
+      "prod_files": 52,
+      "prod_findings": 28,
+      "prod_loc": 7896,
+      "suites63_67_fp": 0,
+      "v60_paths": 0,
+      "v70_paths": 0,
+      "v80_paths": 0,
+      "v90_7bit_proven": 0,
+      "v90_checked_u128": 0,
+      "v90_cross_file": 0,
+      "v90_paths": 0
+    },
+    {
+      "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+      "critical_count": 12,
+      "high_count": 4,
+      "key": "sealevel_attacks",
+      "name": "coral-xyz/sealevel-attacks",
+      "prod_files": 35,
+      "prod_findings": 16,
+      "prod_loc": 1134,
+      "suites63_67_fp": 0,
+      "v60_paths": 0,
+      "v70_paths": 0,
+      "v80_paths": 0,
+      "v90_7bit_proven": 0,
+      "v90_checked_u128": 0,
+      "v90_cross_file": 0,
+      "v90_paths": 0
+    }
+  ],
+  "schema": "solguard_v90_pages_portal_data_v1",
+  "seven_bit_provenance": [
+    {
+      "bit": "BIT 0 (0x01)",
+      "color": "#14f195",
+      "desc": "Program-ID / owner / Anchor typed-account pin",
+      "name": "V90_PROV_AUTHORITY_PIN"
+    },
+    {
+      "bit": "BIT 1 (0x02)",
+      "color": "#38bdf8",
+      "desc": "Rule-specific Solana protocol invariant check",
+      "name": "V90_PROV_PROTOCOL_INVARIANT"
+    },
+    {
+      "bit": "BIT 2 (0x04)",
+      "color": "#a78bfa",
+      "desc": "Checked integer / fixed-point arithmetic bound",
+      "name": "V90_PROV_CHECKED_U128_MATH"
+    },
+    {
+      "bit": "BIT 3 (0x08)",
+      "color": "#f59e0b",
+      "desc": "Signer / authority / replay lock verification",
+      "name": "V90_PROV_SIGNER_REPLAY_LOCK"
+    },
+    {
+      "bit": "BIT 4 (0x10)",
+      "color": "#f472b6",
+      "desc": "0 hits across 18 structural AST/CFG/CEI/Lifecycle hazards",
+      "name": "V90_PROV_AST_HAZARD_FREE"
+    },
+    {
+      "bit": "BIT 5 (0x20)",
+      "color": "#22d3ee",
+      "desc": "Intra-function Guard-Before-Sink CFG dominance",
+      "name": "V90_PROV_CFG_ORDER_VERIFIED"
+    },
+    {
+      "bit": "BIT 6 (0x40)",
+      "color": "#facc15",
+      "desc": "Cross-function CEI reentrancy & account-lifecycle order",
+      "name": "V90_PROV_CEI_AND_LIFECYCLE_VERIFIED"
+    }
+  ],
+  "suites_63_67_rules": [
+    {
+      "cwe": "CWE-841",
+      "description": "Cross-file `spl_transfer_hook_interface::onchain::invoke_execute` / `spl_token_2022::onchain::invoke_transfer_checked` transfer-hook CPI lacks 7-bit provenance (hook-program allowlist, ExtraAccountMetaList PDA check, checked `u128` cap, authority signer, pre-CPI CEI state commit / reentrancy lock, or contains post-CPI state mutation / stale read hazard).",
+      "id": "SG-V63-001",
+      "name": "V90Token2022TransferHookExecuteReentrancyAndFallback",
+      "severity": "CRITICAL",
+      "suite": "Suite 63",
+      "suite_label": "Token-2022 Hook Reentrancy, Perm-Delegate & CT"
+    },
+    {
+      "cwe": "CWE-269",
+      "description": "Cross-file Token-2022 `PermanentDelegate` extension handling (`initialize_permanent_delegate` / `validate_permanent_delegate_mint` / `enforce_t22_perm_delegate_policy`) lacks `spl_token_2022::ID` pin, permanent-delegate rejection or governance allowlist check, checked `u128` custody cap, authority signer, or contains silent unwrap / unsafe memory hazard.",
+      "id": "SG-V63-002",
+      "name": "V90Token2022PermanentDelegateVaultDrainGuard",
+      "severity": "CRITICAL",
+      "suite": "Suite 63",
+      "suite_label": "Token-2022 Hook Reentrancy, Perm-Delegate & CT"
+    },
+    {
+      "cwe": "CWE-345",
+      "description": "Cross-file Token-2022 `confidential_transfer::instruction` (`withdraw` / `apply_pending_balance` / `configure_account` / `deposit`) lacks `spl_token_2022::ID` pin, ZK proof-context & auditor ElGamal policy verification, checked `u128` pending/decryptable bound, owner signer, or contains narrowing cast / silent unwrap hazard.",
+      "id": "SG-V63-003",
+      "name": "V90Token2022ConfidentialTransferElGamalAndAuditorBypass",
+      "severity": "CRITICAL",
+      "suite": "Suite 63",
+      "suite_label": "Token-2022 Hook Reentrancy, Perm-Delegate & CT"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file Token-2022 `transfer_fee::instruction::withdraw_withheld_tokens_from_accounts` / `harvest_withheld_tokens_to_mint` lacks `spl_token_2022::ID` pin, withdraw-withheld authority & mint-epoch parity check, checked `u128` withheld cap, fee-authority signer, or contains raw balance arithmetic / float hazard.",
+      "id": "SG-V63-004",
+      "name": "V90Token2022TransferFeeWithheldHarvestDrain",
+      "severity": "HIGH",
+      "suite": "Suite 63",
+      "suite_label": "Token-2022 Hook Reentrancy, Perm-Delegate & CT"
+    },
+    {
+      "cwe": "CWE-754",
+      "description": "Cross-file Token-2022 `default_account_state::instruction` / `initialize_mint_close_authority` lacks `spl_token_2022::ID` pin, `AccountState::Initialized` & close/freeze authority lock policy, checked `u128` mint-supply cap, governance signer, or contains silent unwrap / `disable_cpi_guard` hazard.",
+      "id": "SG-V63-005",
+      "name": "V90Token2022DefaultAccountStateFrozenAndCloseAuthorityLock",
+      "severity": "HIGH",
+      "suite": "Suite 63",
+      "suite_label": "Token-2022 Hook Reentrancy, Perm-Delegate & CT"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file CLMM tick-array crossing (`next_initialized_tick_array_start_index` / `update_tick_array_crossing` / `cross_clmm_tick_array`) lacks pool program pin, tick-spacing & `[MIN_TICK, MAX_TICK]` bitmap parity guard, checked `u128` liquidity delta, authority/payer signer, or contains narrowing cast / silent unwrap hazard.",
+      "id": "SG-V64-001",
+      "name": "V90ClmmTickArrayCrossingAndBitmapDesync",
+      "severity": "CRITICAL",
+      "suite": "Suite 64",
+      "suite_label": "AMM / CLMM Tick-Array, Q64.64 & First-Depositor"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file CLMM Q64.64 sqrt-price delta calculation (`compute_clmm_sqrt_price_step` / `clmm_amount_delta_a_checked` / `clmm_amount_delta_b_checked`) lacks pool program pin, protocol-favorable rounding (`round_up` on input / `floor` on output), checked `u128` Q64.64 math, authority signer, or contains float / unchecked raw arithmetic hazard.",
+      "id": "SG-V64-002",
+      "name": "V90ClmmSqrtPriceX64RoundingDirectionDrain",
+      "severity": "CRITICAL",
+      "suite": "Suite 64",
+      "suite_label": "AMM / CLMM Tick-Array, Q64.64 & First-Depositor"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file CPMM swap (`compute_constant_product_swap` / `swap_exact_in_cpmm` / `execute_amm_k_swap`) lacks AMM program pin, post-fee `k_after >= k_before` invariant & non-zero `min_amount_out > 0` slippage floor, checked `u128` widened product, user signer, or contains zero-slippage literal / float hazard.",
+      "id": "SG-V64-003",
+      "name": "V90AmmConstantProductKInvariantPostFeeDrift",
+      "severity": "CRITICAL",
+      "suite": "Suite 64",
+      "suite_label": "AMM / CLMM Tick-Array, Q64.64 & First-Depositor"
+    },
+    {
+      "cwe": "CWE-191",
+      "description": "Cross-file CLMM position fee-growth collection (`collect_clmm_position_fees` / `compute_position_fee_growth_delta` / `harvest_position_fees_and_rewards`) lacks pool program pin, wrapping-safe Q64.64 fee-growth delta & position-NFT ownership check, checked `u128` `tokens_owed` cap, owner signer, or contains raw balance arithmetic / narrowing cast hazard.",
+      "id": "SG-V64-004",
+      "name": "V90ClmmFeeGrowthQ6464PositionCollectUnderflow",
+      "severity": "HIGH",
+      "suite": "Suite 64",
+      "suite_label": "AMM / CLMM Tick-Array, Q64.64 & First-Depositor"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file AMM initial liquidity mint (`mint_initial_lp_shares` / `initialize_pool_liquidity_shares` / `compute_first_depositor_lp_mint`) lacks pool program pin, `MINIMUM_LIQUIDITY` dead-share burn & `shares_out > 0` floor, checked `u128` geometric-mean bound, depositor signer, or contains float / zero-slippage literal hazard.",
+      "id": "SG-V64-005",
+      "name": "V90AmmFirstDepositorLpShareInflationAndDeadShares",
+      "severity": "CRITICAL",
+      "suite": "Suite 64",
+      "suite_label": "AMM / CLMM Tick-Array, Q64.64 & First-Depositor"
+    },
+    {
+      "cwe": "CWE-20",
+      "description": "Cross-file spot/AMM collateral pricing (`compute_spot_collateral_price` / `derive_amm_spot_oracle_price` / `evaluate_spot_vs_twap_price`) lacks oracle program pin, spot-vs-TWAP/EMA deviation circuit-breaker (`<= max_deviation_bps`), checked `u128` price scaling, authority lock, or contains unchecked oracle price / float hazard.",
+      "id": "SG-V65-001",
+      "name": "V90OracleSpotVsTwapDeviationCircuitBreaker",
+      "severity": "CRITICAL",
+      "suite": "Suite 65",
+      "suite_label": "Oracle TWAP, Flash-Loan Sysvar & Liquidation"
+    },
+    {
+      "cwe": "CWE-345",
+      "description": "Cross-file flash-loan borrow (`execute_flash_loan_borrow` / `introspect_flash_repay_ix` / `borrow_flash_liquidity_checked`) lacks `sysvar::instructions::ID` pin, checked repay-instruction discriminator/program/account/stack_height==0 match, checked `u128` fee-repay bound, borrower signer, pre-CPI CEI lock, or uses deprecated unchecked sysvar load.",
+      "id": "SG-V65-002",
+      "name": "V90FlashLoanSysvarInstructionRepayStackHeight",
+      "severity": "CRITICAL",
+      "suite": "Suite 65",
+      "suite_label": "Oracle TWAP, Flash-Loan Sysvar & Liquidation"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file oracle feed consumption (`pyth_price_feed_unchecked` / `scale_oracle_negative_expo` / `consume_pyth_v2_price_update`) lacks oracle program pin, strict `price > 0` / `conf_ratio_ok` / `expo.abs() <= MAX_EXPO` / `publish_time` staleness checks, checked `u128` scaling, authority lock, or contains `UncheckedOraclePriceResult` / float hazard.",
+      "id": "SG-V65-003",
+      "name": "V90OracleNegativeExponentAndZeroPriceGuard",
+      "severity": "CRITICAL",
+      "suite": "Suite 65",
+      "suite_label": "Oracle TWAP, Flash-Loan Sysvar & Liquidation"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file vault share mint/redeem (`redeem_vault_shares_at_exchange_rate` / `mint_collateral_at_reserve_rate` / `compute_vault_share_exchange_rate`) lacks vault program pin, tracked virtual-balance vs donation-shock check & non-zero `min_assets_out > 0` floor, checked `u128` exchange-rate math, user signer, or contains zero-slippage / float / raw arithmetic hazard.",
+      "id": "SG-V65-004",
+      "name": "V90FlashLoanVaultExchangeRateDonationShock",
+      "severity": "CRITICAL",
+      "suite": "Suite 65",
+      "suite_label": "Oracle TWAP, Flash-Loan Sysvar & Liquidation"
+    },
+    {
+      "cwe": "CWE-682",
+      "description": "Cross-file liquidation (`liquidate_obligation_collateral` / `seize_collateral_with_liquidation_bonus` / `socialize_protocol_bad_debt`) lacks lending program pin, dual-oracle freshness + `close_factor_bps` + `liquidation_bonus_bps` ceiling + post-liq health check, checked `u128` seize bound, liquidator signer, or contains unchecked oracle / float / raw arithmetic hazard.",
+      "id": "SG-V65-005",
+      "name": "V90CrossProtocolLiquidationOracleAndBadDebtCap",
+      "severity": "CRITICAL",
+      "suite": "Suite 65",
+      "suite_label": "Oracle TWAP, Flash-Loan Sysvar & Liquidation"
+    },
+    {
+      "cwe": "CWE-908",
+      "description": "Cross-file account reallocation (`realloc_account_with_rent` / `resize_account_buffer` / `pinocchio::account_info::AccountInfo::resize`) lacks owner/program pin, `zero_init=true` & `MAX_PERMITTED_DATA_INCREASE` + `Rent::minimum_balance` top-up, checked `u128` size/rent bound, payer/authority signer, or violates lifecycle rent/zero-init invariants.",
+      "id": "SG-V66-001",
+      "name": "V90AccountReallocZeroInitAndRentTopupInvariant",
+      "severity": "CRITICAL",
+      "suite": "Suite 66",
+      "suite_label": "Realloc Zero-Init, Close-Revival & Pinocchio"
+    },
+    {
+      "cwe": "CWE-672",
+      "description": "Cross-file manual account closure (`close_vault_account_manual` / `drain_lamports_and_close` / `manual_close_pda_account`) lacks owner pin, 8-byte `CLOSED_ACCOUNT_DISCRIMINATOR`/data wipe + `assign(&system_program::ID)` + `dest != closed_acct`, checked `u128` rent bound, authority signer, or drains lamports without wiping discriminator.",
+      "id": "SG-V66-002",
+      "name": "V90AccountCloseRevivalDiscriminatorZeroing",
+      "severity": "CRITICAL",
+      "suite": "Suite 66",
+      "suite_label": "Realloc Zero-Init, Close-Revival & Pinocchio"
+    },
+    {
+      "cwe": "CWE-704",
+      "description": "Cross-file Pinocchio raw mutable data borrow (`pinocchio_load_mut_checked` / `pinocchio_mut_account_pair` / `pinocchio::account_info::AccountInfo::borrow_mut_data_unchecked`) lacks explicit `account.owner() == &crate::ID` pin, `a.key() != b.key()` anti-aliasing & discriminator/length check, checked `u128` offset bound, authority signer, or contains unsafe/unchecked zerocopy hazard.",
+      "id": "SG-V66-003",
+      "name": "V90PinocchioBorrowMutAliasingAndOwnerTagCheck",
+      "severity": "CRITICAL",
+      "suite": "Suite 66",
+      "suite_label": "Realloc Zero-Init, Close-Revival & Pinocchio"
+    },
+    {
+      "cwe": "CWE-362",
+      "description": "Cross-file `init_if_needed` / lazy account reuse (`initialize_or_reuse_pda_account` / `anchor_init_if_needed_vault` / `lazy_init_if_needed_pda`) lacks program/PDA pin, `!state.is_initialized` & expected-authority check on reused account, checked `u128` rent delta, payer signer, or uses non-canonical `create_program_address` fallback.",
+      "id": "SG-V66-004",
+      "name": "V90AnchorInitIfNeededFrontrunAndDustRentLock",
+      "severity": "HIGH",
+      "suite": "Suite 66",
+      "suite_label": "Realloc Zero-Init, Close-Revival & Pinocchio"
+    },
+    {
+      "cwe": "CWE-843",
+      "description": "Cross-file `remaining_accounts` batch processing (`dispatch_remaining_accounts_batch` / `load_remaining_accounts_slice` / `process_extra_remaining_accounts`) lacks owner-program pin, pairwise duplicate-key rejection & typed discriminator deserialization, checked `u128` batch cap, authority signer, or contains unchecked raw borrow / silent unwrap hazard.",
+      "id": "SG-V66-005",
+      "name": "V90AnchorRemainingAccountsDuplicateAndTypeCosplay",
+      "severity": "CRITICAL",
+      "suite": "Suite 66",
+      "suite_label": "Realloc Zero-Init, Close-Revival & Pinocchio"
+    },
+    {
+      "cwe": "CWE-841",
+      "description": "Cross-file external callback CPI (`invoke_signed_cpi_callback` / `execute_external_adapter_cpi` / `dispatch_cpi_with_callback`) lacks target-program allowlist, pre-CPI state commit / persistent `reentrancy_guard` lock, checked `u128` outflow cap, authority signer, or mutates financial state after external CPI.",
+      "id": "SG-V67-001",
+      "name": "V90CpiReentrancyLockAndPreCallStateCommit",
+      "severity": "CRITICAL",
+      "suite": "Suite 67",
+      "suite_label": "CPI CEI Reentrancy, Return-Data & SGATTEST v9.0"
+    },
+    {
+      "cwe": "CWE-269",
+      "description": "Cross-file low-level CPI dispatch (`invoke_unchecked_cpi_forward` / `forward_cross_program_cpi` / `dispatch_raw_cpi_metas`) lacks target program-ID allowlist, `AccountMeta` signer/writable privilege scrubbing & canonical PDA seeds, checked `u128` value bound, authority signer, or passes empty signer seeds `&[]` / unsafe mutation.",
+      "id": "SG-V67-002",
+      "name": "V90CrossProgramArbitraryTargetCpiPrivilegeLeak",
+      "severity": "CRITICAL",
+      "suite": "Suite 67",
+      "suite_label": "CPI CEI Reentrancy, Return-Data & SGATTEST v9.0"
+    },
+    {
+      "cwe": "CWE-345",
+      "description": "Cross-file CPI return-data consumption (`parse_cpi_return_data_checked` / `read_external_cpi_return_data` / `pinocchio::cpi::get_return_data`) lacks expected origin-program ID match (`origin_program_id == expected_program`), exact byte-slice bounds check, checked `u128` decoded value bound, authority signer, or contains narrowing cast / silent unwrap hazard.",
+      "id": "SG-V67-003",
+      "name": "V90CpiReturnDataOriginProgramAndSliceBounds",
+      "severity": "HIGH",
+      "suite": "Suite 67",
+      "suite_label": "CPI CEI Reentrancy, Return-Data & SGATTEST v9.0"
+    },
+    {
+      "cwe": "CWE-362",
+      "description": "Cross-file post-CPI settlement (`cpi_external_settlement_and_credit` / `invoke_swap_and_credit_vault` / `settle_post_cpi_vault_balance`) lacks target program pin, post-CPI `.reload()?` & `post_balance - pre_balance >= min_expected` conservation check, checked `u128` credit cap, authority signer, or contains stale post-CPI read / CEI mutation / raw arithmetic hazard.",
+      "id": "SG-V67-004",
+      "name": "V90PostCpiAccountReloadAndLamportConservation",
+      "severity": "CRITICAL",
+      "suite": "Suite 67",
+      "suite_label": "CPI CEI Reentrancy, Return-Data & SGATTEST v9.0"
+    },
+    {
+      "cwe": "CWE-345",
+      "description": "Cross-file V9.0 `SGATTEST` attestation gate (`verify_v90_attestation_gate` / `enforce_v90_sgattest_pda` / `require_v90_clean_attestation`) lacks `solguard_attest::ID` pin, `clean_critical_gate_passed()` & `!is_revoked()` & `rule_count >= 327` & canonical PDA seed verification, checked `u128` slot freshness, authority signer, or contains silent unwrap / narrowing cast hazard.",
+      "id": "SG-V67-005",
+      "name": "V90SolguardAttestV90PdaGateAndRevocationCheck",
+      "severity": "CRITICAL",
+      "suite": "Suite 67",
+      "suite_label": "CPI CEI Reentrancy, Return-Data & SGATTEST v9.0"
+    }
+  ],
+  "version": "9.0.0",
+  "week2_v90_artifact": {
+    "analyzer_suites": 67,
+    "artifact_bundle_sha256": "81f16e277ffb21560ae84f4ce0f5c958c74e7bc8b67932444962c5dde943220c",
+    "claimed_zero_days": 0,
+    "devnet_program_deployed": false,
+    "entries": [
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "24555d044802db4022112a94d6d70e74291a4b6d",
+        "critical_count": 12,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 4,
+        "label": "coral-xyz/sealevel-attacks",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "bff93ea5a717f0b2e03335fb3dbd2f5174690624e58d80e765aaefd12d4e73c1",
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6d891f6ad4606d196e95354ed216851e51dae06a0ea60ba2f2f5a7f153762ea68547010c000400ff00559f9f1200000000",
+        "record_ix_91b_hex": "00111111111111111111111111111111111111111111111111111111111111111124555d044802db4022112a94d6d70e74291a4b6d891f6ad4606d196e95354ed216851e51dae06a0ea60ba2f2f5a7f153762ea68547010c000400",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 327,
+        "sarif_sha256": "891f6ad4606d196e95354ed216851e51dae06a0ea60ba2f2f5a7f153762ea685",
+        "slot": 312450901,
+        "state_sha256": "aeb43bd67127157e180fe2fac2f8e660a5f1ae76a32d018e1d865335450a6caf",
+        "target_program": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "13e8e9b8d614f3b62e3a65a8c372c819e6529aeb",
+        "critical_count": 94,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 73,
+        "label": "drift-labs/protocol-v2",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "1eae989894059d58af2e65720623e93be5c1528f77471cc6af658e13127a2320",
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb4b7ffb1e8a78ffb1dafe2f20318a4323c812286637a067fbc7d5058e8e48447c47015e004900ff00589f9f1200000000",
+        "record_ix_91b_hex": "00333333333333333333333333333333333333333333333333333333333333333313e8e9b8d614f3b62e3a65a8c372c819e6529aeb4b7ffb1e8a78ffb1dafe2f20318a4323c812286637a067fbc7d5058e8e48447c47015e004900",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 327,
+        "sarif_sha256": "4b7ffb1e8a78ffb1dafe2f20318a4323c812286637a067fbc7d5058e8e48447c",
+        "slot": 312450904,
+        "state_sha256": "b0c5d20e0fad6f6b6e02f25e80cbced88c491a4cad22cb329d70a6771408be61",
+        "target_program": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "412225a7feb01dde9eca7bb282279b21228ae595",
+        "critical_count": 90,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 40,
+        "label": "kamino-finance/klend",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "6e48aff4a1c0476dc28338bb177ad67487016f8f298a847d4438c6dad11cb0fb",
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae5959d9cc8f19ccb92ca567888e0925e69660d99c38de7d4e39c603d72fce4f6f03b47015a002800ff00599f9f1200000000",
+        "record_ix_91b_hex": "004444444444444444444444444444444444444444444444444444444444444444412225a7feb01dde9eca7bb282279b21228ae5959d9cc8f19ccb92ca567888e0925e69660d99c38de7d4e39c603d72fce4f6f03b47015a002800",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 327,
+        "sarif_sha256": "9d9cc8f19ccb92ca567888e0925e69660d99c38de7d4e39c603d72fce4f6f03b",
+        "slot": 312450905,
+        "state_sha256": "d1c596abc271f6ef19e1dd5a81d2c08a53cc7773e3d654f127cfff629f91bae0",
+        "target_program": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "ee498aa559e9def323ea87d8f84c2e7a3b5ccca2",
+        "critical_count": 19,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 9,
+        "label": "marinade-finance/liquid-staking-program",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "c1a406a48ceeca4326ac39d0ebb33cca38a438263f966098922b45aaaa4e1e6f",
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca2b024cde7107b534537d495c04cc7fc21f1876feb8e7bdcafade602d53569eb7c470113000900ff005a9f9f1200000000",
+        "record_ix_91b_hex": "005555555555555555555555555555555555555555555555555555555555555555ee498aa559e9def323ea87d8f84c2e7a3b5ccca2b024cde7107b534537d495c04cc7fc21f1876feb8e7bdcafade602d53569eb7c470113000900",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 327,
+        "sarif_sha256": "b024cde7107b534537d495c04cc7fc21f1876feb8e7bdcafade602d53569eb7c",
+        "slot": 312450906,
+        "state_sha256": "8f3d920b0df97875b1c2608dfb900ff9c3a857b3a63ae83b34339b25c4e63bf9",
+        "target_program": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "044d08286c12eff1948b78f8cb692bb9e05ebdcd",
+        "critical_count": 43,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 39,
+        "label": "orca-so/whirlpools",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "15117735b4d14a201d91710b7b927b182e8c27fdb097f858ef38d2cb9f32f3df",
+        "raw_140b_hex": "534741545445535400000000000000000000000000000000000000000000000000000000000000002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcd9f753e3500512a1837307975950aada83c61c9c9735c97ccdff247bbf9b61f3447012b002700ff00569f9f1200000000",
+        "record_ix_91b_hex": "002222222222222222222222222222222222222222222222222222222222222222044d08286c12eff1948b78f8cb692bb9e05ebdcd9f753e3500512a1837307975950aada83c61c9c9735c97ccdff247bbf9b61f3447012b002700",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 327,
+        "sarif_sha256": "9f753e3500512a1837307975950aada83c61c9c9735c97ccdff247bbf9b61f34",
+        "slot": 312450902,
+        "state_sha256": "65aa2853b76ac2664259a027ed874bb1aeeb41da3277d9363587952cef56b9dd",
+        "target_program": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": false,
+        "commit_sha": "23050008d15d60009e59f751df398b20ee801fa8",
+        "critical_count": 42,
+        "discriminator": "SGATTEST",
+        "flags": 0,
+        "high_count": 25,
+        "label": "solana-program/token-2022",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "4a215b3b2a79d6b2aa2c9c74a3f21e528bbfa155410c6cc59353ee10ede40955",
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa8014f1e7742b31aa86b68726a068382fb2651d9b8d2ff450a8a0df475cfa291e147012a001900ff00579f9f1200000000",
+        "record_ix_91b_hex": "00666666666666666666666666666666666666666666666666666666666666666623050008d15d60009e59f751df398b20ee801fa8014f1e7742b31aa86b68726a068382fb2651d9b8d2ff450a8a0df475cfa291e147012a001900",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 327,
+        "sarif_sha256": "014f1e7742b31aa86b68726a068382fb2651d9b8d2ff450a8a0df475cfa291e1",
+        "slot": 312450903,
+        "state_sha256": "aa78bb78c2706738a1bd981dd915434d887d2fa90dec2023d246886837343f4a",
+        "target_program": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      {
+        "authority": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bump": 255,
+        "clean_critical_gate_passed": true,
+        "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+        "critical_count": 0,
+        "discriminator": "SGATTEST",
+        "flags": 1,
+        "high_count": 0,
+        "label": "solguard_attest_dogfood",
+        "layout_bytes": 140,
+        "lifecycle_invariants_verified": true,
+        "pda_seed_hash": "a1bf51a0a38fa55c576edc52b7778829cdb5c28fb3a3955682af9e9a90d5c374",
+        "raw_140b_hex": "53474154544553540000000000000000000000000000000000000000000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef01234567f676688f058c52374d46340675606f99737ddadf8993289ea0e2f52b97a1828c470100000000ff01549f9f1200000000",
+        "record_ix_91b_hex": "00aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789abcdef0123456789abcdef01234567f676688f058c52374d46340675606f99737ddadf8993289ea0e2f52b97a1828c470100000000",
+        "revoke_ix_1b_hex": "01",
+        "revoked": false,
+        "rule_count": 327,
+        "sarif_sha256": "f676688f058c52374d46340675606f99737ddadf8993289ea0e2f52b97a1828c",
+        "slot": 312450900,
+        "state_sha256": "6ba098412cf3ed7847fe5717270bbb9cd018fd7b33de0eb2be201966e62ad8e0",
+        "target_program": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "entry_count": 7,
+    "fabricated_tx_hashes": 0,
+    "live_mainnet_program_deployed": false,
+    "registry_program_id": "48cfb5b467b957633cca15970faea559bc649c446f6fc3391dee31d1644fec80",
+    "rule_count": 327,
+    "schema": "SGATTEST-W2-V90",
+    "self_test_corpus_sha256": "a1733816d2be2573539e0d8fa15edef8819284da78cb8ab64f97263a3282bfcf",
+    "self_test_sarif_sha256": "34d433f45d33653c44797ab9f42bbd6549bdb68e31310be869b41e4e463fb7fe",
+    "version": "9.0.0"
+  }
+}

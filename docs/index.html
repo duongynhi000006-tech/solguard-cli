@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>SolGuard CLI v8.0.0 — 302-Rule Solana Security Workbench</title>
+  <title>SolGuard CLI v9.0.0 — 327-Rule Solana Security Workbench</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,16 +12,16 @@
   <header class="site-header">
     <div class="container">
       <div class="brand-block">
-        <span class="badge badge-mint">SOLGUARD CLI v8.0.0</span>
-        <span class="badge badge-sky">LIVE CORE 9150770f51</span>
-        <span class="badge badge-violet">302 RULES / 62 SUITES</span>
-        <h1>SolGuard CLI v8.0.0 — 302-Rule Pure-Rust Solana Auditor</h1>
-        <p class="subtitle">6-Bit CFG-Order &amp; AST/CFG Hazard Provenance (0x3f), 14 Structural Detectors, SGATTEST-W2-V80 &amp; Live Browser @solguard/verify v8.0.0</p>
+        <span class="badge badge-mint">SOLGUARD CLI v9.0.0</span>
+        <span class="badge badge-sky">LIVE CORE 7b7e1b1323</span>
+        <span class="badge badge-violet">327 RULES / 67 SUITES</span>
+        <h1>SolGuard CLI v9.0.0 — 327-Rule Pure-Rust Solana Auditor</h1>
+        <p class="subtitle">7-Bit SBF CEI &amp; Account-Lifecycle Provenance (0x7f), 18 Structural Detectors, SGATTEST-W2-V90 &amp; Live Browser @solguard/verify v9.0.0</p>
       </div>
       <nav class="tab-bar" role="tablist" aria-label="SolGuard Workbench Views">
         <button class="tab-btn active" type="button" data-tab="overview" role="tab" aria-selected="true">1. Overview &amp; 6-Repo OSS</button>
-        <button class="tab-btn" type="button" data-tab="suites" role="tab" aria-selected="false">2. Suites 58..62 &amp; 14 Hazards</button>
-        <button class="tab-btn" type="button" data-tab="attest" role="tab" aria-selected="false">3. Live @solguard/verify v8.0</button>
+        <button class="tab-btn" type="button" data-tab="suites" role="tab" aria-selected="false">2. Suites 63..67 &amp; 18 Hazards</button>
+        <button class="tab-btn" type="button" data-tab="attest" role="tab" aria-selected="false">3. Live @solguard/verify v9.0</button>
         <button class="tab-btn" type="button" data-tab="figures" role="tab" aria-selected="false">4. 300-DPI Figures &amp; Deck</button>
       </nav>
     </div>
@@ -38,49 +38,49 @@
     <section id="view-overview" class="view-panel active">
       <div class="kpi-grid">
         <article class="kpi-card kpi-mint">
-          <span class="kpi-label">LANDMARK RULE SUITE</span>
+          <span class="kpi-label">STATIC RULE SUITE</span>
           <strong class="kpi-val" id="kpi-rules">--</strong>
-          <span class="kpi-sub" id="kpi-rules-sub">62 Suites (+25 Suites 58..62)</span>
+          <span class="kpi-sub" id="kpi-rules-sub">67 Suites (+25 Suites 63..67)</span>
         </article>
         <article class="kpi-card kpi-sky">
-          <span class="kpi-label">6-BIT CFG+AST ENGINE</span>
-          <strong class="kpi-val" id="kpi-cfg">--</strong>
-          <span class="kpi-sub">10 V7.0 AST + 4 V8.0 CFG/Dataflow</span>
+          <span class="kpi-label">7-BIT SBF CEI ENGINE</span>
+          <strong class="kpi-val" id="kpi-sbf">--</strong>
+          <span class="kpi-sub">10 AST + 4 CFG + 4 CEI/Lifecycle</span>
         </article>
         <article class="kpi-card kpi-violet">
           <span class="kpi-label">OFFLINE RUST TESTS</span>
           <strong class="kpi-val" id="kpi-cargo">--</strong>
-          <span class="kpi-sub">20 attest + 870 core (-D warnings)</span>
+          <span class="kpi-sub">25 attest + 901 core (-D warnings)</span>
         </article>
         <article class="kpi-card kpi-gold">
           <span class="kpi-label">CURATED SELF-TEST</span>
           <strong class="kpi-val" id="kpi-selftest">--</strong>
-          <span class="kpi-sub">TP=294, TN=282, 0 FP, 0 FN</span>
+          <span class="kpi-sub">TP=319, TN=307, 0 FP, 0 FN</span>
         </article>
         <article class="kpi-card kpi-mint">
           <span class="kpi-label">6-REPO LIVE OSS</span>
           <strong class="kpi-val" id="kpi-oss">--</strong>
-          <span class="kpi-sub">231,127 prod LOC, 0 Suites 58..62 FP</span>
+          <span class="kpi-sub">231,127 prod LOC, 0 Suites 63..67 FP</span>
         </article>
         <article class="kpi-card kpi-sky">
           <span class="kpi-label">SGATTEST VECTORS</span>
           <strong class="kpi-val" id="kpi-vec">--</strong>
-          <span class="kpi-sub">7/7 Week-2 V80 + 24/24 Patch Suites</span>
+          <span class="kpi-sub">7/7 Week-2 V90 + 25/25 Patch Suites</span>
         </article>
       </div>
 
       <article class="card">
         <div class="card-head">
-          <h2>6-Bit V80CfgProvenanceMask (0x3f) Non-Bypassable Provenance</h2>
-          <span class="pill pill-mint">Dual Lock: 0x10 &amp; 0x20</span>
+          <h2>7-Bit V90SbfInvariantMask (0x7f) Non-Bypassable Provenance</h2>
+          <span class="pill pill-mint">Triple Lock: 0x10, 0x20 &amp; 0x40</span>
         </div>
-        <div class="bit-grid" id="six-bit-grid"></div>
+        <div class="bit-grid" id="seven-bit-grid"></div>
       </article>
 
       <article class="card">
         <div class="card-head">
           <h2>6-Repository Real Solana OSS Benchmark (231,127 Prod LOC)</h2>
-          <span class="pill">-68.99% Noise (1,580 -&gt; 490)</span>
+          <span class="pill">-69.01% Noise (1,581 -&gt; 490)</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -89,10 +89,10 @@
                 <th>Repository</th>
                 <th>Prod LOC</th>
                 <th>Prod Findings</th>
-                <th>V80 Multi-Hop</th>
-                <th>6-Bit Proven</th>
-                <th>Checked u128</th>
-                <th>Suites 58..62 FP</th>
+                <th>V60 / V70 / V80</th>
+                <th>V90 7-Bit Paths</th>
+                <th>V90 u128</th>
+                <th>Suites 63..67 FP</th>
               </tr>
             </thead>
             <tbody id="repos-tbody"></tbody>
@@ -101,35 +101,35 @@
       </article>
     </section>
 
-    <!-- TAB 2: SUITES 58..62 & 14 HAZARDS -->
+    <!-- TAB 2: SUITES 63..67 & 18 HAZARDS -->
     <section id="view-suites" class="view-panel">
       <article class="card">
         <div class="card-head">
-          <h2>14 Concrete Structural Rust AST + CFG Hazard Detectors</h2>
-          <span class="pill pill-violet">10 V7.0 AST + 4 V8.0 CFG</span>
+          <h2>18 Concrete Structural Rust AST + CFG + CEI + Lifecycle Detectors</h2>
+          <span class="pill pill-violet">10 AST + 4 CFG + 4 SBF CEI/Lifecycle</span>
         </div>
         <div class="hazard-grid" id="hazards-grid"></div>
       </article>
 
       <article class="card">
         <div class="card-head">
-          <h2>25 New Real-API V8.0 Rules (Suites 58..62: SG-V58-001 .. SG-V62-005)</h2>
+          <h2>25 New Real-API V9.0 Rules (Suites 63..67: SG-V63-001 .. SG-V67-005)</h2>
           <span class="pill" id="rules-count">25 / 25 rules</span>
         </div>
         <div class="filter-row">
           <label class="filter-field">
             <span>Search Rule ID / Name / API</span>
-            <input type="text" id="rule-search" placeholder="e.g. SG-V58-001, transfer_checked, Clock, Pyth">
+            <input type="text" id="rule-search" placeholder="e.g. SG-V63-001, Pinocchio, CLMM, flash_loan">
           </label>
           <label class="filter-field">
             <span>Suite</span>
             <select id="rule-suite">
-              <option value="ALL">All 5 V8.0 Suites (25 Rules)</option>
-              <option value="Suite 58">Suite 58 — CPI Reload &amp; Signer-Seeds</option>
-              <option value="Suite 59">Suite 59 — Token-2022 Extensions</option>
-              <option value="Suite 60">Suite 60 — Clock, Vesting &amp; Timelock</option>
-              <option value="Suite 61">Suite 61 — PDA Seeds &amp; ATA</option>
-              <option value="Suite 62">Suite 62 — Pyth V2, Stake, Jito &amp; ALUT</option>
+              <option value="ALL">All 5 V9.0 Suites (25 Rules)</option>
+              <option value="Suite 63">Suite 63 — Token-2022 Hook, Perm-Delegate &amp; CT</option>
+              <option value="Suite 64">Suite 64 — AMM / CLMM Tick, Q64.64 &amp; LP</option>
+              <option value="Suite 65">Suite 65 — Oracle TWAP, Flash-Loan &amp; Liq</option>
+              <option value="Suite 66">Suite 66 — Realloc, Close-Revival &amp; Pinocchio</option>
+              <option value="Suite 67">Suite 67 — CPI CEI, Return-Data &amp; SGATTEST</option>
             </select>
           </label>
           <label class="filter-field">
@@ -159,16 +159,16 @@
       </article>
     </section>
 
-    <!-- TAB 3: LIVE BROWSER @solguard/verify v8.0.0 -->
+    <!-- TAB 3: LIVE BROWSER @solguard/verify v9.0.0 -->
     <section id="view-attest" class="view-panel">
       <article class="card">
         <div class="card-head">
-          <h2>Live In-Browser SGATTEST-W2-V80 Verification (@solguard/verify v8.0.0)</h2>
+          <h2>Live In-Browser SGATTEST-W2-V90 Verification (@solguard/verify v9.0.0)</h2>
           <span class="pill pill-mint" id="w2-status-pill">Running WebCrypto...</span>
         </div>
         <p class="muted">Powered directly by zero-dependency ESM module <code>docs/lib/solguard-verify.mjs</code> (bit-exact mirror of <code>packages/solguard-verify-ts/src/index.mjs</code>) using native WebCrypto + FIPS 180-4 SHA-256.</p>
         <div class="action-row">
-          <button class="action-btn active" type="button" id="btn-verify-w2">Re-Verify Full SGATTEST-W2-V80 Bundle (7/7 Records)</button>
+          <button class="action-btn active" type="button" id="btn-verify-w2">Re-Verify Full SGATTEST-W2-V90 Bundle (7/7 Records)</button>
           <button class="action-btn" type="button" id="btn-tamper-w2">Simulate 1-Byte Tampered Bundle (Verify Reject)</button>
         </div>
         <div id="w2-verdict" class="verdict-box"></div>
@@ -176,7 +176,7 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Entry (rule_count=302)</th>
+                <th>Entry (rule_count=327)</th>
                 <th>Crit / High</th>
                 <th>Clean Gate</th>
                 <th>Slot</th>
@@ -194,17 +194,17 @@
       <div class="two-col">
         <article class="card">
           <div class="card-head">
-            <h2>Figure 1 (300 DPI) — 302-Rule Expansion &amp; Live Multi-Hop Paths</h2>
+            <h2>Figure 1 (300 DPI) — 327-Rule Expansion &amp; Live 4-Layer Paths</h2>
             <span class="pill">3600x2100 PNG</span>
           </div>
-          <img class="pub-fig" src="media/fig1_solguard_v80_302rule_cfg_14hazards_300dpi.png" alt="SolGuard CLI v8.0 302-rule progression and live multi-hop paths 300-DPI figure">
+          <img class="pub-fig" src="media/fig1_solguard_v90_327rule_sbf_18hazards_300dpi.png" alt="SolGuard CLI v9.0 327-rule expansion and 4-layer live multi-hop paths 300-DPI figure">
         </article>
         <article class="card">
           <div class="card-head">
             <h2>Figure 2 (300 DPI) — 6-Repo OSS Benchmark &amp; Verification Depth</h2>
             <span class="pill">3600x2100 PNG</span>
           </div>
-          <img class="pub-fig" src="media/fig2_solguard_v80_6repo_oss_week2_215vec_300dpi.png" alt="SolGuard CLI v8.0 6-repo real Solana OSS benchmark and verification depth 300-DPI figure">
+          <img class="pub-fig" src="media/fig2_solguard_v90_6repo_oss_week2_222vec_300dpi.png" alt="SolGuard CLI v9.0 6-repo real Solana OSS benchmark and verification depth 300-DPI figure">
         </article>
       </div>
 
@@ -213,10 +213,10 @@
           <h2>10-Slide Pure-Vector Pitch Deck &amp; Official Colosseum Links</h2>
           <span class="pill pill-mint">0 Raster XObjects</span>
         </div>
-        <p class="muted">Every slide is pure vector PDF pinned 1:1 to LIVE v8.0.0 Core commit <code>9150770f51570afad70e453f1973f23666bd1199</code>:</p>
+        <p class="muted">Every slide is pure vector PDF pinned 1:1 to LIVE v9.0.0 Core commit <code>7b7e1b1323aec4b57e09a31b8e51e6108dadba60</code>:</p>
         <div class="link-row">
-          <a class="link-btn" id="btn-open-deck" href="deck/solguard_v80_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">Open 10-Slide Pure-Vector Deck (PDF)</a>
-          <a class="link-btn link-btn-alt" href="https://github.com/duongynhi000006-tech/solguard-cli" target="_blank" rel="noopener noreferrer">GitHub Repository (LIVE v8.0.0)</a>
+          <a class="link-btn" id="btn-open-deck" href="deck/solguard_v90_colosseum_accelerator_deck.pdf" target="_blank" rel="noopener noreferrer">Open 10-Slide Pure-Vector Deck (PDF)</a>
+          <a class="link-btn link-btn-alt" href="https://github.com/duongynhi000006-tech/solguard-cli" target="_blank" rel="noopener noreferrer">GitHub Repository (LIVE v9.0.0)</a>
           <a class="link-btn link-btn-alt" href="https://colosseum.com/arena/projects/solguard-cli" target="_blank" rel="noopener noreferrer">Colosseum Project Page</a>
           <a class="link-btn link-btn-alt" href="https://youtu.be/Y7F8NCtf-t8" target="_blank" rel="noopener noreferrer">150s Product Demo</a>
         </div>
@@ -226,8 +226,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>SolGuard CLI v8.0.0 — Strict-CSP Static Workbench (0 External CDN / 0 Inline Scripts / Apache-2.0)</span>
-      <span id="footer-sha">SGATTEST-W2-V80 Bundle SHA-256: 1966da43...</span>
+      <span>SolGuard CLI v9.0.0 — Strict-CSP Static Workbench (0 External CDN / 0 Inline Scripts / Apache-2.0)</span>
+      <span id="footer-sha">SGATTEST-W2-V90 Bundle SHA-256: 81f16e27...</span>
     </div>
   </footer>
 

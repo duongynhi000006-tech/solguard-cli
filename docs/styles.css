@@ -9,6 +9,7 @@
   --sky: #38bdf8;
   --violet: #a78bfa;
   --gold: #f59e0b;
+  --yellow: #facc15;
   --red: #f43f5e;
   --text: #f1f5f9;
   --muted: #94a3b8;
@@ -100,14 +101,17 @@ code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu 
 .pill-mint { color: var(--mint); border-color: rgba(20, 241, 149, 0.5); }
 .pill-violet { color: var(--violet); border-color: rgba(167, 139, 250, 0.5); }
 
-.bit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .bit-card { background: #091224; border: 1px solid #1e3358; border-radius: 10px; padding: 12px; min-width: 0; overflow-wrap: anywhere; }
+.bit-card.lock { border-color: rgba(250, 204, 21, 0.55); background: #101929; }
 .bit-card .bit-tag { display: block; font-size: 0.74rem; font-weight: 700; color: var(--mint); }
-.bit-card strong { display: block; font-size: 0.86rem; color: #f8fafc; margin: 3px 0; }
-.bit-card span { font-size: 0.78rem; color: var(--muted); }
+.bit-card.lock .bit-tag { color: var(--yellow); }
+.bit-card strong { display: block; font-size: 0.82rem; color: #f8fafc; margin: 3px 0; }
+.bit-card span { font-size: 0.77rem; color: var(--muted); }
 
 .hazard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .hazard-item { background: #091224; border: 1px solid #1e3358; border-radius: 10px; padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
+.hazard-item.cei { border-left: 3px solid var(--yellow); }
 .hazard-item.cfg { border-left: 3px solid var(--mint); }
 .hazard-item.ast { border-left: 3px solid var(--sky); }
 .hazard-item strong { display: block; font-size: 0.84rem; color: #f8fafc; }
@@ -147,7 +151,7 @@ code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu 
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 
 /* Post-cascade mobile 390x844 guardrails guaranteeing docOv=0, maxCardOv=0 */
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .kpi-grid, .bit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .two-col, .filter-row, .hazard-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -163,6 +167,6 @@ code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu 
     overflow-wrap: anywhere;
   }
   .tab-btn, .action-btn, .link-btn { width: 100%; text-align: left; }
-  .data-table { min-width: 540px; }
+  .data-table { min-width: 560px; }
   .data-table th, .data-table td { padding: 7px 8px; font-size: 0.78rem; }
 }
