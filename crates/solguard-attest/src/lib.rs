@@ -23,6 +23,7 @@ pub mod week2_artifact;
 pub mod week2_v70_artifact;
 pub mod week2_v80_artifact;
 pub mod week2_v90_artifact;
+pub mod week2_v100_artifact;
 
 /// Deterministic offline SolGuard attestation registry domain program ID.
 pub const ID: [u8; 32] = [

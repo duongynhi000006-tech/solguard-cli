@@ -3,7 +3,7 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v9.0.0 -- Zero-Dependency Pure-Rust 7-Bit SBF Reentrancy, CEI Ordering, Account-Lifecycle & 18-Detector AST/CFG/CEI/Lifecycle Provenance Interprocedural Solana Security Analyzer (327 Rules across 67 Suites Mega-Milestone + Deterministic Week-2 solguard-attest Verification Artifact SGATTEST-W2-V90! Adds Suites 63..67: Token-2022 Transfer-Hook/Permanent-Delegate/Confidential-Transfer, AMM/CLMM Tick-Rounding/K-Invariant, Oracle/Flash-Loan Drain, Anchor/Pinocchio Realloc/Close-Revival, and CPI Reentrancy CEI powered by V90SbfInvariantEngine atop V80CfgDataflowProvenanceEngine, V70AstHazardProvenanceEngine, V60SymbolicGuardEngine, InterprocCallGraph & Suites 1..62)"
+description = "SolGuard CLI v10.0.0 -- Zero-Dependency Pure-Rust Full-Byte 8-Bit SBF CPI-Authority, PDA-Seed, LUT/Sysvar, CEI Ordering, Account-Lifecycle & 22-Detector Structural Hazard Provenance Interprocedural Solana Security Analyzer (352 Rules across 72 Suites Mega-Milestone + Deterministic Week-2 solguard-attest Verification Artifact SGATTEST-W2-V100! Adds Suites 68..72: Versioned v0 LUT/Sysvar/CPI/PDA Containment, Jito MEV Tip/Priority-Fee/Auction, Token-2022 CpiGuard/ScaledUI/InterestBearing/Metadata/ExtraMetas, Anchor/Pinocchio Zero-Copy/Borsh/Close-Revival/InitSpace, and Perp/Lending-EMode/LST/Governance/SGATTEST-V100 powered by V100SbfCpiAuthorityEngine atop V90..V60 & Suites 1..67)"
 
 [lib]
 name = "solguard_core"
@@ -24,6 +24,10 @@ path = "src/bin/solguard_v80_cli.rs"
 [[bin]]
 name = "solguard-v90-cli"
 path = "src/bin/solguard_v90_cli.rs"
+
+[[bin]]
+name = "solguard-v100-cli"
+path = "src/bin/solguard_v100_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }

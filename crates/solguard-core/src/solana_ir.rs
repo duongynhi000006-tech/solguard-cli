@@ -123,6 +123,11 @@ pub enum AnalyzerCategory {
     OracleFlashLoanDrainV90,
     AnchorPinocchioReallocCloseV90,
     CpiReentrancyCeiCrossProgramV90,
+    LutV0TxSysvarCpiSignerV100,
+    JitoMevBundleTipPriorityFeeV100,
+    Token2022CpiGuardTransferHookExtV100,
+    AnchorPinocchioZeroCopyCloseReallocV100,
+    PerpLendingLstGovAttestV100,
 }
 
 impl AnalyzerCategory {
@@ -195,6 +200,11 @@ impl AnalyzerCategory {
             AnalyzerCategory::OracleFlashLoanDrainV90 => "V90_ORACLE_FLASHLOAN_DRAIN",
             AnalyzerCategory::AnchorPinocchioReallocCloseV90 => "V90_ANCHOR_PINOCCHIO_REALLOC_CLOSE",
             AnalyzerCategory::CpiReentrancyCeiCrossProgramV90 => "V90_CPI_REENTRANCY_CEI_CROSS_PROGRAM",
+            AnalyzerCategory::LutV0TxSysvarCpiSignerV100 => "V100_LUT_V0_TX_SYSVAR_CPI_SIGNER",
+            AnalyzerCategory::JitoMevBundleTipPriorityFeeV100 => "V100_JITO_MEV_BUNDLE_TIP_PRIORITY_FEE",
+            AnalyzerCategory::Token2022CpiGuardTransferHookExtV100 => "V100_TOKEN2022_CPI_GUARD_TRANSFER_HOOK_EXT",
+            AnalyzerCategory::AnchorPinocchioZeroCopyCloseReallocV100 => "V100_ANCHOR_PINOCCHIO_ZEROCOPY_CLOSE_REALLOC",
+            AnalyzerCategory::PerpLendingLstGovAttestV100 => "V100_PERP_LENDING_LST_GOV_ATTEST",
         }
     }
 }

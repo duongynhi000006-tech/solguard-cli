@@ -163,6 +163,12 @@ export declare const WEEK2_V90_RULE_COUNT: 327;
 export declare const WEEK2_V90_ANALYZER_SUITES: 67;
 export declare const WEEK2_V90_REGISTRY_DOMAIN_LABEL: string;
 
+export declare const WEEK2_V100_ARTIFACT_SCHEMA: "SGATTEST-W2-V100";
+export declare const WEEK2_V100_ARTIFACT_VERSION: "10.0.0";
+export declare const WEEK2_V100_RULE_COUNT: 352;
+export declare const WEEK2_V100_ANALYZER_SUITES: 72;
+export declare const WEEK2_V100_REGISTRY_DOMAIN_LABEL: string;
+
 export interface Week2AttestEntryJson extends AttestationReceiptJson {
   label: string;
   revoked: boolean;
@@ -173,8 +179,8 @@ export interface Week2AttestEntryJson extends AttestationReceiptJson {
 }
 
 export interface Week2VerificationArtifactJson {
-  schema: "SGATTEST-W2-V60" | "SGATTEST-W2-V70" | "SGATTEST-W2-V80" | "SGATTEST-W2-V90";
-  version: "6.0.0" | "7.0.0" | "8.0.0" | "9.0.0";
+  schema: "SGATTEST-W2-V60" | "SGATTEST-W2-V70" | "SGATTEST-W2-V80" | "SGATTEST-W2-V90" | "SGATTEST-W2-V100";
+  version: "6.0.0" | "7.0.0" | "8.0.0" | "9.0.0" | "10.0.0";
   rule_count: number;
   analyzer_suites: number;
   registry_program_id: string;
@@ -210,6 +216,7 @@ export declare function computeWeek2BundleSha256(artifact: Week2VerificationArti
 export declare function computeWeek2V70BundleSha256(artifact: Week2VerificationArtifactJson): string;
 export declare function computeWeek2V80BundleSha256(artifact: Week2VerificationArtifactJson): string;
 export declare function computeWeek2V90BundleSha256(artifact: Week2VerificationArtifactJson): string;
+export declare function computeWeek2V100BundleSha256(artifact: Week2VerificationArtifactJson): string;
 export declare function verifyWeek2AttestationArtifactAsync(
   artifact: Week2VerificationArtifactJson
 ): Promise<Week2ArtifactVerificationResult>;
@@ -220,5 +227,8 @@ export declare function verifyWeek2V80AttestationArtifactAsync(
   artifact: Week2VerificationArtifactJson
 ): Promise<Week2ArtifactVerificationResult>;
 export declare function verifyWeek2V90AttestationArtifactAsync(
+  artifact: Week2VerificationArtifactJson
+): Promise<Week2ArtifactVerificationResult>;
+export declare function verifyWeek2V100AttestationArtifactAsync(
   artifact: Week2VerificationArtifactJson
 ): Promise<Week2ArtifactVerificationResult>;

@@ -35,15 +35,20 @@ import {
   WEEK2_V90_ARTIFACT_SCHEMA,
   WEEK2_V90_ARTIFACT_VERSION,
   WEEK2_V90_RULE_COUNT,
+  WEEK2_V100_ARTIFACT_SCHEMA,
+  WEEK2_V100_ARTIFACT_VERSION,
+  WEEK2_V100_RULE_COUNT,
   computePdaSeedHash,
   computeWeek2BundleSha256,
   computeWeek2V70BundleSha256,
   computeWeek2V80BundleSha256,
   computeWeek2V90BundleSha256,
+  computeWeek2V100BundleSha256,
   verifyWeek2AttestationArtifactAsync,
   verifyWeek2V70AttestationArtifactAsync,
   verifyWeek2V80AttestationArtifactAsync,
   verifyWeek2V90AttestationArtifactAsync,
+  verifyWeek2V100AttestationArtifactAsync,
 } from "../src/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -52,19 +57,23 @@ const V60_BENCH_PATH = path.join(REPO_ROOT, "benchmarks", "real_oss_6repo_benchm
 const V70_BENCH_PATH = path.join(REPO_ROOT, "benchmarks", "real_oss_6repo_benchmark_v70.json");
 const V80_BENCH_PATH = path.join(REPO_ROOT, "benchmarks", "real_oss_6repo_benchmark_v80.json");
 const V90_BENCH_PATH = path.join(REPO_ROOT, "benchmarks", "real_oss_6repo_benchmark_v90.json");
+const V100_BENCH_PATH = path.join(REPO_ROOT, "benchmarks", "real_oss_6repo_benchmark_v100.json");
 const WEEK2_ARTIFACT_PATH = path.join(REPO_ROOT, "benchmarks", "solguard_v60_week2_attestation_artifact.json");
 const WEEK2_V70_ARTIFACT_PATH = path.join(REPO_ROOT, "benchmarks", "solguard_v70_week2_attestation_artifact.json");
 const WEEK2_V80_ARTIFACT_PATH = path.join(REPO_ROOT, "benchmarks", "solguard_v80_week2_attestation_artifact.json");
 const WEEK2_V90_ARTIFACT_PATH = path.join(REPO_ROOT, "benchmarks", "solguard_v90_week2_attestation_artifact.json");
+const WEEK2_V100_ARTIFACT_PATH = path.join(REPO_ROOT, "benchmarks", "solguard_v100_week2_attestation_artifact.json");
 
 const v60Bench = JSON.parse(fs.readFileSync(V60_BENCH_PATH, "utf8"));
 const v70Bench = JSON.parse(fs.readFileSync(V70_BENCH_PATH, "utf8"));
 const v80Bench = JSON.parse(fs.readFileSync(V80_BENCH_PATH, "utf8"));
 const v90Bench = JSON.parse(fs.readFileSync(V90_BENCH_PATH, "utf8"));
+const v100Bench = JSON.parse(fs.readFileSync(V100_BENCH_PATH, "utf8"));
 const week2Artifact = JSON.parse(fs.readFileSync(WEEK2_ARTIFACT_PATH, "utf8"));
 const week2V70Artifact = JSON.parse(fs.readFileSync(WEEK2_V70_ARTIFACT_PATH, "utf8"));
 const week2V80Artifact = JSON.parse(fs.readFileSync(WEEK2_V80_ARTIFACT_PATH, "utf8"));
 const week2V90Artifact = JSON.parse(fs.readFileSync(WEEK2_V90_ARTIFACT_PATH, "utf8"));
+const week2V100Artifact = JSON.parse(fs.readFileSync(WEEK2_V100_ARTIFACT_PATH, "utf8"));
 
 test("FIPS 180-4 pure-JS SHA-256 matches WebCrypto across standard vectors", async () => {
   const vectors = [
@@ -80,8 +89,8 @@ test("FIPS 180-4 pure-JS SHA-256 matches WebCrypto across standard vectors", asy
   }
 });
 
-test("100% bit-exact parity across all 215/215 historical v1.2 (48) through v8.0 (302) SGATTEST vectors", async () => {
-  const hist = v90Bench.historical_sgattest_reference_vectors;
+test("100% bit-exact parity across all 222/222 historical v1.2 (48) through v9.0 (327) SGATTEST vectors", async () => {
+  const hist = v100Bench.historical_sgattest_reference_vectors;
 
   const v12Entries = Object.entries(hist.v12_rule_count_48);
   assert.equal(v12Entries.length, 5);
@@ -486,11 +495,24 @@ test("100% bit-exact parity across all 215/215 historical v1.2 (48) through v8.0
     assert.equal(res.record.ruleCount, 302);
     assert.equal(bytesToHex(encodeAttestation(res.record)), receipt.raw_140b_hex);
   }
+
+  const v90Entries = Object.entries(hist.v90_rule_count_327);
+  assert.equal(v90Entries.length, 7);
+  for (const [label, receipt] of v90Entries) {
+    const res = await verifyAttestationReceiptJson(receipt, {
+      minRuleCount: 327,
+      requireCleanGate: label === "solguard_attest_dogfood",
+    });
+    assert.equal(res.ok, true, `v9.0 ${label} failed verification`);
+    assert.equal(res.webCryptoVerified, true);
+    assert.equal(res.record.ruleCount, 327);
+    assert.equal(bytesToHex(encodeAttestation(res.record)), receipt.raw_140b_hex);
+  }
 });
 
-test("100% bit-exact parity across all 7/7 live v9.0 benchmark SGATTEST vectors (rule_count=327) + clean dogfood gate (222/222 total)", async () => {
-  const repos = v90Bench.repositories;
-  const v90Vectors = [
+test("100% bit-exact parity across all 7/7 live v10.0 benchmark SGATTEST vectors (rule_count=352) + clean dogfood gate (229/229 total)", async () => {
+  const repos = v100Bench.repositories;
+  const v100Vectors = [
     ["sealevel_attacks", repos.sealevel_attacks.attestation_140b],
     ["orca_whirlpools", repos.orca_whirlpools.exclude_tests_scan.attestation_140b],
     ["token_2022", repos.token_2022.exclude_tests_scan.attestation_140b],
@@ -498,20 +520,20 @@ test("100% bit-exact parity across all 7/7 live v9.0 benchmark SGATTEST vectors 
     ["kamino_klend", repos.kamino_klend.exclude_tests_scan.attestation_140b],
     ["marinade_liquid_staking", repos.marinade_liquid_staking.exclude_tests_scan.attestation_140b],
   ];
-  assert.equal(v90Vectors.length, 6);
+  assert.equal(v100Vectors.length, 6);
 
-  for (const [label, receipt] of v90Vectors) {
-    const res = await verifyAttestationReceiptJson(receipt, { minRuleCount: 327 });
-    assert.equal(res.ok, true, `${label} v9.0 verification failed`);
+  for (const [label, receipt] of v100Vectors) {
+    const res = await verifyAttestationReceiptJson(receipt, { minRuleCount: 352 });
+    assert.equal(res.ok, true, `${label} v10.0 verification failed`);
     assert.equal(res.webCryptoVerified, true);
-    assert.equal(res.record.ruleCount, 327);
+    assert.equal(res.record.ruleCount, 352);
     assert.equal(bytesToHex(encodeAttestation(res.record)), receipt.raw_140b_hex);
   }
 
-  // Clean critical gate dogfood vector on crates/solguard-attest (flags=0x01, 0 findings, 327 rules)
-  const dogReceipt = v90Bench.solguard_attest_dogfood_scan.attestation_140b;
+  // Clean critical gate dogfood vector on crates/solguard-attest (flags=0x01, 0 findings, 352 rules)
+  const dogReceipt = v100Bench.solguard_attest_dogfood_scan.attestation_140b;
   const dogRes = await verifyAttestationReceiptJson(dogReceipt, {
-    minRuleCount: 327,
+    minRuleCount: 352,
     requireCleanGate: true,
   });
   assert.equal(dogRes.record.criticalCount, 0);
@@ -625,12 +647,12 @@ test("Negative tamper & structural corruption vectors are deterministically reje
   );
 });
 
-test("91-byte RecordAttestation SBF instruction codec roundtrip & negative guards (ruleCount=327)", () => {
+test("91-byte RecordAttestation SBF instruction codec roundtrip & negative guards (ruleCount=352)", () => {
   const ix = {
     targetProgram: "11".repeat(32),
     commitSha: "24555d044802db4022112a94d6d70e74291a4b6d",
     sarifSha256: "e2d89f32d2e626cb26c89c9455079430f229498233088c8b68c0142a4068cb90",
-    ruleCount: 327,
+    ruleCount: 352,
     criticalCount: 0,
     highCount: 2,
   };
@@ -641,7 +663,7 @@ test("91-byte RecordAttestation SBF instruction codec roundtrip & negative guard
   assert.equal(decoded.targetProgram, ix.targetProgram);
   assert.equal(decoded.commitSha, ix.commitSha);
   assert.equal(decoded.sarifSha256, ix.sarifSha256);
-  assert.equal(decoded.ruleCount, 327);
+  assert.equal(decoded.ruleCount, 352);
   assert.equal(decoded.criticalCount, 0);
   assert.equal(decoded.highCount, 2);
 
@@ -940,6 +962,76 @@ test("Adversarial Week-2 V9.0 solguard-attest artifact tampers are deterministic
   badOrder.entries.reverse();
   await assert.rejects(
     () => verifyWeek2V90AttestationArtifactAsync(badOrder),
+    (err) => err instanceof SolguardAttestError && err.code === "InvalidInstructionData"
+  );
+});
+
+test("Deterministic Week-2 V10.0 solguard-attest verification artifact (SGATTEST-W2-V100) bit-exact Rust<->JS/WebCrypto parity", async () => {
+  const res = await verifyWeek2V100AttestationArtifactAsync(week2V100Artifact);
+  assert.equal(res.ok, true);
+  assert.equal(res.webCryptoVerified, true);
+  assert.equal(res.schema, WEEK2_V100_ARTIFACT_SCHEMA);
+  assert.equal(res.version, WEEK2_V100_ARTIFACT_VERSION);
+  assert.equal(res.ruleCount, WEEK2_V100_RULE_COUNT);
+  assert.equal(res.entriesVerified, 7);
+  assert.equal(res.cleanGateEntries, 1);
+  assert.equal(res.artifactBundleSha256, week2V100Artifact.artifact_bundle_sha256);
+  assert.equal(res.artifactBundleSha256, computeWeek2V100BundleSha256(week2V100Artifact));
+  assert.equal(res.artifactBundleSha256, v100Bench.week2_attestation_artifact.artifact_bundle_sha256);
+
+  for (const e of week2V100Artifact.entries) {
+    const pda = computePdaSeedHash(
+      week2V100Artifact.registry_program_id,
+      e.target_program,
+      e.commit_sha,
+      e.bump
+    );
+    assert.equal(pda, e.pda_seed_hash);
+  }
+});
+
+test("Adversarial Week-2 V10.0 solguard-attest artifact tampers are deterministically rejected", async () => {
+  const clone = () => JSON.parse(JSON.stringify(week2V100Artifact));
+
+  const badBundle = clone();
+  badBundle.artifact_bundle_sha256 = "00".repeat(32);
+  await assert.rejects(
+    () => verifyWeek2V100AttestationArtifactAsync(badBundle),
+    (err) => err instanceof SolguardAttestError && err.code === "StateSHA256Mismatch"
+  );
+
+  const badPda = clone();
+  badPda.entries[0].pda_seed_hash = "ff".repeat(32);
+  await assert.rejects(
+    () => verifyWeek2V100AttestationArtifactAsync(badPda),
+    (err) => err instanceof SolguardAttestError && err.code === "TargetProgramMismatch"
+  );
+
+  const badDevnet = clone();
+  badDevnet.devnet_program_deployed = true;
+  await assert.rejects(
+    () => verifyWeek2V100AttestationArtifactAsync(badDevnet),
+    (err) => err instanceof SolguardAttestError && err.code === "InvalidFlags"
+  );
+
+  const badZd = clone();
+  badZd.claimed_zero_days = 1;
+  await assert.rejects(
+    () => verifyWeek2V100AttestationArtifactAsync(badZd),
+    (err) => err instanceof SolguardAttestError && err.code === "InvalidFlags"
+  );
+
+  const badIx = clone();
+  badIx.entries[0].record_ix_91b_hex = "00" + badIx.entries[0].record_ix_91b_hex.slice(2, 170) + "ff00" + badIx.entries[0].record_ix_91b_hex.slice(174);
+  await assert.rejects(
+    () => verifyWeek2V100AttestationArtifactAsync(badIx),
+    (err) => err instanceof SolguardAttestError && err.code === "InvalidInstructionData"
+  );
+
+  const badOrder = clone();
+  badOrder.entries.reverse();
+  await assert.rejects(
+    () => verifyWeek2V100AttestationArtifactAsync(badOrder),
     (err) => err instanceof SolguardAttestError && err.code === "InvalidInstructionData"
   );
 });
