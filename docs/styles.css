@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* SolGuard CLI v4.0.0 -- Strict-CSP Zero-Dependency GitHub Pages Workbench (Bicentennial 202R / 42S) */
+/* SolGuard CLI v7.0.0 -- Strict-CSP Zero-Dependency GitHub Pages Workbench (277R / 57S | 10 AST Hazards | SGATTEST-W2-V70) */
 
 :root {
   --bg: #070b14;
@@ -1375,4 +1375,122 @@ footer.site-footer {
   flex-wrap: wrap;
   gap: 10px;
   width: 100%;
+}
+
+/* v7.0.0 Responsive Hardening & Overflow Protection (Desktop 1440x900 + Mobile 390x844) */
+.container,
+.main-content,
+.hero-card,
+.hero-copy,
+.hero-media,
+.card,
+.subcard,
+.kpi-card,
+.pr-card,
+.fixture-card,
+.tab-panel,
+.panel-header > div,
+.control-group.grow {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.disclosure-banner,
+.disclosure-text,
+.artifact-list,
+.artifact-list li,
+.verdict-box,
+.batch-banner,
+.hero-lead,
+.panel-sub,
+.patch-meta,
+.diff-meta,
+.pin-footer,
+.pin-footer span,
+.pin-footer code,
+.triage-list li {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.media-caption {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#reposTable td:nth-child(7) {
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .grid-2,
+  .media-grid-2,
+  .interproc-grid,
+  .hero-card,
+  .two-col-grid,
+  .verifier-grid,
+  .pr-gate-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 14px 12px 28px;
+  }
+
+  .kpi-grid,
+  .fixture-grid,
+  .decoded-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .hero-card {
+    padding: 14px 12px;
+    gap: 14px;
+  }
+
+  .hero-copy h1 {
+    font-size: 19px;
+  }
+
+  .control-group.grow,
+  .catalog-controls .text-input,
+  .compact-select {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .btn,
+  .tab-btn {
+    white-space: normal;
+    text-align: center;
+  }
+
+  .table-scroll .data-table {
+    min-width: 680px;
+  }
+
+  .table-scroll .data-table th,
+  .table-scroll .data-table td {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
 }

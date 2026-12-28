@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* SolGuard CLI v6.0.0 -- Strict-CSP Zero-Dependency Browser Workbench (SGATTEST-W2-V60 | 252R / 52S | 303 Live Paths | 201 SGATTEST) */
+/* SolGuard CLI v7.0.0 -- Strict-CSP Zero-Dependency Browser Workbench (SGATTEST-W2-V70 | 277R / 57S | 193 Live 5-Bit AST Paths | 208 SGATTEST) */
 
 import {
   decodeAttestation,
   verifyAttestation,
   verifyAttestationAsync,
-  verifyWeek2AttestationArtifactAsync,
+  verifyWeek2V70AttestationArtifactAsync,
 } from "./lib/solguard-verify.mjs";
 
-const DATA_URL = "./data/v60_benchmark_and_vectors.json";
+const DATA_URL = "./data/v70_benchmark_and_vectors.json";
 
 let appData = null;
 let activeReleaseFilter = "ALL";
@@ -73,20 +73,20 @@ function setupTabs() {
 
 function renderTopKpis(data) {
   const ct = data.corpus_totals;
-  const sym = ct.v60_symbolic_engine_totals;
+  const ast = ct.v70_ast_engine_totals;
   const qa = data.quality_gates;
   const st = data.self_test;
   const w2 = data.week2_attestation_artifact;
 
-  document.getElementById("kpiWeek2").textContent = `${w2.entry_count}/${w2.entry_count} W2-V60`;
+  document.getElementById("kpiWeek2").textContent = `${w2.entry_count}/${w2.entry_count} W2-V70`;
   document.getElementById("kpiWeek2Sub").textContent =
     `Bundle ${w2.artifact_bundle_sha256.slice(0, 10)}... | Rust = TS = Python`;
-  document.getElementById("kpiProd").textContent = `${sym.multi_hop_paths} / ${sym.cross_file_paths} XF`;
+  document.getElementById("kpiProd").textContent = `${ast.multi_hop_paths} / ${ast.cross_file_paths} XF`;
   document.getElementById("kpiWall").textContent =
-    `${sym.provenance_verified_paths} 4-bit prov | ${sym.checked_u128_verified_paths} u128 | ${ct.total_prod_findings}+${ct.total_v60_suites48_52_prod_findings} in ${ct.total_prod_wall_sec.toFixed(2)}s`;
+    `${ast.provenance_5bit_verified_paths} 5-bit | ${ast.checked_u128_verified_paths} u128 | ${ast.ast_hazard_blocked_paths} haz | ${ct.total_prod_findings}+${ct.total_v70_suites53_57_prod_findings} in ${ct.total_prod_wall_sec.toFixed(2)}s`;
   document.getElementById("kpiRules").textContent = `${data.rules_count} / ${data.analyzer_suites}`;
   document.getElementById("kpiSelfTest").textContent =
-    `${st.fixtures}/${st.fixtures} self-test | ${qa.multi_file_real_patch_suites_passed}/${qa.multi_file_real_patch_suites_passed} real patch (v6.0 25->0)`;
+    `${st.fixtures}/${st.fixtures} self-test | ${qa.multi_file_real_patch_suites_passed}/${qa.multi_file_real_patch_suites_passed} real patch (v7.0 25->0)`;
   document.getElementById("kpiTests").textContent = `${qa.cargo_tests_passed} + ${qa.ts_sdk_tests_passed}`;
   document.getElementById("kpiVectors").textContent =
     `${qa.sgattest_vectors_total}/${qa.sgattest_vectors_total} 140B vectors | ${qa.sgattest_releases_count} releases | 0 crates`;
@@ -127,10 +127,10 @@ async function verifyWeek2Artifact(tamperOneBit) {
     const candidate = JSON.parse(JSON.stringify(appData.week2_attestation_artifact));
     if (tamperOneBit) {
       const orig = candidate.artifact_bundle_sha256;
-      const flippedFirst = orig[0] === "9" ? "8" : "9";
+      const flippedFirst = orig[0] === "2" ? "3" : "2";
       candidate.artifact_bundle_sha256 = flippedFirst + orig.slice(1);
     }
-    const res = await verifyWeek2AttestationArtifactAsync(candidate);
+    const res = await verifyWeek2V70AttestationArtifactAsync(candidate);
     if (res.ok) {
       box.className = "verdict-box valid";
       box.textContent = `WEEK-2 VERIFIED PASS (${res.schema} | ${res.entriesVerified}/${res.entriesVerified} SBF lifecycle entries | clean=${res.cleanGateEntries} | WebCrypto=${res.webCryptoVerified} | bundle=${res.artifactBundleSha256.slice(0, 16)}...)`;
@@ -265,7 +265,7 @@ async function runBatchVerifyAll() {
   const elapsed = (performance.now() - t0).toFixed(1);
   if (failed === 0 && passed === appData.attestation_presets.length) {
     banner.className = "batch-banner valid";
-    banner.textContent = `BATCH PASS: ${passed}/${appData.attestation_presets.length} SGATTEST vectors (v1.2..v5.0 + v6.0, 29 releases) verified bit-exact by WebCrypto + FIPS 180-4 in ${elapsed} ms (0 failures).`;
+    banner.textContent = `BATCH PASS: ${passed}/${appData.attestation_presets.length} SGATTEST vectors (v1.2..v6.0 + v7.0, 30 releases) verified bit-exact by WebCrypto + FIPS 180-4 in ${elapsed} ms (0 failures).`;
   } else {
     banner.className = "batch-banner rejected";
     banner.textContent = `BATCH FAILED: ${passed} passed, ${failed} failed in ${elapsed} ms.`;
@@ -340,6 +340,7 @@ function renderBenchmarksTab(data) {
   data.repositories.forEach((r) => {
     const ip = r.v50_interproc_graph;
     const sym = r.v60_symbolic_engine;
+    const ast = r.v70_ast_engine;
     const tr = document.createElement("tr");
     const tdRepo = document.createElement("td");
     tdRepo.appendChild(el("strong", "", r.repo));
@@ -352,14 +353,14 @@ function renderBenchmarksTab(data) {
       el(
         "td",
         "",
-        `${sym.multi_hop_paths} / ${sym.cross_file_paths} / ${sym.provenance_verified_paths} / ${sym.checked_u128_verified_paths}`
+        `${ast.multi_hop_paths} / ${ast.cross_file_paths} / ${ast.provenance_5bit_verified_paths} / ${ast.checked_u128_verified_paths} / ${ast.ast_hazard_blocked_paths}`
       )
     );
-    tr.appendChild(el("td", "", `${ip.functions_indexed} / ${ip.call_edges_resolved} / c=${ip.cycles_broken}`));
+    tr.appendChild(el("td", "", `${sym.multi_hop_paths} sym | ${ip.functions_indexed} / ${ip.call_edges_resolved}`));
     tr.appendChild(el("td", "", `${r.raw_findings} -> ${r.prod_findings} (-${r.noise_reduction_pct.toFixed(2)}%)`));
-    tr.appendChild(el("td", "", `+${r.v60_suites48_52_prod_delta} (0 FP)`));
+    tr.appendChild(el("td", "", `+${r.v70_suites53_57_prod_delta} (0 FP)`));
     tr.appendChild(el("td", "", r.prod_wall_ms.toFixed(2)));
-    tr.appendChild(el("td", "", `${r.v60_sarif_fixes} / ${r.v60_patch_hunks} (${r.v60_patch_files}f)`));
+    tr.appendChild(el("td", "", `${r.v70_sarif_fixes} / ${r.v70_patch_hunks} (${r.v70_patch_files}f)`));
 
     const tdStatus = document.createElement("td");
     tdStatus.appendChild(el("span", "badge ok", "PASS"));
@@ -386,8 +387,8 @@ function renderBenchmarksTab(data) {
   const triageBox = document.getElementById("triageSummaryBox");
   clearNode(triageBox);
   const items = [
-    `V60SymbolicGuardEngine Live Real-API Paths: 303 multi-hop (293 cross-file, 303 4-bit provenance, 273 checked-u128) across Drift v2 (136), Orca Whirlpools (96), Kamino klend (69) & Token-2022 (2) with 0 Suites 48..52 FP.`,
-    `Token-2022 Suites 24..52 SPL-internal FP: 0 across all 29 suites; clients/rust-legacy/src/token.rs:639 (${t22.suite23_client_nonce_triage.rule_id}): ${t22.suite23_client_nonce_triage.classification} (claimed_zero_day=false).`,
+    `V70AstHazardProvenanceEngine Live Real-API Paths: 193 multi-hop (189 cross-file, 193 5-bit AST-hazard-free, 187 checked-u128, 0 hazards) across Drift v2 (113), Kamino klend (68), Orca Whirlpools (11) & Token-2022 (1), preserving all 303 V60 symbolic paths with 0 Suites 53..57 FP.`,
+    `Token-2022 Suites 24..57 SPL-internal FP: 0 across all 34 suites; clients/rust-legacy/src/token.rs:639 (${t22.suite23_client_nonce_triage.rule_id}): ${t22.suite23_client_nonce_triage.classification} (claimed_zero_day=false).`,
     `Drift programs/drift/src/state/oracle.rs:425 (SG-V25-003): INLINE_HELPER_DELEGATES_ORACLE_GUARDS_TO_CALLER (claimed_zero_day=false).`,
     `Sealevel Attacks Recall: ${data.quality_gates.sealevel_insecure_recall} insecure/ detected with ${data.quality_gates.sealevel_recommended_fp}/11 recommended/ FP; claimed_zero_days=${t22.claimed_zero_days}.`,
   ];
@@ -401,7 +402,7 @@ function renderBenchmarksTab(data) {
   clearNode(btnWrap);
 
   function showPatchSample(idx) {
-    const sample = data.v60_patch_inspector_samples[idx];
+    const sample = data.v70_patch_inspector_samples[idx];
     Array.from(btnWrap.querySelectorAll("button")).forEach((b, i) => {
       b.classList.toggle("active", i === idx);
     });
@@ -409,7 +410,7 @@ function renderBenchmarksTab(data) {
     diffEl.textContent = sample.diff;
   }
 
-  data.v60_patch_inspector_samples.forEach((sample, idx) => {
+  data.v70_patch_inspector_samples.forEach((sample, idx) => {
     const btn = el("button", `filter-pill${idx === 0 ? " active" : ""}`, `Suite ${sample.suite} (${sample.before_after})`);
     btn.type = "button";
     btn.addEventListener("click", () => showPatchSample(idx));
@@ -417,7 +418,7 @@ function renderBenchmarksTab(data) {
   });
   showPatchSample(0);
 
-  // 22 Multi-File Real GNU patch -p1 Fixture Suites (v19..v37 + v40 + v50 + v60)
+  // 23 Multi-File Real GNU patch -p1 Fixture Suites (v19..v37 + v40 + v50 + v60 + v70)
   const fxGrid = document.getElementById("fixturePairsGrid");
   clearNode(fxGrid);
   const suiteKeys = [];
@@ -449,6 +450,13 @@ function renderBenchmarksTab(data) {
     key: "v60_multi_file_fixtures",
     vKey: "vulnerable_v60_symbolic_vault",
     sKey: "safe_v60_symbolic_vault",
+    expectedTotal: 25,
+  });
+  suiteKeys.push({
+    label: "Suites 53..57 (v7.0 5-Bit AST-Hazard)",
+    key: "v70_multi_file_fixtures",
+    vKey: "vulnerable_v70_ast_vault",
+    sKey: "safe_v70_ast_vault",
     expectedTotal: 25,
   });
 
@@ -560,17 +568,17 @@ function setupDiffLab(data) {
     select.appendChild(opt);
   });
   select.addEventListener("change", (evt) => renderDiffClass(Number(evt.target.value)));
-  document.getElementById("btnJumpV60Diff").addEventListener("click", () => {
-    select.value = "135";
-    renderDiffClass(135);
+  document.getElementById("btnJumpV70Diff").addEventListener("click", () => {
+    select.value = "140";
+    renderDiffClass(140);
   });
   document.getElementById("btnJumpLastDiff").addEventListener("click", () => {
     const lastIdx = data.diff_lab.length - 1;
     select.value = String(lastIdx);
     renderDiffClass(lastIdx);
   });
-  select.value = "135";
-  renderDiffClass(135);
+  select.value = "140";
+  renderDiffClass(140);
 }
 
 async function init() {

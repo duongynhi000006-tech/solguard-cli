@@ -580,6 +580,12 @@ export const WEEK2_RULE_COUNT = 252;
 export const WEEK2_ANALYZER_SUITES = 52;
 export const WEEK2_REGISTRY_DOMAIN_LABEL = "solguard-attest-v60-week2-offline-registry-domain";
 
+export const WEEK2_V70_ARTIFACT_SCHEMA = "SGATTEST-W2-V70";
+export const WEEK2_V70_ARTIFACT_VERSION = "7.0.0";
+export const WEEK2_V70_RULE_COUNT = 277;
+export const WEEK2_V70_ANALYZER_SUITES = 57;
+export const WEEK2_V70_REGISTRY_DOMAIN_LABEL = "solguard-attest-v70-week2-offline-registry-domain";
+
 function concatBytes(chunks) {
   let total = 0;
   for (const c of chunks) total += c.length;
@@ -628,7 +634,7 @@ export function computePdaSeedHash(registryProgramIdHex, targetProgramHex, commi
   return bytesToHex(sha256Bytes(preimage));
 }
 
-function buildWeek2BundlePreimage(artifact) {
+function buildWeek2BundlePreimageForSchema(artifact, schemaHeader) {
   if (!artifact || typeof artifact !== "object" || !Array.isArray(artifact.entries)) {
     throw new SolguardAttestError("InvalidInstructionData", "Week-2 artifact missing entries array");
   }
@@ -640,7 +646,7 @@ function buildWeek2BundlePreimage(artifact) {
   const countBuf = new Uint8Array(4);
   new DataView(countBuf.buffer).setUint32(0, sorted.length, true);
   const chunks = [
-    asciiBytes("SGATTEST-W2-V60\n"),
+    asciiBytes(`${schemaHeader}\n`),
     hexToBytes(artifact.registry_program_id, 32),
     hexToBytes(artifact.self_test_sarif_sha256, 32),
     hexToBytes(artifact.self_test_corpus_sha256, 32),
@@ -662,8 +668,17 @@ function buildWeek2BundlePreimage(artifact) {
   return concatBytes(chunks);
 }
 
+function buildWeek2BundlePreimage(artifact) {
+  const schemaHeader =
+    artifact && artifact.schema === WEEK2_V70_ARTIFACT_SCHEMA
+      ? WEEK2_V70_ARTIFACT_SCHEMA
+      : WEEK2_ARTIFACT_SCHEMA;
+  return buildWeek2BundlePreimageForSchema(artifact, schemaHeader);
+}
+
 /**
- * Computes canonical binary Week-2 artifact bundle SHA-256 matching Rust `compute_week2_bundle_sha256`.
+ * Computes canonical binary Week-2 artifact bundle SHA-256 matching Rust `compute_week2_bundle_sha256`
+ * (`SGATTEST-W2-V60`) or `compute_week2_v70_bundle_sha256` (`SGATTEST-W2-V70`).
  * @param {object} artifact
  * @returns {string}
  */
@@ -672,18 +687,22 @@ export function computeWeek2BundleSha256(artifact) {
 }
 
 /**
- * Cryptographically verifies a deterministic Week-2 `solguard-attest` verification artifact
- * (`SGATTEST-W2-V60`) using both pure-JS FIPS 180-4 SHA-256 and WebCrypto `crypto.subtle`.
+ * Computes canonical binary Week-2 V7.0 artifact bundle SHA-256 (`SGATTEST-W2-V70`).
  * @param {object} artifact
+ * @returns {string}
  */
-export async function verifyWeek2AttestationArtifactAsync(artifact) {
+export function computeWeek2V70BundleSha256(artifact) {
+  return bytesToHex(sha256Bytes(buildWeek2BundlePreimageForSchema(artifact, WEEK2_V70_ARTIFACT_SCHEMA)));
+}
+
+async function verifyWeek2ArtifactWithSpec(artifact, spec) {
   if (!artifact || typeof artifact !== "object") {
     throw new SolguardAttestError("InvalidInstructionData", "Artifact must be an object");
   }
-  if (artifact.schema !== WEEK2_ARTIFACT_SCHEMA || artifact.version !== WEEK2_ARTIFACT_VERSION) {
+  if (artifact.schema !== spec.schema || artifact.version !== spec.version) {
     throw new SolguardAttestError("InvalidDiscriminator", "Unsupported Week-2 artifact schema/version");
   }
-  if (artifact.rule_count !== WEEK2_RULE_COUNT || artifact.analyzer_suites !== WEEK2_ANALYZER_SUITES) {
+  if (artifact.rule_count !== spec.ruleCount || artifact.analyzer_suites !== spec.suites) {
     throw new SolguardAttestError("InvalidRuleCount", "Week-2 artifact rule_count/suites mismatch");
   }
   if (
@@ -709,14 +728,14 @@ export async function verifyWeek2AttestationArtifactAsync(artifact) {
     }
     prevLabel = e.label;
 
-    if (e.rule_count !== WEEK2_RULE_COUNT) {
-      throw new SolguardAttestError("InvalidRuleCount", `Entry ${e.label} rule_count != 252`);
+    if (e.rule_count !== spec.ruleCount) {
+      throw new SolguardAttestError("InvalidRuleCount", `Entry ${e.label} rule_count != ${spec.ruleCount}`);
     }
     if (e.lifecycle_invariants_verified !== true) {
       throw new SolguardAttestError("InvalidFlags", `Entry ${e.label} lifecycle_invariants_verified must be true`);
     }
 
-    const res = await verifyAttestationReceiptJson(e, { minRuleCount: WEEK2_RULE_COUNT });
+    const res = await verifyAttestationReceiptJson(e, { minRuleCount: spec.ruleCount });
     const rec = res.record;
     if (rec.revoked !== Boolean(e.revoked)) {
       throw new SolguardAttestError("InvalidFlags", `Entry ${e.label} revoked flag mismatch`);
@@ -756,7 +775,7 @@ export async function verifyWeek2AttestationArtifactAsync(artifact) {
     throw new SolguardAttestError("CleanCriticalGateFailed", "Week-2 artifact must include at least one clean dogfood entry");
   }
 
-  const preimage = buildWeek2BundlePreimage(artifact);
+  const preimage = buildWeek2BundlePreimageForSchema(artifact, spec.schema);
   const syncBundle = bytesToHex(sha256Bytes(preimage));
   const asyncBundle = await sha256HexAsync(preimage);
   const declared = String(artifact.artifact_bundle_sha256 || "").toLowerCase();
@@ -774,4 +793,32 @@ export async function verifyWeek2AttestationArtifactAsync(artifact) {
     cleanGateEntries,
     artifactBundleSha256: syncBundle,
   };
+}
+
+/**
+ * Cryptographically verifies a deterministic Week-2 `solguard-attest` verification artifact
+ * (`SGATTEST-W2-V60`) using both pure-JS FIPS 180-4 SHA-256 and WebCrypto `crypto.subtle`.
+ * @param {object} artifact
+ */
+export async function verifyWeek2AttestationArtifactAsync(artifact) {
+  return verifyWeek2ArtifactWithSpec(artifact, {
+    schema: WEEK2_ARTIFACT_SCHEMA,
+    version: WEEK2_ARTIFACT_VERSION,
+    ruleCount: WEEK2_RULE_COUNT,
+    suites: WEEK2_ANALYZER_SUITES,
+  });
+}
+
+/**
+ * Cryptographically verifies a deterministic Week-2 V7.0 `solguard-attest` verification artifact
+ * (`SGATTEST-W2-V70`, 277 rules / 57 suites) using both pure-JS FIPS 180-4 SHA-256 and WebCrypto.
+ * @param {object} artifact
+ */
+export async function verifyWeek2V70AttestationArtifactAsync(artifact) {
+  return verifyWeek2ArtifactWithSpec(artifact, {
+    schema: WEEK2_V70_ARTIFACT_SCHEMA,
+    version: WEEK2_V70_ARTIFACT_VERSION,
+    ruleCount: WEEK2_V70_RULE_COUNT,
+    suites: WEEK2_V70_ANALYZER_SUITES,
+  });
 }
