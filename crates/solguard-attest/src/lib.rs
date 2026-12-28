@@ -21,6 +21,7 @@
 
 pub mod week2_artifact;
 pub mod week2_v70_artifact;
+pub mod week2_v80_artifact;
 
 pub const ATTESTATION_SEED_PREFIX: &[u8] = b"solguard-attest";
 pub const ATTESTATION_DISCRIMINATOR: [u8; 8] = *b"SGATTEST";

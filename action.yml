@@ -1,5 +1,5 @@
-name: "SolGuard CLI v7.0.0 -- Pure-Rust Structural AST-Hazard & 5-Bit Guard-Provenance Solana Security Scanner (277 Rules / 57 Suites + Week-2 solguard-attest Artifact + SARIF Fixes / --emit-patch Engine)"
-description: "Zero-dependency Pure-Rust Solana structural AST-hazard & interprocedural call-graph security analyzer (277 rules across 57 suites Mega-Milestone + deterministic Week-2 solguard-attest verification artifact SGATTEST-W2-V70; V70AstHazardProvenanceEngine with non-bypassable 5-bit GuardProvenanceMask powering Suites 53..57 atop V60SymbolicGuardEngine, InterprocCallGraph & Suites 1..52; Day-1 TMPDIR/TEMP/TMP & 13/13 Paid-GPU Env Guard, atomic 0o644 outputs, OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
+name: "SolGuard CLI v8.0.0 -- Pure-Rust CFG-Order, Post-CPI Reload & 6-Bit AST/CFG Hazard Solana Security Scanner (302 Rules / 62 Suites + Week-2 solguard-attest Artifact + SARIF Fixes / --emit-patch Engine)"
+description: "Zero-dependency Pure-Rust Solana CFG-order, post-CPI reload & 6-bit structural AST/CFG hazard interprocedural security analyzer (302 rules across 62 suites Landmark 300+ Milestone + deterministic Week-2 solguard-attest verification artifact SGATTEST-W2-V80; V80CfgDataflowProvenanceEngine with non-bypassable 6-bit 0x3f mask & 14 structural AST/CFG hazard detectors powering Suites 58..62 atop V70AstHazardProvenanceEngine, V60SymbolicGuardEngine, InterprocCallGraph & Suites 1..57; Day-1 TMPDIR/TEMP/TMP & 13/13 Paid-GPU Env Guard, atomic 0o644 outputs, OASIS SARIF v2.1.0 results[].fixes[] & --emit-patch Unified-Diff Engine, Semantic SARIF Diff PR Gate, LSP 3.17 JSON & 140-byte SGATTEST receipt)"
 author: "Nguyen Quang Huy"
 
 branding:
@@ -73,13 +73,13 @@ outputs:
     description: "Path to the generated 140-byte SGATTEST JSON receipt (empty when emit-attestation is false)"
     value: ${{ steps.solguard-scan.outputs.attestation-file }}
   exit-code:
-    description: "Exit code returned by solguard-v70-cli (0 = gate passed, 1 = threshold breached)"
+    description: "Exit code returned by solguard-v80-cli (0 = gate passed, 1 = threshold breached)"
     value: ${{ steps.solguard-scan.outputs.exit-code }}
 
 runs:
   using: "composite"
   steps:
-    - name: Build zero-dependency SolGuard CLI v7.0.0 offline (#![forbid(unsafe_code)])
+    - name: Build zero-dependency SolGuard CLI v8.0.0 offline (#![forbid(unsafe_code)])
       id: solguard-build
       shell: bash
       env:
@@ -145,10 +145,10 @@ runs:
         CARGO_TARGET_DIR="${TARGET_DIR}" cargo build \
           --manifest-path "${SOLGUARD_ACTION_PATH}/Cargo.toml" \
           --release \
-          --bin solguard-v70-cli \
+          --bin solguard-v80-cli \
           --offline \
           --locked
-        CLI_BIN="${TARGET_DIR}/release/solguard-v70-cli"
+        CLI_BIN="${TARGET_DIR}/release/solguard-v80-cli"
         if [ ! -x "${CLI_BIN}" ]; then
           echo "ERROR: Compiled binary not found at ${CLI_BIN}" >&2
           exit 2
@@ -370,7 +370,7 @@ runs:
         fi
 
         if [ ! -x "${CLI_BIN}" ]; then
-          echo "ERROR: solguard-v70-cli binary not executable at ${CLI_BIN}" >&2
+          echo "ERROR: solguard-v80-cli binary not executable at ${CLI_BIN}" >&2
           exit 2
         fi
 

@@ -113,6 +113,11 @@ pub enum AnalyzerCategory {
     LendingLstVaultConservationV70,
     PerpClmmTwapRoutingV70,
     SvmRuntimeVaaMultisigV70,
+    CpiGuardReloadAndCeiV80,
+    Token2022InitAndPauseV80,
+    ClockVestingTimelockV80,
+    PdaSeedAtaSystemV80,
+    OracleStakeJitoAlutAttestV80,
 }
 
 impl AnalyzerCategory {
@@ -175,6 +180,11 @@ impl AnalyzerCategory {
             AnalyzerCategory::LendingLstVaultConservationV70 => "V70_LENDING_LST_VAULT_CONSERVATION",
             AnalyzerCategory::PerpClmmTwapRoutingV70 => "V70_PERP_CLMM_TWAP_ROUTING",
             AnalyzerCategory::SvmRuntimeVaaMultisigV70 => "V70_SVM_RUNTIME_VAA_MULTISIG",
+            AnalyzerCategory::CpiGuardReloadAndCeiV80 => "V80_CPI_GUARD_RELOAD_AND_CEI",
+            AnalyzerCategory::Token2022InitAndPauseV80 => "V80_TOKEN2022_INIT_AND_PAUSE",
+            AnalyzerCategory::ClockVestingTimelockV80 => "V80_CLOCK_VESTING_TIMELOCK",
+            AnalyzerCategory::PdaSeedAtaSystemV80 => "V80_PDA_SEED_ATA_SYSTEM",
+            AnalyzerCategory::OracleStakeJitoAlutAttestV80 => "V80_ORACLE_STAKE_JITO_ALUT_ATTEST",
         }
     }
 }

@@ -163,10 +163,17 @@ pub mod v54_token2022_extension_composition_v70_analyzer;
 pub mod v55_lending_lst_vault_conservation_v70_analyzer;
 pub mod v56_perp_clmm_twap_routing_v70_analyzer;
 pub mod v57_svm_runtime_vaa_multisig_v70_analyzer;
+pub mod v58_cpi_guard_reload_and_cei_v80_analyzer;
+pub mod v59_token2022_transfer_fee_interest_scaled_v80_analyzer;
+pub mod v60_clock_slot_epoch_vesting_timelock_v80_analyzer;
 pub mod v60_fixes_and_corpus;
 pub mod v60_symbolic_invariant_engine;
+pub mod v61_pda_seed_collision_bump_and_init_v80_analyzer;
+pub mod v62_oracle_pyth_v2_jito_alut_and_attest_v80_analyzer;
 pub mod v70_ast_hazard_provenance_engine;
 pub mod v70_fixes_and_corpus;
+pub mod v80_cfg_dataflow_provenance_engine;
+pub mod v80_fixes_and_corpus;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

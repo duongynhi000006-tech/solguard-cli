@@ -1,9 +1,9 @@
-# SolGuard CLI v7.0.0 Reference CI Workflow
+# SolGuard CLI v8.0.0 Reference CI Workflow
 # Stored under ci/solguard-ci.yml (not .github/workflows/) so fine-grained repository
 # tokens without workflow-write scope can mirror and audit the full release tree cleanly.
 # Maintainers enabling GitHub Actions may copy this file into .github/workflows/solguard-ci.yml.
 
-name: SolGuard CLI v7.0.0 Clean-Room CI (Rust 277-Rule / 57-Suite AST-Hazard Provenance Engine + Week-2 SGATTEST-W2-V70 Artifact + SARIF Fixes / --emit-patch + @solguard/verify SDK)
+name: SolGuard CLI v8.0.0 Clean-Room CI (Rust 302-Rule / 62-Suite 6-Bit CFG+AST Dataflow Provenance Engine + Week-2 SGATTEST-W2-V80 Artifact + SARIF Fixes / --emit-patch + @solguard/verify SDK)
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   rust-and-ts-verify:
-    name: Offline Rust 277-Rule / 57-Suite AST-Hazard Provenance Engine + Week-2 SGATTEST-W2-V70 Artifact, SARIF Fixes / Patch, 140B Dogfood & @solguard/verify SDK
+    name: Offline Rust 302-Rule / 62-Suite 6-Bit CFG+AST Dataflow Provenance Engine + Week-2 SGATTEST-W2-V80 Artifact, SARIF Fixes / Patch, 140B Dogfood & @solguard/verify SDK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,100 +41,103 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --offline --locked --workspace
-          cargo build --release --bin solguard-v70-cli --offline --locked
-          ./target/release/solguard-v70-cli --version
-          ./target/release/solguard-v70-cli --self-test
+          cargo build --release --bin solguard-v80-cli --offline --locked
+          ./target/release/solguard-v80-cli --version
+          ./target/release/solguard-v80-cli --self-test
 
-      - name: Verify multi-file Suite 14..57 fixtures, --emit-patch & --sarif-diff PR regression gate
+      - name: Verify multi-file Suite 14..62 fixtures, --emit-patch & --sarif-diff PR regression gate
         shell: bash
         run: |
           set -euo pipefail
           DIFF_DIR="${RUNNER_TEMP:-/tmp}/solguard-sarif-diff"
           mkdir -p "${DIFF_DIR}"
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/interprocedural/safe_validated_wrapper_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v15_idl_token2022/safe_idl_t22_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v16_defi_oracle_flashloan/safe_defi_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v17_remaining_accounts_cpi_graph/safe_remaining_cpi_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v18_token2022_extensions_and_realloc/safe_t22_ext_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v19_cpi_taint_and_anchor_v031/safe_cpi_anchor_v031_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v20_token2022_hook_pda_alt_sysvar/safe_v20_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v21_post_cpi_perm_delegate_remaining_accounts/safe_v21_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v22_flashloan_ix_introspection_and_realloc/safe_v22_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v23_alt_return_data_nonce_and_transfer_hook/safe_v23_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v24_token2022_deep_triage/safe_v24_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v25_bpf_alt_oracle_and_mev/safe_v25_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v26_hooks_cnft_nonce_and_pool/safe_v26_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v27_t22_guards_lending_gov_clmm_pnft/safe_v27_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v28_passkey_multisig_airdrop_curve_zk/safe_v28_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v29_vrf_session_dlmm_stake_crank/safe_v29_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v30_restaking_cctp_wsol_acl_futarchy/safe_v30_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v31_ephemeral_paymaster_clob_vesting_auction/safe_v31_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v32_sanctum_mplcore_perp_group_loaderv4/safe_v32_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v33_surge_kvault_dca_dln_emode/safe_v33_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v34_raydiumcpmm_meteoradbc_marginfi_phoenix_fragmetric/safe_v34_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v35_jitotip_jupperps_wormholentt_pumpamm_driftvault/safe_v35_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v36_kaminomult_meteoradamm_solayersusd_exponentptyt_squadssmart/safe_v36_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v37_perena_loopscale_launchlab_tensorswap_helium/safe_v37_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v40_202rule_bicentennial_suites38_42/safe_v40_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v50_interproc_taint_suites43_47/safe_v50_interproc_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v60_suites48_52_vault/safe_v60_vault \
             --fail-on high
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir fixtures/v70_suites53_57_vault/safe_v70_vault \
-            --sarif-out "${DIFF_DIR}/safe_v70.sarif.json" \
+            --fail-on high
+          ./target/release/solguard-v80-cli \
+            --scan-dir fixtures/v80_suites58_62_vault/safe_v80_vault \
+            --sarif-out "${DIFF_DIR}/safe_v80.sarif.json" \
             --fail-on high
           for vdir in \
             fixtures/interprocedural/vulnerable_cross_file_vault \
@@ -164,9 +167,10 @@ jobs:
             fixtures/v40_202rule_bicentennial_suites38_42/vulnerable_v40_vault \
             fixtures/v50_interproc_taint_suites43_47/vulnerable_v50_interproc_vault \
             fixtures/v60_suites48_52_vault/vulnerable_v60_vault \
-            fixtures/v70_suites53_57_vault/vulnerable_v70_vault; do
+            fixtures/v70_suites53_57_vault/vulnerable_v70_vault \
+            fixtures/v80_suites58_62_vault/vulnerable_v80_vault; do
             set +e
-            ./target/release/solguard-v70-cli \
+            ./target/release/solguard-v80-cli \
               --scan-dir "${vdir}" \
               --fail-on critical
             VULN_RC=$?
@@ -176,20 +180,20 @@ jobs:
               exit 2
             fi
           done
-          ./target/release/solguard-v70-cli \
-            --scan-dir fixtures/v70_suites53_57_vault/vulnerable_v70_vault \
-            --sarif-out "${DIFF_DIR}/vuln_v70.sarif.json" \
-            --emit-patch "${DIFF_DIR}/vuln_v70.patch" \
+          ./target/release/solguard-v80-cli \
+            --scan-dir fixtures/v80_suites58_62_vault/vulnerable_v80_vault \
+            --sarif-out "${DIFF_DIR}/vuln_v80.sarif.json" \
+            --emit-patch "${DIFF_DIR}/vuln_v80.patch" \
             --fail-on none
-          test -s "${DIFF_DIR}/vuln_v70.patch"
+          test -s "${DIFF_DIR}/vuln_v80.patch"
           # Identical legacy SARIF passes PR diff gate (rc=0)
-          ./target/release/solguard-v70-cli \
-            --sarif-diff "${DIFF_DIR}/vuln_v70.sarif.json" "${DIFF_DIR}/vuln_v70.sarif.json" \
+          ./target/release/solguard-v80-cli \
+            --sarif-diff "${DIFF_DIR}/vuln_v80.sarif.json" "${DIFF_DIR}/vuln_v80.sarif.json" \
             --fail-on critical
           # Newly introduced critical regressions fail PR diff gate (rc=1)
           set +e
-          ./target/release/solguard-v70-cli \
-            --sarif-diff "${DIFF_DIR}/safe_v70.sarif.json" "${DIFF_DIR}/vuln_v70.sarif.json" \
+          ./target/release/solguard-v80-cli \
+            --sarif-diff "${DIFF_DIR}/safe_v80.sarif.json" "${DIFF_DIR}/vuln_v80.sarif.json" \
             --fail-on critical
           DIFF_RC=$?
           set -e
@@ -204,7 +208,7 @@ jobs:
           set -euo pipefail
           OUT_DIR="${RUNNER_TEMP:-/tmp}/solguard-dogfood"
           mkdir -p "${OUT_DIR}"
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --scan-dir crates/solguard-attest \
             --exclude-tests \
             --sarif-out "${OUT_DIR}/dogfood.sarif.json" \
@@ -214,10 +218,12 @@ jobs:
             --commit-sha 0123456789abcdef0123456789abcdef01234567 \
             --fail-on critical
 
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --verify-week2-attestation benchmarks/solguard_v60_week2_attestation_artifact.json
-          ./target/release/solguard-v70-cli \
+          ./target/release/solguard-v80-cli \
             --verify-week2-attestation benchmarks/solguard_v70_week2_attestation_artifact.json
+          ./target/release/solguard-v80-cli \
+            --verify-week2-attestation benchmarks/solguard_v80_week2_attestation_artifact.json
 
       - name: Run zero-dependency @solguard/verify ESM/WebCrypto test suite
         shell: bash
@@ -226,9 +232,9 @@ jobs:
           node --check packages/solguard-verify-ts/src/index.mjs
           node --test packages/solguard-verify-ts/test/verify.test.mjs
 
-      - name: Run fail-closed v7.0.0 release verification harness
+      - name: Run fail-closed v8.0.0 release verification harness
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONDONTWRITEBYTECODE=1
-          python3 -O -B -W error tools/verify_v70_release.py
+          python3 -O -B -W error tools/verify_v80_release.py

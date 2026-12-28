@@ -3,7 +3,7 @@ name = "solguard-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "SolGuard CLI v7.0.0 -- Zero-Dependency Pure-Rust Structural AST-Hazard & 5-Bit Guard-Provenance Interprocedural Solana Security Analyzer (277 Rules across 57 Suites Mega-Milestone + Deterministic Week-2 solguard-attest Verification Artifact SGATTEST-W2-V70! Adds Suites 53..57: Pinocchio/Zero-Copy/AccountLoader Layout, Token-2022 Extension Composition, Lending/LST/Vault Conservation, Perp/CLMM/TWAP Routing, and SVM Runtime/VAA/Multisig/Precompile Invariants powered by V70AstHazardProvenanceEngine atop InterprocCallGraph & Suites 1..52)"
+description = "SolGuard CLI v8.0.0 -- Zero-Dependency Pure-Rust Control-Flow Ordering, Post-CPI Reload & 6-Bit Structural AST/CFG Hazard Provenance Interprocedural Solana Security Analyzer (302 Rules across 62 Suites Landmark 300+ Milestone + Deterministic Week-2 solguard-attest Verification Artifact SGATTEST-W2-V80! Adds Suites 58..62: Anchor CPI Reload/Close, Token-2022 Init/Fee/Pause, Clock/Vesting/Timelock, PDA/ATA/System Dust-DoS, and Oracle/Stake/Jito/ALUT/SGATTEST powered by V80CfgDataflowProvenanceEngine atop V70AstHazardProvenanceEngine, V60SymbolicGuardEngine, InterprocCallGraph & Suites 1..57)"
 
 [lib]
 name = "solguard_core"
@@ -16,6 +16,10 @@ path = "src/bin/solguard_v60_cli.rs"
 [[bin]]
 name = "solguard-v70-cli"
 path = "src/bin/solguard_v70_cli.rs"
+
+[[bin]]
+name = "solguard-v80-cli"
+path = "src/bin/solguard_v80_cli.rs"
 
 [dependencies]
 solguard-attest = { path = "../solguard-attest" }
