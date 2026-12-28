@@ -573,3 +573,205 @@ export function decodeRecordInstruction(data) {
     highCount: dv.getUint16(89, true),
   };
 }
+
+export const WEEK2_ARTIFACT_SCHEMA = "SGATTEST-W2-V60";
+export const WEEK2_ARTIFACT_VERSION = "6.0.0";
+export const WEEK2_RULE_COUNT = 252;
+export const WEEK2_ANALYZER_SUITES = 52;
+export const WEEK2_REGISTRY_DOMAIN_LABEL = "solguard-attest-v60-week2-offline-registry-domain";
+
+function concatBytes(chunks) {
+  let total = 0;
+  for (const c of chunks) total += c.length;
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.length;
+  }
+  return out;
+}
+
+function asciiBytes(str) {
+  const out = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.charCodeAt(i);
+    if (code > 0x7f) {
+      throw new SolguardAttestError("InvalidInstructionData", "Non-ASCII string in Week-2 preimage");
+    }
+    out[i] = code;
+  }
+  return out;
+}
+
+/**
+ * Computes deterministic offline PDA seed hash matching `solguard_attest::compute_pda_seed_hash`:
+ * SHA-256(b"solguard-attest" || targetProgram || commitSha || bump || registryProgramId || b"ProgramDerivedAddress").
+ * @param {string} registryProgramIdHex
+ * @param {string} targetProgramHex
+ * @param {string} commitShaHex
+ * @param {number} bump
+ * @returns {string}
+ */
+export function computePdaSeedHash(registryProgramIdHex, targetProgramHex, commitShaHex, bump) {
+  if (!Number.isInteger(bump) || bump < 0 || bump > 255) {
+    throw new SolguardAttestError("InvalidFieldRange", `Invalid bump ${bump}`);
+  }
+  const preimage = concatBytes([
+    asciiBytes(ATTESTATION_SEED_PREFIX),
+    hexToBytes(targetProgramHex, 32),
+    hexToBytes(commitShaHex, 20),
+    new Uint8Array([bump]),
+    hexToBytes(registryProgramIdHex, 32),
+    asciiBytes("ProgramDerivedAddress"),
+  ]);
+  return bytesToHex(sha256Bytes(preimage));
+}
+
+function buildWeek2BundlePreimage(artifact) {
+  if (!artifact || typeof artifact !== "object" || !Array.isArray(artifact.entries)) {
+    throw new SolguardAttestError("InvalidInstructionData", "Week-2 artifact missing entries array");
+  }
+  const sorted = [...artifact.entries].sort((a, b) => {
+    const la = String(a.label || "");
+    const lb = String(b.label || "");
+    return la < lb ? -1 : la > lb ? 1 : 0;
+  });
+  const countBuf = new Uint8Array(4);
+  new DataView(countBuf.buffer).setUint32(0, sorted.length, true);
+  const chunks = [
+    asciiBytes("SGATTEST-W2-V60\n"),
+    hexToBytes(artifact.registry_program_id, 32),
+    hexToBytes(artifact.self_test_sarif_sha256, 32),
+    hexToBytes(artifact.self_test_corpus_sha256, 32),
+    countBuf,
+  ];
+  for (const e of sorted) {
+    const labelBytes = asciiBytes(String(e.label || ""));
+    const lenBuf = new Uint8Array(2);
+    new DataView(lenBuf.buffer).setUint16(0, labelBytes.length, true);
+    chunks.push(
+      lenBuf,
+      labelBytes,
+      hexToBytes(e.raw_140b_hex, ATTESTATION_ACCOUNT_LEN),
+      hexToBytes(e.state_sha256, 32),
+      hexToBytes(e.record_ix_91b_hex, IX_RECORD_LEN),
+      hexToBytes(e.pda_seed_hash, 32)
+    );
+  }
+  return concatBytes(chunks);
+}
+
+/**
+ * Computes canonical binary Week-2 artifact bundle SHA-256 matching Rust `compute_week2_bundle_sha256`.
+ * @param {object} artifact
+ * @returns {string}
+ */
+export function computeWeek2BundleSha256(artifact) {
+  return bytesToHex(sha256Bytes(buildWeek2BundlePreimage(artifact)));
+}
+
+/**
+ * Cryptographically verifies a deterministic Week-2 `solguard-attest` verification artifact
+ * (`SGATTEST-W2-V60`) using both pure-JS FIPS 180-4 SHA-256 and WebCrypto `crypto.subtle`.
+ * @param {object} artifact
+ */
+export async function verifyWeek2AttestationArtifactAsync(artifact) {
+  if (!artifact || typeof artifact !== "object") {
+    throw new SolguardAttestError("InvalidInstructionData", "Artifact must be an object");
+  }
+  if (artifact.schema !== WEEK2_ARTIFACT_SCHEMA || artifact.version !== WEEK2_ARTIFACT_VERSION) {
+    throw new SolguardAttestError("InvalidDiscriminator", "Unsupported Week-2 artifact schema/version");
+  }
+  if (artifact.rule_count !== WEEK2_RULE_COUNT || artifact.analyzer_suites !== WEEK2_ANALYZER_SUITES) {
+    throw new SolguardAttestError("InvalidRuleCount", "Week-2 artifact rule_count/suites mismatch");
+  }
+  if (
+    artifact.devnet_program_deployed !== false ||
+    artifact.live_mainnet_program_deployed !== false ||
+    artifact.claimed_zero_days !== 0 ||
+    artifact.fabricated_tx_hashes !== 0
+  ) {
+    throw new SolguardAttestError("InvalidFlags", "Honest disclosure invariant violated in Week-2 artifact");
+  }
+  if (!Array.isArray(artifact.entries) || artifact.entries.length === 0 || artifact.entry_count !== artifact.entries.length) {
+    throw new SolguardAttestError("InvalidInstructionData", "Week-2 artifact entries/entry_count invalid");
+  }
+
+  let prevLabel = null;
+  let cleanGateEntries = 0;
+  for (const e of artifact.entries) {
+    if (typeof e.label !== "string" || e.label.length === 0) {
+      throw new SolguardAttestError("InvalidInstructionData", "Entry label must be non-empty string");
+    }
+    if (prevLabel !== null && !(prevLabel < e.label)) {
+      throw new SolguardAttestError("InvalidInstructionData", "Entries must be strictly sorted with unique labels");
+    }
+    prevLabel = e.label;
+
+    if (e.rule_count !== WEEK2_RULE_COUNT) {
+      throw new SolguardAttestError("InvalidRuleCount", `Entry ${e.label} rule_count != 252`);
+    }
+    if (e.lifecycle_invariants_verified !== true) {
+      throw new SolguardAttestError("InvalidFlags", `Entry ${e.label} lifecycle_invariants_verified must be true`);
+    }
+
+    const res = await verifyAttestationReceiptJson(e, { minRuleCount: WEEK2_RULE_COUNT });
+    const rec = res.record;
+    if (rec.revoked !== Boolean(e.revoked)) {
+      throw new SolguardAttestError("InvalidFlags", `Entry ${e.label} revoked flag mismatch`);
+    }
+
+    const ixBytes = hexToBytes(e.record_ix_91b_hex, IX_RECORD_LEN);
+    const ixDec = decodeRecordInstruction(ixBytes);
+    if (
+      ixDec.targetProgram !== rec.targetProgram ||
+      ixDec.commitSha !== rec.commitSha ||
+      ixDec.sarifSha256 !== rec.sarifSha256 ||
+      ixDec.ruleCount !== rec.ruleCount ||
+      ixDec.criticalCount !== rec.criticalCount ||
+      ixDec.highCount !== rec.highCount
+    ) {
+      throw new SolguardAttestError("InvalidInstructionData", `Entry ${e.label} 91B RecordAttestation disagrees with 140B record`);
+    }
+    if (String(e.revoke_ix_1b_hex || "").toLowerCase() !== "01") {
+      throw new SolguardAttestError("InvalidInstructionData", `Entry ${e.label} revoke_ix_1b_hex must be '01'`);
+    }
+
+    const expectedPda = computePdaSeedHash(
+      artifact.registry_program_id,
+      rec.targetProgram,
+      rec.commitSha,
+      rec.bump
+    );
+    if (expectedPda !== String(e.pda_seed_hash || "").toLowerCase()) {
+      throw new SolguardAttestError("TargetProgramMismatch", `Entry ${e.label} pda_seed_hash mismatch`);
+    }
+    if (rec.criticalCount === 0 && rec.highCount === 0 && rec.flags === FLAG_CLEAN_CRITICAL_GATE_PASSED && !rec.revoked) {
+      cleanGateEntries += 1;
+    }
+  }
+
+  if (cleanGateEntries < 1) {
+    throw new SolguardAttestError("CleanCriticalGateFailed", "Week-2 artifact must include at least one clean dogfood entry");
+  }
+
+  const preimage = buildWeek2BundlePreimage(artifact);
+  const syncBundle = bytesToHex(sha256Bytes(preimage));
+  const asyncBundle = await sha256HexAsync(preimage);
+  const declared = String(artifact.artifact_bundle_sha256 || "").toLowerCase();
+  if (syncBundle !== asyncBundle || syncBundle !== declared) {
+    throw new SolguardAttestError("StateSHA256Mismatch", "Week-2 artifact_bundle_sha256 mismatch");
+  }
+
+  return {
+    ok: true,
+    webCryptoVerified: Boolean(globalThis.crypto && globalThis.crypto.subtle),
+    schema: artifact.schema,
+    version: artifact.version,
+    ruleCount: artifact.rule_count,
+    entriesVerified: artifact.entries.length,
+    cleanGateEntries,
+    artifactBundleSha256: syncBundle,
+  };
+}
