@@ -163,13 +163,31 @@ use crate::v51_mev_jito_oracle_flashloan_v60_analyzer::{
 use crate::v52_attestation_gov_svm_v60_analyzer::{
     analyze_v52_with_graph, V52_ATTESTATION_GOV_SVM_V60_RULES,
 };
+use crate::v53_pinocchio_zerocopy_layout_v70_analyzer::{
+    analyze_v53_with_graph, V53_PINOCCHIO_ZEROCOPY_LAYOUT_V70_RULES,
+};
+use crate::v54_token2022_extension_composition_v70_analyzer::{
+    analyze_v54_with_graph, V54_TOKEN2022_EXTENSION_COMPOSITION_V70_RULES,
+};
+use crate::v55_lending_lst_vault_conservation_v70_analyzer::{
+    analyze_v55_with_graph, V55_LENDING_LST_VAULT_CONSERVATION_V70_RULES,
+};
+use crate::v56_perp_clmm_twap_routing_v70_analyzer::{
+    analyze_v56_with_graph, V56_PERP_CLMM_TWAP_ROUTING_V70_RULES,
+};
+use crate::v57_svm_runtime_vaa_multisig_v70_analyzer::{
+    analyze_v57_with_graph, V57_SVM_RUNTIME_VAA_MULTISIG_V70_RULES,
+};
 use crate::v60_fixes_and_corpus::v60_symbolic_corpus_fixtures;
+use crate::v70_fixes_and_corpus::v70_ast_corpus_fixtures;
 use crate::vault_rounding_analyzer::{analyze_vault_rounding, VAULT_ROUNDING_RULES};
 use crate::{sha256_bytes, to_hex_lower, BPS_DENOM};
 use std::collections::BTreeMap;
 
-pub const SOLGUARD_V60_TOOL_NAME: &str = "SolGuard-CLI";
-pub const SOLGUARD_V60_SEMVER: &str = "6.0.0";
+pub const SOLGUARD_V70_TOOL_NAME: &str = "SolGuard-CLI";
+pub const SOLGUARD_V70_SEMVER: &str = "7.0.0";
+pub const SOLGUARD_V60_TOOL_NAME: &str = SOLGUARD_V70_TOOL_NAME;
+pub const SOLGUARD_V60_SEMVER: &str = SOLGUARD_V70_SEMVER;
 pub const SOLGUARD_V50_TOOL_NAME: &str = SOLGUARD_V60_TOOL_NAME;
 pub const SOLGUARD_V50_SEMVER: &str = SOLGUARD_V60_SEMVER;
 pub const SOLGUARD_V40_TOOL_NAME: &str = SOLGUARD_V50_TOOL_NAME;
@@ -533,6 +551,41 @@ pub fn all_v60_rules() -> Vec<RuleDescriptor> {
     rules
 }
 
+pub fn all_v53_rules() -> Vec<RuleDescriptor> {
+    let mut rules = Vec::with_capacity(257);
+    rules.extend(all_v60_rules());
+    rules.extend_from_slice(V53_PINOCCHIO_ZEROCOPY_LAYOUT_V70_RULES);
+    rules
+}
+
+pub fn all_v54_rules() -> Vec<RuleDescriptor> {
+    let mut rules = Vec::with_capacity(262);
+    rules.extend(all_v53_rules());
+    rules.extend_from_slice(V54_TOKEN2022_EXTENSION_COMPOSITION_V70_RULES);
+    rules
+}
+
+pub fn all_v55_rules() -> Vec<RuleDescriptor> {
+    let mut rules = Vec::with_capacity(267);
+    rules.extend(all_v54_rules());
+    rules.extend_from_slice(V55_LENDING_LST_VAULT_CONSERVATION_V70_RULES);
+    rules
+}
+
+pub fn all_v56_rules() -> Vec<RuleDescriptor> {
+    let mut rules = Vec::with_capacity(272);
+    rules.extend(all_v55_rules());
+    rules.extend_from_slice(V56_PERP_CLMM_TWAP_ROUTING_V70_RULES);
+    rules
+}
+
+pub fn all_v70_rules() -> Vec<RuleDescriptor> {
+    let mut rules = Vec::with_capacity(277);
+    rules.extend(all_v56_rules());
+    rules.extend_from_slice(V57_SVM_RUNTIME_VAA_MULTISIG_V70_RULES);
+    rules
+}
+
 /// Runs Suites 1..13 + Suite 15 + Suite 16 + Suite 18 single-file rules (`71` intraprocedural rules) over an already-parsed Rust/Anchor/Pinocchio file.
 pub fn analyze_parsed_single_file(parsed: &ParsedSource) -> Vec<Finding> {
     let mut findings = Vec::new();
@@ -626,6 +679,11 @@ pub fn analyze_solana_source(file_uri: &str, source: &str) -> Vec<Finding> {
     findings.extend(analyze_v50_with_graph(&single_slice, &v50_graph).findings);
     findings.extend(analyze_v51_with_graph(&single_slice, &v50_graph).findings);
     findings.extend(analyze_v52_with_graph(&single_slice, &v50_graph).findings);
+    findings.extend(analyze_v53_with_graph(&single_slice, &v50_graph).findings);
+    findings.extend(analyze_v54_with_graph(&single_slice, &v50_graph).findings);
+    findings.extend(analyze_v55_with_graph(&single_slice, &v50_graph).findings);
+    findings.extend(analyze_v56_with_graph(&single_slice, &v50_graph).findings);
+    findings.extend(analyze_v57_with_graph(&single_slice, &v50_graph).findings);
     findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -664,16 +722,16 @@ pub fn json_escape(input: &str) -> String {
     out
 }
 
-/// Emits a deterministic, Pure-ASCII, GitHub Code Scanning compliant OASIS SARIF v2.1.0 JSON document (`252` rules).
+/// Emits a deterministic, Pure-ASCII, GitHub Code Scanning compliant OASIS SARIF v2.1.0 JSON document (`277` rules).
 pub fn render_sarif_v2_1_0(findings: &[Finding]) -> String {
-    let rules = all_v60_rules();
+    let rules = all_v70_rules();
     render_sarif_v2_1_0_with_rules(&rules, findings)
 }
 
-/// Emits a deterministic OASIS SARIF v2.1.0 JSON document (`252` rules) enriched with machine-applicable
+/// Emits a deterministic OASIS SARIF v2.1.0 JSON document (`277` rules) enriched with machine-applicable
 /// `results[].fixes[]` synthesized against `source` for `file_uri`.
 pub fn render_sarif_v2_1_0_for_source(file_uri: &str, source: &str, findings: &[Finding]) -> String {
-    let rules = all_v60_rules();
+    let rules = all_v70_rules();
     let mut sources = BTreeMap::new();
     sources.insert(file_uri.to_string(), source.to_string());
     let fixes_map = build_sarif_fixes_map(&sources, findings);
@@ -6790,6 +6848,7 @@ pub fn run_helium_v37_safe(helium_subdao_program: &AccountInfo, subdao_delegator
     fixtures.extend(v40_bicentennial_corpus_fixtures());
     fixtures.extend(v50_interproc_corpus_fixtures());
     fixtures.extend(v60_symbolic_corpus_fixtures());
+    fixtures.extend(v70_ast_corpus_fixtures());
     fixtures
 }
 
@@ -6884,7 +6943,7 @@ pub fn run_corpus_benchmark() -> CorpusBenchmarkReport {
         sources_by_uri.insert(fix.uri.to_string(), fix.source.to_string());
     }
     let fixes_map = build_sarif_fixes_map(&sources_by_uri, &all_findings);
-    let sarif_str = render_sarif_v2_1_0_with_fixes(&all_v60_rules(), &all_findings, &fixes_map);
+    let sarif_str = render_sarif_v2_1_0_with_fixes(&all_v70_rules(), &all_findings, &fixes_map);
     let sarif_sha256 = to_hex_lower(&sha256_bytes(sarif_str.as_bytes()));
 
     let mut commit_buf = String::new();
@@ -6907,7 +6966,7 @@ pub fn run_corpus_benchmark() -> CorpusBenchmarkReport {
         total_fixtures: corpus.len(),
         vulnerable_fixtures,
         clean_fixtures,
-        total_rules_catalog: all_v60_rules().len(),
+        total_rules_catalog: all_v70_rules().len(),
         true_positives: tp,
         false_positives: fp,
         false_negatives: fn_cnt,
@@ -6928,7 +6987,7 @@ pub fn run_corpus_benchmark() -> CorpusBenchmarkReport {
 pub fn render_benchmark_json(report: &CorpusBenchmarkReport) -> String {
     let mut s = String::with_capacity(20_480);
     s.push_str("{\n");
-    s.push_str("  \"schema_version\": \"colosseum-eternal.solguard-v60-static-security-benchmark.v6.0.0\",\n");
+    s.push_str("  \"schema_version\": \"colosseum-eternal.solguard-v70-static-security-benchmark.v7.0.0\",\n");
     s.push_str(&format!("  \"tool_name\": \"{}\",\n", SOLGUARD_V11_TOOL_NAME));
     s.push_str(&format!("  \"tool_version\": \"{}\",\n", SOLGUARD_V11_SEMVER));
     s.push_str(&format!(
@@ -7071,7 +7130,7 @@ pub fn render_benchmark_markdown(report: &CorpusBenchmarkReport) -> String {
         SOLGUARD_V11_TOOL_NAME, SOLGUARD_V11_SEMVER
     ));
     s.push_str(&format!(
-        "- Rules Catalog: `{}` rules across `52` analyzer suites\n",
+        "- Rules Catalog: `{}` rules across `57` analyzer suites\n",
         report.total_rules_catalog
     ));
     s.push_str(&format!(
@@ -7163,15 +7222,15 @@ mod tests {
     }
 
     #[test]
-    fn test_bench_02_476_fixture_corpus_100pct_precision_recall_and_zero_clean_fp() {
+    fn test_bench_02_526_fixture_corpus_100pct_precision_recall_and_zero_clean_fp() {
         let rep = run_corpus_benchmark();
-        assert_eq!(rep.total_fixtures, 476);
-        assert_eq!(rep.vulnerable_fixtures, 244);
-        assert_eq!(rep.clean_fixtures, 232);
-        assert_eq!(rep.true_positives, 244, "evaluations: {:?}", rep.evaluations);
+        assert_eq!(rep.total_fixtures, 526);
+        assert_eq!(rep.vulnerable_fixtures, 269);
+        assert_eq!(rep.clean_fixtures, 257);
+        assert_eq!(rep.true_positives, 269, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.false_positives, 0, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.false_negatives, 0, "evaluations: {:?}", rep.evaluations);
-        assert_eq!(rep.true_negatives, 232, "evaluations: {:?}", rep.evaluations);
+        assert_eq!(rep.true_negatives, 257, "evaluations: {:?}", rep.evaluations);
         assert_eq!(rep.clean_corpus_false_positives, 0);
         assert_eq!(rep.precision_bps, 10_000);
         assert_eq!(rep.recall_bps, 10_000);
@@ -7255,14 +7314,14 @@ pub fn toxic_combo(ctx: Context<MultiBug>, price_update: &PriceUpdateV2, feed_id
     }
 
     #[test]
-    fn test_bench_08_benchmark_json_has_all_476_fixtures_and_zero_false_positives() {
+    fn test_bench_08_benchmark_json_has_all_526_fixtures_and_zero_false_positives() {
         let rep = run_corpus_benchmark();
         let j = render_benchmark_json(&rep);
         assert!(j.is_ascii());
         assert!(!j.contains('\r'));
-        assert!(j.contains("\"total_fixtures\": 476"));
-        assert!(j.contains("\"vulnerable_fixtures\": 244"));
-        assert!(j.contains("\"clean_fixtures\": 232"));
+        assert!(j.contains("\"total_fixtures\": 526"));
+        assert!(j.contains("\"vulnerable_fixtures\": 269"));
+        assert!(j.contains("\"clean_fixtures\": 257"));
         assert!(j.contains("\"clean_corpus_false_positives\": 0"));
         assert!(j.contains("\"precision_bps\": 10000"));
         assert!(j.contains("\"recall_bps\": 10000"));
@@ -7321,7 +7380,7 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
     }
 
     #[test]
-    fn test_bench_11_v60_clean_corpus_232_fixtures_produce_zero_findings() {
+    fn test_bench_11_v70_clean_corpus_257_fixtures_produce_zero_findings() {
         let corpus = built_in_security_corpus();
         let clean_cnt = corpus
             .iter()
@@ -7331,22 +7390,22 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
                 assert!(res.is_empty(), "Unexpected FP on {}: {:?}", f.id, res);
             })
             .count();
-        assert_eq!(clean_cnt, 232);
+        assert_eq!(clean_cnt, 257);
     }
 
     #[test]
-    fn test_bench_12_v60_sarif_findings_count_matches_244_distinct_corpus_rules() {
+    fn test_bench_12_v70_sarif_findings_count_matches_269_distinct_corpus_rules() {
         let rep = run_corpus_benchmark();
-        assert_eq!(rep.total_findings, 244);
-        assert_eq!(rep.total_rules_catalog, 252);
+        assert_eq!(rep.total_findings, 269);
+        assert_eq!(rep.total_rules_catalog, 277);
         let mut seen: Vec<&str> = rep.all_findings.iter().map(|f| f.rule_id).collect();
         seen.sort();
         seen.dedup();
-        assert_eq!(seen.len(), 244);
+        assert_eq!(seen.len(), 269);
     }
 
     #[test]
-    fn test_bench_13_v60_benchmark_markdown_emitter_deterministic_ascii_and_complete() {
+    fn test_bench_13_v70_benchmark_markdown_emitter_deterministic_ascii_and_complete() {
         let rep = run_corpus_benchmark();
         let md1 = render_benchmark_markdown(&rep);
         let md2 = render_benchmark_markdown(&rep);
@@ -7354,9 +7413,9 @@ pub fn close_combo(acc: &AccountInfo, dest: &AccountInfo) -> Result<(), u32> {
         assert!(md1.is_ascii());
         assert!(!md1.contains('\r'));
         assert!(md1.contains("# SolGuard V11 Static Security Corpus Benchmark Report"));
-        assert!(md1.contains("`252` rules across `52` analyzer suites"));
-        assert!(md1.contains("`476` contracts (`244` vulnerable, `232` hardened clean)"));
-        assert!(md1.contains("`TP=244`, `FP=0`, `FN=0`, `TN=232`, `clean_corpus_fp=0`"));
+        assert!(md1.contains("`277` rules across `57` analyzer suites"));
+        assert!(md1.contains("`526` contracts (`269` vulnerable, `257` hardened clean)"));
+        assert!(md1.contains("`TP=269`, `FP=0`, `FN=0`, `TN=257`, `clean_corpus_fp=0`"));
         assert!(md1.contains(&rep.sarif_sha256));
         assert!(md1.contains(&rep.corpus_benchmark_sha256));
         assert!(md1.contains("V36_cross_chain_bridge_vaa_replay_unchecked"));
@@ -7594,6 +7653,7 @@ pub fn v8_combo_handler(ctx: Context<V8Combo>, amount: u64) -> Result<()> {
                 && !crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(f.id)
                 && !crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(f.id)
                 && !crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(f.id)
+                && !crate::v70_fixes_and_corpus::is_v70_ast_fixture(f.id)
         }) {
             checked += 1;
             let found = analyze_solana_source(fx.uri, fx.source);
@@ -7933,6 +7993,7 @@ pub fn set_protocol_fee(ctx: Context<A>, fee: u16) -> Result<()> {
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -7946,12 +8007,17 @@ pub fn set_protocol_fee(ctx: Context<A>, fee: u16) -> Result<()> {
     }
 
     #[test]
-    fn test_bench_21_v60_sarif_driver_metadata_and_schema_pinned() {
+    fn test_bench_21_v70_sarif_driver_metadata_and_schema_pinned() {
         let rep = run_corpus_benchmark();
         let sarif = render_sarif_v2_1_0(&rep.all_findings);
         assert!(sarif.contains("\"name\": \"SolGuard-CLI\""));
         assert!(sarif.contains("\"version\": \"2.1.0\""));
-        assert!(sarif.contains("\"semanticVersion\": \"6.0.0\""));
+        assert!(sarif.contains("\"semanticVersion\": \"7.0.0\""));
+        assert_eq!(all_v70_rules().len(), 277);
+        assert_eq!(all_v56_rules().len(), 272);
+        assert_eq!(all_v55_rules().len(), 267);
+        assert_eq!(all_v54_rules().len(), 262);
+        assert_eq!(all_v53_rules().len(), 257);
         assert_eq!(all_v60_rules().len(), 252);
         assert_eq!(all_v51_rules().len(), 247);
         assert_eq!(all_v50_clmm_rules().len(), 242);
@@ -8313,6 +8379,7 @@ pub fn redeem_vaa(ctx: Context<B>, vaa_amount: u64) -> Result<()> {
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -8326,12 +8393,12 @@ pub fn redeem_vaa(ctx: Context<B>, vaa_amount: u64) -> Result<()> {
     }
 
     #[test]
-    fn test_bench_25_v60_benchmark_json_schema_v6_0_0_and_252_rules() {
+    fn test_bench_25_v70_benchmark_json_schema_v7_0_0_and_277_rules() {
         let rep = run_corpus_benchmark();
         let j = render_benchmark_json(&rep);
-        assert!(j.contains("\"schema_version\": \"colosseum-eternal.solguard-v60-static-security-benchmark.v6.0.0\""));
-        assert!(j.contains("\"tool_version\": \"6.0.0\""));
-        assert!(j.contains("\"total_rules_catalog\": 252"));
+        assert!(j.contains("\"schema_version\": \"colosseum-eternal.solguard-v70-static-security-benchmark.v7.0.0\""));
+        assert!(j.contains("\"tool_version\": \"7.0.0\""));
+        assert!(j.contains("\"total_rules_catalog\": 277"));
         assert!(j.contains("V33_stake_reward_accrual_unscaled_precision_drain"));
         assert!(j.contains("V36_cross_chain_bridge_vaa_replay_unchecked"));
         assert!(j.contains("V41_pinocchio_borrow_mut_aliasing"));
@@ -8673,6 +8740,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -8993,6 +9061,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -9279,6 +9348,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -9546,6 +9616,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -9818,6 +9889,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -10073,6 +10145,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -10090,22 +10163,22 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
     }
 
     #[test]
-    fn test_bench_39_v60_strict_sarif_and_lsp_json_schema_parity_across_476_corpus() {
+    fn test_bench_39_v70_strict_sarif_and_lsp_json_schema_parity_across_526_corpus() {
         let rep = run_corpus_benchmark();
         let sarif = render_sarif_v2_1_0(&rep.all_findings);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&sarif, 252)
-                .expect("v6.0 SARIF must validate strictly");
-        assert_eq!(r_cnt, 252);
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&sarif, 277)
+                .expect("v7.0 SARIF must validate strictly");
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, rep.all_findings.len());
 
         let lsp = crate::v15_sarif_lsp_exporter::render_lsp_diagnostics_json(
-            &all_v60_rules(),
+            &all_v70_rules(),
             &rep.all_findings,
         );
         let (_, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&lsp, 252)
-                .expect("v6.0 LSP JSON must validate strictly");
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&lsp, 277)
+                .expect("v7.0 LSP JSON must validate strictly");
         assert_eq!(diag_cnt, rep.all_findings.len());
     }
 
@@ -10356,6 +10429,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -10601,6 +10675,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -10854,6 +10929,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -11089,6 +11165,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -11332,6 +11409,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -11557,6 +11635,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -11583,13 +11662,13 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
         }
         let fixes = build_sarif_fixes_map(&sources, &rep.all_findings);
         assert!(fixes.len() >= 25, "expected >=25 corpus fixes, got {}", fixes.len());
-        let sarif = render_sarif_v2_1_0_with_fixes(&all_v60_rules(), &rep.all_findings, &fixes);
+        let sarif = render_sarif_v2_1_0_with_fixes(&all_v70_rules(), &rep.all_findings, &fixes);
         assert!(sarif.contains("\"fixes\": ["));
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&sarif, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&sarif, 277)
                 .expect("corpus SARIF with fixes[] valid");
-        assert_eq!(r_cnt, 252);
-        assert_eq!(res_cnt, 244);
+        assert_eq!(r_cnt, 277);
+        assert_eq!(res_cnt, 269);
 
         let patch = crate::v18_sarif_fixes_and_patch::emit_unified_diff_patch(
             &sources,
@@ -11819,6 +11898,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -12034,6 +12114,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -12257,6 +12338,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -12462,6 +12544,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -12675,6 +12758,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -12870,6 +12954,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -13073,6 +13158,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -13258,6 +13344,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -13451,6 +13538,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -13626,6 +13714,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -13809,6 +13898,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -13974,6 +14064,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -14147,6 +14238,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -14302,6 +14394,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -14465,6 +14558,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -14610,6 +14704,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -14763,6 +14858,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -14898,6 +14994,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15041,6 +15138,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15166,6 +15264,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15299,6 +15398,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15414,6 +15514,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15537,6 +15638,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15642,6 +15744,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15755,6 +15858,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15850,6 +15954,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -15953,6 +16058,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16038,6 +16144,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16131,6 +16238,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16206,6 +16314,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16289,6 +16398,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16354,6 +16464,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16427,6 +16538,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16482,6 +16594,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16545,6 +16658,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16590,6 +16704,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16643,6 +16758,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16678,6 +16794,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
                 || crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16727,6 +16844,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
             if crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16752,6 +16870,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
             if crate::v40_bicentennial_fixes_and_corpus::is_v40_bicentennial_fixture(fx.id)
                 || crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16800,6 +16919,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
         for fx in corpus.iter() {
             if crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16824,6 +16944,7 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
         for fx in corpus.iter() {
             if crate::v50_interproc_fixes_and_corpus::is_v50_interproc_fixture(fx.id)
                 || crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
             {
                 continue;
             }
@@ -16870,7 +16991,9 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
         let v60_prefixes = ["SG-V48-", "SG-V49-", "SG-V50-", "SG-V51-", "SG-V52-"];
         let mut checked = 0usize;
         for fx in corpus.iter() {
-            if crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id) {
+            if crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
+            {
                 continue;
             }
             checked += 1;
@@ -16892,7 +17015,9 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
         let corpus = built_in_security_corpus();
         let mut inherited_count = 0usize;
         for fx in corpus.iter() {
-            if crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id) {
+            if crate::v60_fixes_and_corpus::is_v60_symbolic_fixture(fx.id)
+                || crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id)
+            {
                 continue;
             }
             inherited_count += 1;
@@ -16906,6 +17031,74 @@ pub fn withdraw_from_pda(ctx: Context<SharedVault>, amount: u64, bump: u8) -> Re
             assert_eq!(det, exp, "Inherited v5.0 fixture {} regressed", fx.id);
         }
         assert_eq!(inherited_count, 426);
+    }
+
+    #[test]
+    fn test_bench_116_v70_all_277_rules_unique_and_57_categories() {
+        let rules = all_v70_rules();
+        assert_eq!(rules.len(), 277);
+        let mut ids: Vec<&str> = rules.iter().map(|r| r.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), 277);
+        let sarif = render_sarif_v2_1_0(&[]);
+        assert!(sarif.contains("V70_PINOCCHIO_ZEROCOPY_LAYOUT"));
+        assert!(sarif.contains("Suite-53:V70ZeroCopyLoadInit-BytemuckPod-PinocchioRawCpi-ReallocRent-PdaCreateBump"));
+        assert!(sarif.contains("V70_TOKEN2022_EXTENSION_COMPOSITION"));
+        assert!(sarif.contains("Suite-54:V70T22DefaultState-CpiGuardMemo-NonTransferGroup-MetadataWithheld-ConfMintBurn"));
+        assert!(sarif.contains("V70_LENDING_LST_VAULT_CONSERVATION"));
+        assert!(sarif.contains("Suite-55:V70LendingAccrual-LiquidationHealth-LstExchangeRate-VaultRounding-MarginIsolation"));
+        assert!(sarif.contains("V70_PERP_CLMM_TWAP_ROUTING"));
+        assert!(sarif.contains("Suite-56:V70PerpOracleTwap-SettlePnl-ClmmTickSeq-RewardEmission-CrossDexRoute"));
+        assert!(sarif.contains("V70_SVM_RUNTIME_VAA_MULTISIG"));
+        assert!(sarif.contains("Suite-57:V70ComputeBudgetFee-SysvarUncheckedLoad-BridgeVaaNonce-MultisigStaleBatch-PrecompileSigOffset"));
+        for r in rules {
+            assert!(sarif.contains(&format!("\"id\": \"{}\"", r.id)));
+        }
+    }
+
+    #[test]
+    fn test_bench_117_v70_suites53_57_zero_cross_contamination_on_all_476_inherited_v60_fixtures() {
+        let corpus = built_in_security_corpus();
+        let v70_prefixes = ["SG-V53-", "SG-V54-", "SG-V55-", "SG-V56-", "SG-V57-"];
+        let mut checked = 0usize;
+        for fx in corpus.iter() {
+            if crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id) {
+                continue;
+            }
+            checked += 1;
+            let found = analyze_solana_source(fx.uri, fx.source);
+            for f in found {
+                assert!(
+                    !v70_prefixes.iter().any(|p| f.rule_id.starts_with(p)),
+                    "V70 Suites 53..57 cross-contamination on {}: {}",
+                    fx.id,
+                    f.rule_id
+                );
+            }
+        }
+        assert_eq!(checked, 476);
+    }
+
+    #[test]
+    fn test_bench_118_v70_preserved_476_of_476_v60_corpus_100pct_precision_recall() {
+        let corpus = built_in_security_corpus();
+        let mut inherited_count = 0usize;
+        for fx in corpus.iter() {
+            if crate::v70_fixes_and_corpus::is_v70_ast_fixture(fx.id) {
+                continue;
+            }
+            inherited_count += 1;
+            let found = analyze_solana_source(fx.uri, fx.source);
+            let mut det: Vec<String> = found.iter().map(|f| f.rule_id.to_string()).collect();
+            det.sort();
+            det.dedup();
+            let mut exp: Vec<String> = fx.expected_rules.iter().map(|s| s.to_string()).collect();
+            exp.sort();
+            exp.dedup();
+            assert_eq!(det, exp, "Inherited v6.0 fixture {} regressed", fx.id);
+        }
+        assert_eq!(inherited_count, 476);
     }
 }
 

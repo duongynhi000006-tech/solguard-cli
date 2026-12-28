@@ -7,7 +7,7 @@
 
 use crate::interprocedural_cpi_taint_analyzer::analyze_interprocedural_workspace;
 use crate::sarif_benchmark::{
-    all_v60_rules, analyze_parsed_single_file, json_escape,
+    all_v70_rules, analyze_parsed_single_file, json_escape,
 };
 use crate::solana_ir::{Finding, ParsedSource, Severity};
 use crate::v15_idl_token2022_analyzer::analyze_anchor_idl_workspace;
@@ -49,6 +49,11 @@ use crate::v50_clmm_tick_amm_invariants_v60_analyzer::analyze_v50_with_graph;
 use crate::v50_interproc_callgraph_taint_engine::InterprocCallGraph;
 use crate::v51_mev_jito_oracle_flashloan_v60_analyzer::analyze_v51_with_graph;
 use crate::v52_attestation_gov_svm_v60_analyzer::analyze_v52_with_graph;
+use crate::v53_pinocchio_zerocopy_layout_v70_analyzer::analyze_v53_with_graph;
+use crate::v54_token2022_extension_composition_v70_analyzer::analyze_v54_with_graph;
+use crate::v55_lending_lst_vault_conservation_v70_analyzer::analyze_v55_with_graph;
+use crate::v56_perp_clmm_twap_routing_v70_analyzer::analyze_v56_with_graph;
+use crate::v57_svm_runtime_vaa_multisig_v70_analyzer::analyze_v57_with_graph;
 use crate::{sha256_bytes, to_hex_lower};
 use solguard_attest::{AttestError, SolguardAttestation};
 use std::collections::BTreeMap;
@@ -447,6 +452,41 @@ pub struct WorkspaceScanReport {
     pub v52_zk_nullifier_spend_sites: usize,
     pub v52_bpf_v4_upgrade_sites: usize,
     pub v52_findings_count: usize,
+    pub v70_ast_multi_hop_paths: usize,
+    pub v70_ast_cross_file_paths: usize,
+    pub v70_ast_provenance_5bit_verified_paths: usize,
+    pub v70_ast_checked_u128_verified_paths: usize,
+    pub v70_ast_hazard_blocked_paths: usize,
+    pub v53_account_loader_init_sites: usize,
+    pub v53_bytemuck_pod_cast_sites: usize,
+    pub v53_pinocchio_raw_cpi_sites: usize,
+    pub v53_account_realloc_rent_sites: usize,
+    pub v53_pda_create_bump_sites: usize,
+    pub v53_findings_count: usize,
+    pub v54_default_state_frozen_sites: usize,
+    pub v54_cpi_guard_memo_sites: usize,
+    pub v54_nontransferable_group_sites: usize,
+    pub v54_metadata_withheld_fee_sites: usize,
+    pub v54_confidential_mint_burn_sites: usize,
+    pub v54_findings_count: usize,
+    pub v55_lending_stale_accrual_sites: usize,
+    pub v55_lending_liquidation_health_sites: usize,
+    pub v55_lst_exchange_rate_sites: usize,
+    pub v55_vault_withdraw_rounding_sites: usize,
+    pub v55_margin_isolation_tier_sites: usize,
+    pub v55_findings_count: usize,
+    pub v56_perp_oracle_twap_sites: usize,
+    pub v56_perp_settle_pnl_sites: usize,
+    pub v56_clmm_tick_sequence_sites: usize,
+    pub v56_clmm_reward_emission_sites: usize,
+    pub v56_cross_dex_route_sites: usize,
+    pub v56_findings_count: usize,
+    pub v57_compute_budget_fee_sites: usize,
+    pub v57_sysvar_unchecked_load_sites: usize,
+    pub v57_bridge_vaa_nonce_sites: usize,
+    pub v57_multisig_stale_batch_sites: usize,
+    pub v57_precompile_sig_offset_sites: usize,
+    pub v57_findings_count: usize,
     pub sarif_fixes_count: usize,
     pub patch_files_count: usize,
     pub patch_hunks_count: usize,
@@ -463,7 +503,7 @@ impl WorkspaceScanReport {
         bump: u8,
         slot: u64,
     ) -> Result<SolguardAttestation, AttestError> {
-        let rule_count = all_v60_rules().len().min(u16::MAX as usize) as u16;
+        let rule_count = all_v70_rules().len().min(u16::MAX as usize) as u16;
         let crit = self.critical_count.min(u16::MAX as usize) as u16;
         let high = self.high_count.min(u16::MAX as usize) as u16;
         SolguardAttestation::new(
@@ -1000,6 +1040,84 @@ pub fn scan_workspace_dir(
     let v60_symbolic_checked_u128_verified_paths =
         v48_u128 + v49_u128 + v50_u128 + v51_u128 + v52_u128;
 
+    // v7.0.0 Whole-Workspace Structural AST-Hazard & 5-Bit Provenance Engine (Suites 53..57)
+    let v53_rep = analyze_v53_with_graph(&parsed_files, &v50_graph);
+    let v53_account_loader_init_sites = v53_rep.account_loader_init_sites;
+    let v53_bytemuck_pod_cast_sites = v53_rep.bytemuck_pod_cast_sites;
+    let v53_pinocchio_raw_cpi_sites = v53_rep.pinocchio_raw_cpi_sites;
+    let v53_account_realloc_rent_sites = v53_rep.account_realloc_rent_sites;
+    let v53_pda_create_bump_sites = v53_rep.pda_create_bump_sites;
+    let v53_findings_count = v53_rep.findings.len();
+    let v53_mh = v53_rep.multi_hop_paths;
+    let v53_cf = v53_rep.cross_file_paths;
+    let v53_pv = v53_rep.provenance_5bit_verified_paths;
+    let v53_u128 = v53_rep.checked_u128_verified_paths;
+    let v53_hz = v53_rep.ast_hazard_blocked_paths;
+    all_findings.extend(v53_rep.findings);
+
+    let v54_rep = analyze_v54_with_graph(&parsed_files, &v50_graph);
+    let v54_default_state_frozen_sites = v54_rep.default_state_frozen_sites;
+    let v54_cpi_guard_memo_sites = v54_rep.cpi_guard_memo_sites;
+    let v54_nontransferable_group_sites = v54_rep.nontransferable_group_sites;
+    let v54_metadata_withheld_fee_sites = v54_rep.metadata_withheld_fee_sites;
+    let v54_confidential_mint_burn_sites = v54_rep.confidential_mint_burn_sites;
+    let v54_findings_count = v54_rep.findings.len();
+    let v54_mh = v54_rep.multi_hop_paths;
+    let v54_cf = v54_rep.cross_file_paths;
+    let v54_pv = v54_rep.provenance_5bit_verified_paths;
+    let v54_u128 = v54_rep.checked_u128_verified_paths;
+    let v54_hz = v54_rep.ast_hazard_blocked_paths;
+    all_findings.extend(v54_rep.findings);
+
+    let v55_rep = analyze_v55_with_graph(&parsed_files, &v50_graph);
+    let v55_lending_stale_accrual_sites = v55_rep.lending_stale_accrual_sites;
+    let v55_lending_liquidation_health_sites = v55_rep.lending_liquidation_health_sites;
+    let v55_lst_exchange_rate_sites = v55_rep.lst_exchange_rate_sites;
+    let v55_vault_withdraw_rounding_sites = v55_rep.vault_withdraw_rounding_sites;
+    let v55_margin_isolation_tier_sites = v55_rep.margin_isolation_tier_sites;
+    let v55_findings_count = v55_rep.findings.len();
+    let v55_mh = v55_rep.multi_hop_paths;
+    let v55_cf = v55_rep.cross_file_paths;
+    let v55_pv = v55_rep.provenance_5bit_verified_paths;
+    let v55_u128 = v55_rep.checked_u128_verified_paths;
+    let v55_hz = v55_rep.ast_hazard_blocked_paths;
+    all_findings.extend(v55_rep.findings);
+
+    let v56_rep = analyze_v56_with_graph(&parsed_files, &v50_graph);
+    let v56_perp_oracle_twap_sites = v56_rep.perp_oracle_twap_sites;
+    let v56_perp_settle_pnl_sites = v56_rep.perp_settle_pnl_sites;
+    let v56_clmm_tick_sequence_sites = v56_rep.clmm_tick_sequence_sites;
+    let v56_clmm_reward_emission_sites = v56_rep.clmm_reward_emission_sites;
+    let v56_cross_dex_route_sites = v56_rep.cross_dex_route_sites;
+    let v56_findings_count = v56_rep.findings.len();
+    let v56_mh = v56_rep.multi_hop_paths;
+    let v56_cf = v56_rep.cross_file_paths;
+    let v56_pv = v56_rep.provenance_5bit_verified_paths;
+    let v56_u128 = v56_rep.checked_u128_verified_paths;
+    let v56_hz = v56_rep.ast_hazard_blocked_paths;
+    all_findings.extend(v56_rep.findings);
+
+    let v57_rep = analyze_v57_with_graph(&parsed_files, &v50_graph);
+    let v57_compute_budget_fee_sites = v57_rep.compute_budget_fee_sites;
+    let v57_sysvar_unchecked_load_sites = v57_rep.sysvar_unchecked_load_sites;
+    let v57_bridge_vaa_nonce_sites = v57_rep.bridge_vaa_nonce_sites;
+    let v57_multisig_stale_batch_sites = v57_rep.multisig_stale_batch_sites;
+    let v57_precompile_sig_offset_sites = v57_rep.precompile_sig_offset_sites;
+    let v57_findings_count = v57_rep.findings.len();
+    let v57_mh = v57_rep.multi_hop_paths;
+    let v57_cf = v57_rep.cross_file_paths;
+    let v57_pv = v57_rep.provenance_5bit_verified_paths;
+    let v57_u128 = v57_rep.checked_u128_verified_paths;
+    let v57_hz = v57_rep.ast_hazard_blocked_paths;
+    all_findings.extend(v57_rep.findings);
+
+    let v70_ast_multi_hop_paths = v53_mh + v54_mh + v55_mh + v56_mh + v57_mh;
+    let v70_ast_cross_file_paths = v53_cf + v54_cf + v55_cf + v56_cf + v57_cf;
+    let v70_ast_provenance_5bit_verified_paths = v53_pv + v54_pv + v55_pv + v56_pv + v57_pv;
+    let v70_ast_checked_u128_verified_paths =
+        v53_u128 + v54_u128 + v55_u128 + v56_u128 + v57_u128;
+    let v70_ast_hazard_blocked_paths = v53_hz + v54_hz + v55_hz + v56_hz + v57_hz;
+
     all_findings.sort_by(|a, b| {
         a.file_uri
             .cmp(&b.file_uri)
@@ -1042,7 +1160,7 @@ pub fn scan_workspace_dir(
     let sarif_fixes_count: usize = fixes_map.values().map(Vec::len).sum();
     let patch_rep = emit_unified_diff_patch(&sources_by_uri, &all_findings, &fixes_map);
 
-    let rules = all_v60_rules();
+    let rules = all_v70_rules();
     let sarif_json = render_sarif_v2_1_0_with_fixes(&rules, &all_findings, &fixes_map);
     let sarif_sha256_bytes = sha256_bytes(sarif_json.as_bytes());
     let sarif_sha256_hex = to_hex_lower(&sarif_sha256_bytes);
@@ -1299,6 +1417,41 @@ pub fn scan_workspace_dir(
         v52_zk_nullifier_spend_sites,
         v52_bpf_v4_upgrade_sites,
         v52_findings_count,
+        v70_ast_multi_hop_paths,
+        v70_ast_cross_file_paths,
+        v70_ast_provenance_5bit_verified_paths,
+        v70_ast_checked_u128_verified_paths,
+        v70_ast_hazard_blocked_paths,
+        v53_account_loader_init_sites,
+        v53_bytemuck_pod_cast_sites,
+        v53_pinocchio_raw_cpi_sites,
+        v53_account_realloc_rent_sites,
+        v53_pda_create_bump_sites,
+        v53_findings_count,
+        v54_default_state_frozen_sites,
+        v54_cpi_guard_memo_sites,
+        v54_nontransferable_group_sites,
+        v54_metadata_withheld_fee_sites,
+        v54_confidential_mint_burn_sites,
+        v54_findings_count,
+        v55_lending_stale_accrual_sites,
+        v55_lending_liquidation_health_sites,
+        v55_lst_exchange_rate_sites,
+        v55_vault_withdraw_rounding_sites,
+        v55_margin_isolation_tier_sites,
+        v55_findings_count,
+        v56_perp_oracle_twap_sites,
+        v56_perp_settle_pnl_sites,
+        v56_clmm_tick_sequence_sites,
+        v56_clmm_reward_emission_sites,
+        v56_cross_dex_route_sites,
+        v56_findings_count,
+        v57_compute_budget_fee_sites,
+        v57_sysvar_unchecked_load_sites,
+        v57_bridge_vaa_nonce_sites,
+        v57_multisig_stale_batch_sites,
+        v57_precompile_sig_offset_sites,
+        v57_findings_count,
         sarif_fixes_count,
         patch_files_count: patch_rep.files_patched,
         patch_hunks_count: patch_rep.hunks_emitted,
@@ -1311,8 +1464,8 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(8192);
     s.push_str("{\n");
     s.push_str("  \"tool\": \"SolGuard-CLI\",\n");
-    s.push_str("  \"version\": \"6.0.0\",\n");
-    s.push_str(&format!("  \"rule_count\": {},\n", all_v60_rules().len()));
+    s.push_str("  \"version\": \"7.0.0\",\n");
+    s.push_str(&format!("  \"rule_count\": {},\n", all_v70_rules().len()));
     s.push_str(&format!("  \"exclude_tests\": {},\n", rep.exclude_tests));
     s.push_str(&format!("  \"files_discovered\": {},\n", rep.files_discovered));
     s.push_str(&format!("  \"files_excluded\": {},\n", rep.files_excluded));
@@ -1677,6 +1830,59 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
         rep.v52_bpf_v4_upgrade_sites,
         rep.v52_findings_count
     ));
+    s.push_str(&format!(
+        "  \"v70_ast_engine\": {{ \"multi_hop_paths\": {}, \"cross_file_paths\": {}, \"provenance_5bit_verified_paths\": {}, \"checked_u128_verified_paths\": {}, \"ast_hazard_blocked_paths\": {} }},\n",
+        rep.v70_ast_multi_hop_paths,
+        rep.v70_ast_cross_file_paths,
+        rep.v70_ast_provenance_5bit_verified_paths,
+        rep.v70_ast_checked_u128_verified_paths,
+        rep.v70_ast_hazard_blocked_paths
+    ));
+    s.push_str(&format!(
+        "  \"v53_pinocchio_zerocopy_layout\": {{ \"account_loader_init_sites\": {}, \"bytemuck_pod_cast_sites\": {}, \"pinocchio_raw_cpi_sites\": {}, \"account_realloc_rent_sites\": {}, \"pda_create_bump_sites\": {}, \"findings\": {} }},\n",
+        rep.v53_account_loader_init_sites,
+        rep.v53_bytemuck_pod_cast_sites,
+        rep.v53_pinocchio_raw_cpi_sites,
+        rep.v53_account_realloc_rent_sites,
+        rep.v53_pda_create_bump_sites,
+        rep.v53_findings_count
+    ));
+    s.push_str(&format!(
+        "  \"v54_token2022_ext_composition\": {{ \"default_state_frozen_sites\": {}, \"cpi_guard_memo_sites\": {}, \"nontransferable_group_sites\": {}, \"metadata_withheld_fee_sites\": {}, \"confidential_mint_burn_sites\": {}, \"findings\": {} }},\n",
+        rep.v54_default_state_frozen_sites,
+        rep.v54_cpi_guard_memo_sites,
+        rep.v54_nontransferable_group_sites,
+        rep.v54_metadata_withheld_fee_sites,
+        rep.v54_confidential_mint_burn_sites,
+        rep.v54_findings_count
+    ));
+    s.push_str(&format!(
+        "  \"v55_lending_lst_vault_conservation\": {{ \"lending_stale_accrual_sites\": {}, \"lending_liquidation_health_sites\": {}, \"lst_exchange_rate_sites\": {}, \"vault_withdraw_rounding_sites\": {}, \"margin_isolation_tier_sites\": {}, \"findings\": {} }},\n",
+        rep.v55_lending_stale_accrual_sites,
+        rep.v55_lending_liquidation_health_sites,
+        rep.v55_lst_exchange_rate_sites,
+        rep.v55_vault_withdraw_rounding_sites,
+        rep.v55_margin_isolation_tier_sites,
+        rep.v55_findings_count
+    ));
+    s.push_str(&format!(
+        "  \"v56_perp_clmm_twap_routing\": {{ \"perp_oracle_twap_sites\": {}, \"perp_settle_pnl_sites\": {}, \"clmm_tick_sequence_sites\": {}, \"clmm_reward_emission_sites\": {}, \"cross_dex_route_sites\": {}, \"findings\": {} }},\n",
+        rep.v56_perp_oracle_twap_sites,
+        rep.v56_perp_settle_pnl_sites,
+        rep.v56_clmm_tick_sequence_sites,
+        rep.v56_clmm_reward_emission_sites,
+        rep.v56_cross_dex_route_sites,
+        rep.v56_findings_count
+    ));
+    s.push_str(&format!(
+        "  \"v57_svm_runtime_vaa_multisig\": {{ \"compute_budget_fee_sites\": {}, \"sysvar_unchecked_load_sites\": {}, \"bridge_vaa_nonce_sites\": {}, \"multisig_stale_batch_sites\": {}, \"precompile_sig_offset_sites\": {}, \"findings\": {} }},\n",
+        rep.v57_compute_budget_fee_sites,
+        rep.v57_sysvar_unchecked_load_sites,
+        rep.v57_bridge_vaa_nonce_sites,
+        rep.v57_multisig_stale_batch_sites,
+        rep.v57_precompile_sig_offset_sites,
+        rep.v57_findings_count
+    ));
     s.push_str(&format!("  \"total_findings\": {},\n", rep.findings.len()));
     s.push_str(&format!(
         "  \"by_severity\": {{ \"CRITICAL\": {}, \"HIGH\": {}, \"MEDIUM\": {}, \"LOW\": {} }},\n",
@@ -1721,7 +1927,20 @@ pub fn render_workspace_json(rep: &WorkspaceScanReport) -> String {
 
 pub fn render_workspace_markdown(rep: &WorkspaceScanReport) -> String {
     let mut s = String::with_capacity(4096);
-    s.push_str("# SolGuard CLI v6.0.0 -- Workspace Security Report\n\n");
+    s.push_str("# SolGuard CLI v7.0.0 -- Workspace Security Report\n\n");
+    s.push_str(&format!(
+        "- **v7.0.0 Structural AST-Hazard & 5-Bit Provenance Engine (Suites 53..57)**: `{}` multi-hop paths (`{}` cross-file), `{}` full 5-bit provenance verified, `{}` checked-u128 verified, `{}` AST-hazard blocked, `{}` Suite 53..57 findings\n",
+        rep.v70_ast_multi_hop_paths,
+        rep.v70_ast_cross_file_paths,
+        rep.v70_ast_provenance_5bit_verified_paths,
+        rep.v70_ast_checked_u128_verified_paths,
+        rep.v70_ast_hazard_blocked_paths,
+        rep.v53_findings_count
+            + rep.v54_findings_count
+            + rep.v55_findings_count
+            + rep.v56_findings_count
+            + rep.v57_findings_count
+    ));
     s.push_str(&format!(
         "- **v6.0.0 Symbolic-Invariant & Guard-Provenance Engine (Suites 48..52)**: `{}` multi-hop paths (`{}` cross-file), `{}` full 4-bit provenance verified, `{}` checked-u128 verified, `{}` Suite 48..52 findings\n",
         rep.v60_symbolic_multi_hop_paths,
@@ -2265,7 +2484,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 252);
+        assert_eq!(att_v.rule_count, 277);
         assert!(!att_v.clean_critical_gate_passed());
 
         // Safe cross-file wrapper with dedicated guards/validators.rs
@@ -2315,7 +2534,7 @@ pub fn invoke_dex(target_prog: AccountInfo, amount: u64) -> Result<()> {
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_s.rule_count, 252);
+        assert_eq!(att_s.rule_count, 277);
         assert!(att_s.clean_critical_gate_passed());
 
         let _ = fs::remove_dir_all(&base);
@@ -2370,12 +2589,12 @@ pub fn payout_vault(ctx: Context<PayoutVault>, amt: u64) -> Result<()> {
         assert_eq!(rep_v.idl_findings_count, 1);
         assert_eq!(rep_v.by_rule.get("SG-V15-001").copied().unwrap_or(0), 1);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 277)
                 .expect("workspace SARIF valid");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, rep_v.findings.len());
         let (d_cnt, diag_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_lsp_diagnostics_json(&rep_v.lsp_json, 277)
                 .expect("workspace LSP valid");
         assert_eq!(d_cnt, 1);
         assert_eq!(diag_cnt, rep_v.findings.len());
@@ -2522,7 +2741,7 @@ pub fn execute_signed_downstream(auth: &AccountInfo, target_prog: AccountInfo, s
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 100)
             .unwrap();
-        assert_eq!(att_v.rule_count, 252);
+        assert_eq!(att_v.rule_count, 277);
         assert!(!att_v.clean_critical_gate_passed());
 
         fs::write(
@@ -2629,9 +2848,9 @@ pub fn expand_orderbook(book: &AccountInfo, new_len: usize) -> Result<()> {
         assert!(rep.patch_unified_diff.contains("--- a/programs/t22/src/lib.rs\n"));
         assert!(rep.patch_unified_diff.contains("+++ b/programs/t22/src/lib.rs\n"));
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("v20 workspace SARIF with fixes[] valid");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, rep.findings.len());
 
         let _ = fs::remove_dir_all(&base);
@@ -2762,9 +2981,9 @@ pub fn mint_iface_stale_read(ctx: Context<MintIfaceStale>, amount: u64) -> Resul
         assert!(rep_v.sarif_fixes_count >= 5);
         assert_eq!(rep_v.patch_files_count, 2);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 277)
                 .expect("v20 workspace SARIF valid");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, rep_v.findings.len());
 
         // Safe hardened cross-file workspace -> 0 findings
@@ -2964,9 +3183,9 @@ pub fn authorize_via_prev_instruction(ix_sysvar: &AccountInfo) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v20 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -3111,9 +3330,9 @@ pub fn price_collateral_from_pull(msg: &PriceFeedMessage, amount: u64) -> Result
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v21 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -3263,9 +3482,9 @@ pub fn claim_vesting_tranche(ctx: Context<VestingCtx>) -> Result<u64> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v22 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -3414,9 +3633,9 @@ pub fn init_or_update_pool(ctx: Context<SharedPoolInit>, fee_bps: u16) -> Result
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v23 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -3548,9 +3767,9 @@ pub fn decode_ext_header(tlv_data: &[u8]) -> Result<u64> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v24 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -3668,9 +3887,9 @@ pub fn grow_orderbook_ring(pda: &AccountInfo, new_len: usize) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v25 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -3784,9 +4003,9 @@ pub fn issue_liquid_stake_shares(lamports_in: u64, pool_token_supply: u64, total
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v26 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -3904,9 +4123,9 @@ pub fn settle_programmable_nft(asset_mint: &AccountInfo, token_record: &AccountI
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v27 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4019,9 +4238,9 @@ pub fn settle_compressed_note(light_system_program: &AccountInfo, validity_proof
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v28 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4139,9 +4358,9 @@ pub fn settle_protocol_crank_payout(keeper: &AccountInfo, crank_bounty_lamports:
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v29 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4255,9 +4474,9 @@ pub fn close_futarchy_market_ws(futarchy_autocrat_program: &AccountInfo, pass_tw
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v30 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4371,9 +4590,9 @@ pub fn close_auction_ws(clearing_price: u64, reveal_slot: u64) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v31 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4490,9 +4709,9 @@ pub fn upgrade_v4_ws(upgrade_buffer: &AccountInfo, close_recipient: Pubkey) -> R
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v32 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4605,9 +4824,9 @@ pub fn borrow_emode_ws(collateral_value: u64, borrow_value: u64) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v33 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4728,9 +4947,9 @@ pub fn mint_frag_ws(deposit_lamports: u64, receipt_shares_minted: u64) -> Result
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v34 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4855,9 +5074,9 @@ pub fn withdraw_drift_ws(withdraw_shares: u64) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v35 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -4983,9 +5202,9 @@ pub fn run_smart_acct_ws(spend_lamports: u64) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v36 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -5110,9 +5329,9 @@ pub fn run_helium_ws(dc_burn_amount: u64) -> Result<()> {
         assert_eq!(rep.sarif_fixes_count, 5);
         assert_eq!(rep.patch_files_count, 3);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep.sarif_json, 277)
                 .expect("valid v37 workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 5);
 
         fs::write(
@@ -5211,14 +5430,14 @@ pub fn run_helium_ws_safe(helium_subdao_program: &AccountInfo, subdao_delegator_
         assert_eq!(rep_v.patch_files_count, 5);
         assert!(rep_v.patch_hunks_count >= 5);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 277)
                 .expect("valid v40 bicentennial workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 25);
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 400_000_000)
             .unwrap();
-        assert_eq!(att_v.rule_count, 252);
+        assert_eq!(att_v.rule_count, 277);
         assert!(!att_v.clean_critical_gate_passed());
 
         let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
@@ -5237,7 +5456,7 @@ pub fn run_helium_ws_safe(helium_subdao_program: &AccountInfo, subdao_delegator_
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 400_000_000)
             .unwrap();
-        assert_eq!(att_s.rule_count, 252);
+        assert_eq!(att_s.rule_count, 277);
         assert!(att_s.clean_critical_gate_passed());
     }
 
@@ -5266,14 +5485,14 @@ pub fn run_helium_ws_safe(helium_subdao_program: &AccountInfo, subdao_delegator_
         assert_eq!(rep_v.patch_files_count, 5);
         assert!(rep_v.patch_hunks_count >= 5);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 277)
                 .expect("valid v50 interprocedural workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 25);
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 500_000_000)
             .unwrap();
-        assert_eq!(att_v.rule_count, 252);
+        assert_eq!(att_v.rule_count, 277);
         assert!(!att_v.clean_critical_gate_passed());
 
         let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
@@ -5294,7 +5513,7 @@ pub fn run_helium_ws_safe(helium_subdao_program: &AccountInfo, subdao_delegator_
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 500_000_000)
             .unwrap();
-        assert_eq!(att_s.rule_count, 252);
+        assert_eq!(att_s.rule_count, 277);
         assert!(att_s.clean_critical_gate_passed());
     }
 
@@ -5323,14 +5542,14 @@ pub fn run_helium_ws_safe(helium_subdao_program: &AccountInfo, subdao_delegator_
         assert_eq!(rep_v.patch_files_count, 5);
         assert!(rep_v.patch_hunks_count >= 5);
         let (r_cnt, res_cnt) =
-            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 252)
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 277)
                 .expect("valid v60 symbolic workspace SARIF with fixes[]");
-        assert_eq!(r_cnt, 252);
+        assert_eq!(r_cnt, 277);
         assert_eq!(res_cnt, 25);
         let att_v = rep_v
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 600_000_000)
             .unwrap();
-        assert_eq!(att_v.rule_count, 252);
+        assert_eq!(att_v.rule_count, 277);
         assert!(!att_v.clean_critical_gate_passed());
 
         let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
@@ -5343,7 +5562,57 @@ pub fn run_helium_ws_safe(helium_subdao_program: &AccountInfo, subdao_delegator_
         let att_s = rep_s
             .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 600_000_000)
             .unwrap();
-        assert_eq!(att_s.rule_count, 252);
+        assert_eq!(att_s.rule_count, 277);
+        assert!(att_s.clean_critical_gate_passed());
+    }
+
+    #[test]
+    fn test_ws_v70_multi_file_ast_suites53_57_and_cross_file_guards_zero_fp() {
+        let fix_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/v70_suites53_57_vault");
+        let vuln_dir = fix_root.join("vulnerable_v70_vault");
+        let safe_dir = fix_root.join("safe_v70_vault");
+
+        let cfg_v = WorkspaceScanConfig::load_for_root(&vuln_dir, true, None).unwrap();
+        let rep_v = scan_workspace_dir(&vuln_dir, &cfg_v).unwrap();
+        assert_eq!(rep_v.files_scanned, 15, "expected 15 v70 vuln files");
+        assert!(rep_v.v50_graph_functions_indexed >= 75);
+        assert!(rep_v.v50_graph_cross_file_edges_resolved >= 50);
+        assert_eq!(rep_v.v70_ast_multi_hop_paths, 25);
+        assert_eq!(rep_v.v70_ast_cross_file_paths, 25);
+        assert_eq!(rep_v.v70_ast_provenance_5bit_verified_paths, 0);
+        assert_eq!(rep_v.v53_findings_count, 5, "v53={:?}", rep_v.findings);
+        assert_eq!(rep_v.v54_findings_count, 5, "v54={:?}", rep_v.findings);
+        assert_eq!(rep_v.v55_findings_count, 5, "v55={:?}", rep_v.findings);
+        assert_eq!(rep_v.v56_findings_count, 5, "v56={:?}", rep_v.findings);
+        assert_eq!(rep_v.v57_findings_count, 5, "v57={:?}", rep_v.findings);
+        assert_eq!(rep_v.findings.len(), 25, "unexpected non-v70 findings: {:?}", rep_v.findings);
+        assert_eq!(rep_v.sarif_fixes_count, 25);
+        assert_eq!(rep_v.patch_files_count, 5);
+        assert!(rep_v.patch_hunks_count >= 5);
+        let (r_cnt, res_cnt) =
+            crate::v15_sarif_lsp_exporter::validate_sarif_v2_1_0_json(&rep_v.sarif_json, 277)
+                .expect("valid v70 AST workspace SARIF with fixes[]");
+        assert_eq!(r_cnt, 277);
+        assert_eq!(res_cnt, 25);
+        let att_v = rep_v
+            .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 700_000_000)
+            .unwrap();
+        assert_eq!(att_v.rule_count, 277);
+        assert!(!att_v.clean_critical_gate_passed());
+
+        let cfg_s = WorkspaceScanConfig::load_for_root(&safe_dir, true, None).unwrap();
+        let rep_s = scan_workspace_dir(&safe_dir, &cfg_s).unwrap();
+        assert_eq!(rep_s.files_scanned, 20, "expected 20 v70 safe files");
+        assert!(rep_s.v50_graph_cross_file_edges_resolved >= 75);
+        assert_eq!(rep_s.v70_ast_provenance_5bit_verified_paths, 25);
+        assert_eq!(rep_s.v70_ast_checked_u128_verified_paths, 25);
+        assert_eq!(rep_s.v70_ast_hazard_blocked_paths, 0);
+        assert_eq!(rep_s.findings.len(), 0, "unexpected FP on safe v70: {:?}", rep_s.findings);
+        let att_s = rep_s
+            .build_attestation([0x00; 32], [0x11; 32], [0x22; 20], 255, 700_000_000)
+            .unwrap();
+        assert_eq!(att_s.rule_count, 277);
         assert!(att_s.clean_critical_gate_passed());
     }
 }

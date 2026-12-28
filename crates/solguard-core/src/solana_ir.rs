@@ -108,6 +108,11 @@ pub enum AnalyzerCategory {
     ClmmTickAmmInvariantsV60,
     MevJitoOracleFlashloanV60,
     AttestationGovSvmV60,
+    PinocchioZeroCopyLayoutV70,
+    Token2022ExtensionCompositionV70,
+    LendingLstVaultConservationV70,
+    PerpClmmTwapRoutingV70,
+    SvmRuntimeVaaMultisigV70,
 }
 
 impl AnalyzerCategory {
@@ -165,6 +170,11 @@ impl AnalyzerCategory {
             AnalyzerCategory::ClmmTickAmmInvariantsV60 => "V60_CLMM_TICK_AMM_INVARIANTS",
             AnalyzerCategory::MevJitoOracleFlashloanV60 => "V60_MEV_JITO_ORACLE_FLASHLOAN",
             AnalyzerCategory::AttestationGovSvmV60 => "V60_ATTESTATION_GOV_SVM_INVARIANTS",
+            AnalyzerCategory::PinocchioZeroCopyLayoutV70 => "V70_PINOCCHIO_ZEROCOPY_LAYOUT",
+            AnalyzerCategory::Token2022ExtensionCompositionV70 => "V70_TOKEN2022_EXTENSION_COMPOSITION",
+            AnalyzerCategory::LendingLstVaultConservationV70 => "V70_LENDING_LST_VAULT_CONSERVATION",
+            AnalyzerCategory::PerpClmmTwapRoutingV70 => "V70_PERP_CLMM_TWAP_ROUTING",
+            AnalyzerCategory::SvmRuntimeVaaMultisigV70 => "V70_SVM_RUNTIME_VAA_MULTISIG",
         }
     }
 }

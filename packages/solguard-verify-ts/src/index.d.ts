@@ -145,6 +145,12 @@ export declare const WEEK2_RULE_COUNT: 252;
 export declare const WEEK2_ANALYZER_SUITES: 52;
 export declare const WEEK2_REGISTRY_DOMAIN_LABEL: string;
 
+export declare const WEEK2_V70_ARTIFACT_SCHEMA: "SGATTEST-W2-V70";
+export declare const WEEK2_V70_ARTIFACT_VERSION: "7.0.0";
+export declare const WEEK2_V70_RULE_COUNT: 277;
+export declare const WEEK2_V70_ANALYZER_SUITES: 57;
+export declare const WEEK2_V70_REGISTRY_DOMAIN_LABEL: string;
+
 export interface Week2AttestEntryJson extends AttestationReceiptJson {
   label: string;
   revoked: boolean;
@@ -155,8 +161,8 @@ export interface Week2AttestEntryJson extends AttestationReceiptJson {
 }
 
 export interface Week2VerificationArtifactJson {
-  schema: "SGATTEST-W2-V60";
-  version: "6.0.0";
+  schema: "SGATTEST-W2-V60" | "SGATTEST-W2-V70";
+  version: "6.0.0" | "7.0.0";
   rule_count: number;
   analyzer_suites: number;
   registry_program_id: string;
@@ -189,6 +195,10 @@ export declare function computePdaSeedHash(
   bump: number
 ): string;
 export declare function computeWeek2BundleSha256(artifact: Week2VerificationArtifactJson): string;
+export declare function computeWeek2V70BundleSha256(artifact: Week2VerificationArtifactJson): string;
 export declare function verifyWeek2AttestationArtifactAsync(
+  artifact: Week2VerificationArtifactJson
+): Promise<Week2ArtifactVerificationResult>;
+export declare function verifyWeek2V70AttestationArtifactAsync(
   artifact: Week2VerificationArtifactJson
 ): Promise<Week2ArtifactVerificationResult>;

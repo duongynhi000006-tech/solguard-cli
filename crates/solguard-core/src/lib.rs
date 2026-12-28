@@ -158,8 +158,15 @@ pub mod v50_interproc_callgraph_taint_engine;
 pub mod v50_interproc_fixes_and_corpus;
 pub mod v51_mev_jito_oracle_flashloan_v60_analyzer;
 pub mod v52_attestation_gov_svm_v60_analyzer;
+pub mod v53_pinocchio_zerocopy_layout_v70_analyzer;
+pub mod v54_token2022_extension_composition_v70_analyzer;
+pub mod v55_lending_lst_vault_conservation_v70_analyzer;
+pub mod v56_perp_clmm_twap_routing_v70_analyzer;
+pub mod v57_svm_runtime_vaa_multisig_v70_analyzer;
 pub mod v60_fixes_and_corpus;
 pub mod v60_symbolic_invariant_engine;
+pub mod v70_ast_hazard_provenance_engine;
+pub mod v70_fixes_and_corpus;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 
