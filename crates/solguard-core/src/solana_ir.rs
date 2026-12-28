@@ -118,6 +118,11 @@ pub enum AnalyzerCategory {
     ClockVestingTimelockV80,
     PdaSeedAtaSystemV80,
     OracleStakeJitoAlutAttestV80,
+    Token2022HookPermDelegateCtV90,
+    AmmClmmTickRoundingPoolV90,
+    OracleFlashLoanDrainV90,
+    AnchorPinocchioReallocCloseV90,
+    CpiReentrancyCeiCrossProgramV90,
 }
 
 impl AnalyzerCategory {
@@ -185,6 +190,11 @@ impl AnalyzerCategory {
             AnalyzerCategory::ClockVestingTimelockV80 => "V80_CLOCK_VESTING_TIMELOCK",
             AnalyzerCategory::PdaSeedAtaSystemV80 => "V80_PDA_SEED_ATA_SYSTEM",
             AnalyzerCategory::OracleStakeJitoAlutAttestV80 => "V80_ORACLE_STAKE_JITO_ALUT_ATTEST",
+            AnalyzerCategory::Token2022HookPermDelegateCtV90 => "V90_TOKEN2022_HOOK_PERM_DELEGATE_CT",
+            AnalyzerCategory::AmmClmmTickRoundingPoolV90 => "V90_AMM_CLMM_TICK_ROUNDING_POOL",
+            AnalyzerCategory::OracleFlashLoanDrainV90 => "V90_ORACLE_FLASHLOAN_DRAIN",
+            AnalyzerCategory::AnchorPinocchioReallocCloseV90 => "V90_ANCHOR_PINOCCHIO_REALLOC_CLOSE",
+            AnalyzerCategory::CpiReentrancyCeiCrossProgramV90 => "V90_CPI_REENTRANCY_CEI_CROSS_PROGRAM",
         }
     }
 }

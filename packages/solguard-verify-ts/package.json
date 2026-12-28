@@ -1,7 +1,7 @@
 {
   "name": "@solguard/verify",
-  "version": "8.0.0",
-  "description": "Zero-dependency TypeScript/ESM verifier for SolGuard CLI v8.0.0 140-byte on-chain SGATTEST Solana SBF scan attestations, OASIS SARIF v2.1.0 digests, and deterministic Week-2 SGATTEST-W2-V80 / SGATTEST-W2-V70 / SGATTEST-W2-V60 verification artifacts",
+  "version": "9.0.0",
+  "description": "Zero-dependency TypeScript/ESM verifier for SolGuard CLI v9.0.0 140-byte on-chain SGATTEST Solana SBF scan attestations, OASIS SARIF v2.1.0 digests, and deterministic Week-2 SGATTEST-W2-V90 / SGATTEST-W2-V80 / SGATTEST-W2-V70 / SGATTEST-W2-V60 verification artifacts",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Nguyen Quang Huy",

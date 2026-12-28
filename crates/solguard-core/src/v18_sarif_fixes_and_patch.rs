@@ -3290,6 +3290,11 @@ pub fn synthesize_fix_for_finding(
             crate::v80_fixes_and_corpus::build_v80_cfg_fix(
                 finding, &orig_line, &indent,
             )
+        })
+        .or_else(|| {
+            crate::v90_fixes_and_corpus::build_v90_sbf_fix(
+                finding, &orig_line, &indent,
+            )
         }),
     }
 }

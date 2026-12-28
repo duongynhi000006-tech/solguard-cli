@@ -170,10 +170,17 @@ pub mod v60_fixes_and_corpus;
 pub mod v60_symbolic_invariant_engine;
 pub mod v61_pda_seed_collision_bump_and_init_v80_analyzer;
 pub mod v62_oracle_pyth_v2_jito_alut_and_attest_v80_analyzer;
+pub mod v63_token2022_hook_perm_delegate_ct_v90_analyzer;
+pub mod v64_amm_clmm_tick_rounding_and_pool_v90_analyzer;
+pub mod v65_oracle_manipulation_and_flashloan_drain_v90_analyzer;
+pub mod v66_anchor_pinocchio_realloc_and_close_revival_v90_analyzer;
+pub mod v67_cpi_reentrancy_cei_and_cross_program_v90_analyzer;
 pub mod v70_ast_hazard_provenance_engine;
 pub mod v70_fixes_and_corpus;
 pub mod v80_cfg_dataflow_provenance_engine;
 pub mod v80_fixes_and_corpus;
+pub mod v90_fixes_and_corpus;
+pub mod v90_sbf_reentrancy_invariant_engine;
 pub mod vault_rounding_analyzer;
 pub mod workspace_scanner;
 

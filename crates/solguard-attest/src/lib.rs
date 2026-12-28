@@ -22,6 +22,15 @@
 pub mod week2_artifact;
 pub mod week2_v70_artifact;
 pub mod week2_v80_artifact;
+pub mod week2_v90_artifact;
+
+/// Deterministic offline SolGuard attestation registry domain program ID.
+pub const ID: [u8; 32] = [
+    0x48, 0xcf, 0xb5, 0xb4, 0x67, 0xb9, 0x57, 0x63,
+    0x3c, 0xca, 0x15, 0x97, 0x0f, 0xae, 0xa5, 0x59,
+    0xbc, 0x64, 0x9c, 0x44, 0x6f, 0x6f, 0xc3, 0x39,
+    0x1d, 0xee, 0x31, 0xd1, 0x64, 0x4f, 0xec, 0x80,
+];
 
 pub const ATTESTATION_SEED_PREFIX: &[u8] = b"solguard-attest";
 pub const ATTESTATION_DISCRIMINATOR: [u8; 8] = *b"SGATTEST";
@@ -520,7 +529,10 @@ pub fn sha256_bytes(data: &[u8]) -> [u8; 32] {
         compress_sha256_block(&mut h, &data[off..off + 64]);
     }
     let rem = &data[full_blocks * 64..];
-    let bit_len = (data.len() as u64).wrapping_mul(8);
+    let bit_len = match u64::try_from(data.len()) {
+        Ok(n) => n.wrapping_mul(8),
+        Err(_) => 0,
+    };
     let mut tail = [0u8; 128];
     tail[..rem.len()].copy_from_slice(rem);
     tail[rem.len()] = 0x80;
