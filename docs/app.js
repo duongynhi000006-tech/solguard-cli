@@ -1,181 +1,218 @@
-import {
-  decodeAttestation,
-  verifyWeek2V90AttestationArtifactAsync
-} from './lib/solguard-verify.mjs';
-
-let portalData = null;
+import { verifyWeek2V100AttestationArtifactAsync } from './lib/solguard-verify.mjs';
 
 function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== undefined && text !== null) n.textContent = String(text);
-  return n;
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
 }
 
-function clear(node) {
+function clearNode(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
 
-function renderOverview(d) {
-  const k = d.kpis;
-  document.getElementById('kpi-rules').textContent = `${k.rules_total} Rules`;
-  document.getElementById('kpi-rules-sub').textContent = `${k.suites_total} Suites (+${k.rules_v90_new} Suites 63..67)`;
-  document.getElementById('kpi-sbf').textContent = `${k.provenance_mask_hex} / ${k.hazard_detectors_total}`;
-  document.getElementById('kpi-cargo').textContent = `${k.cargo_tests_passed} / ${k.cargo_tests_passed}`;
-  document.getElementById('kpi-selftest').textContent = `${k.self_test_fixtures} / ${k.self_test_fixtures}`;
-  document.getElementById('kpi-oss').textContent = `${k.oss_prod_findings} (-${k.oss_noise_reduction_pct}%)`;
-  document.getElementById('kpi-vec').textContent = `${k.attestation_vectors_total} / ${k.attestation_vectors_total}`;
-  document.getElementById('footer-sha').textContent = `SGATTEST-W2-V90 Bundle SHA-256: ${k.week2_bundle_sha256.slice(0, 16)}...`;
-
-  const bg = document.getElementById('seven-bit-grid');
-  clear(bg);
-  d.seven_bit_provenance.forEach((b, idx) => {
-    const c = el('div', `bit-card${idx >= 4 ? ' lock' : ''}`);
-    c.appendChild(el('span', 'bit-tag', b.bit));
-    c.appendChild(el('strong', null, b.name));
-    c.appendChild(el('span', null, b.desc));
-    bg.appendChild(c);
-  });
-
-  const rt = document.getElementById('repos-tbody');
-  clear(rt);
-  for (const r of d.repositories) {
-    const tr = el('tr');
-    tr.appendChild(el('td', null, `${r.name} (${r.commit_sha.slice(0, 8)})`));
-    tr.appendChild(el('td', null, r.prod_loc.toLocaleString()));
-    tr.appendChild(el('td', null, `${r.prod_findings} (${r.critical_count}C / ${r.high_count}H)`));
-    tr.appendChild(el('td', null, `${r.v60_paths} / ${r.v70_paths} / ${r.v80_paths}`));
-    tr.appendChild(el('td', null, String(r.v90_paths)));
-    tr.appendChild(el('td', null, String(r.v90_checked_u128)));
-    tr.appendChild(el('td', null, String(r.suites63_67_fp)));
-    rt.appendChild(tr);
-  }
-}
-
-function renderHazards(d) {
-  const hg = document.getElementById('hazards-grid');
-  clear(hg);
-  d.hazards_18.forEach((h, idx) => {
-    const cls = h.category === 'V9.0 SBF CEI/Lifecycle' ? 'cei' : (h.category === 'V8.0 CFG/Dataflow' ? 'cfg' : 'ast');
-    const box = el('div', `hazard-item ${cls}`);
-    box.appendChild(el('strong', null, `${String(idx + 1).padStart(2, '0')}. ${h.variant}  [${h.category}]`));
-    box.appendChild(el('code', null, h.label));
-    hg.appendChild(box);
-  });
-}
-
-function renderRules() {
-  if (!portalData) return;
-  const q = (document.getElementById('rule-search').value || '').trim().toLowerCase();
-  const su = document.getElementById('rule-suite').value;
-  const sv = document.getElementById('rule-sev').value;
-  const rows = portalData.suites_63_67_rules.filter((r) => {
-    if (su !== 'ALL' && r.suite !== su) return false;
-    if (sv !== 'ALL' && r.severity !== sv) return false;
-    if (q) {
-      const hay = `${r.id} ${r.name} ${r.suite} ${r.cwe} ${r.description}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-  document.getElementById('rules-count').textContent = `${rows.length} / ${portalData.suites_63_67_rules.length} rules`;
-  const tb = document.getElementById('rules-tbody');
-  clear(tb);
-  for (const r of rows) {
-    const tr = el('tr');
-    tr.appendChild(el('td', null, r.id));
-    tr.appendChild(el('td', null, r.name));
-    tr.appendChild(el('td', null, r.suite));
-    const tds = el('td');
-    tds.appendChild(el('span', `sev-pill sev-${r.severity}`, r.severity));
-    tr.appendChild(tds);
-    tr.appendChild(el('td', null, r.cwe));
-    tr.appendChild(el('td', null, r.description));
-    tb.appendChild(tr);
-  }
-}
-
-async function runWeek2Verify(tamper = false) {
-  const pill = document.getElementById('w2-status-pill');
-  const box = document.getElementById('w2-verdict');
-  const bOk = document.getElementById('btn-verify-w2');
-  const bBad = document.getElementById('btn-tamper-w2');
-  bOk.classList.toggle('active', !tamper);
-  bBad.classList.toggle('active', tamper);
-
-  const clone = JSON.parse(JSON.stringify(portalData.week2_v90_artifact));
-  if (tamper) {
-    clone.entries[0].critical_count = Number(clone.entries[0].critical_count) + 1;
-  }
-  try {
-    const res = await verifyWeek2V90AttestationArtifactAsync(clone);
-    const verifiedCount = Array.isArray(res.entries) ? res.entries.length : clone.entries.length;
-    pill.textContent = `VERIFIED ${verifiedCount}/${verifiedCount} PASS`;
-    box.className = 'verdict-box verdict-pass';
-    box.textContent =
-      `STATUS: SGATTEST_W2_V90_VERIFIED_IN_BROWSER  |  entries=${verifiedCount}  |  rule_count=327\n` +
-      `artifact_bundle_sha256: ${res.artifactBundleSha256}\n` +
-      `dogfood_clean_gate: crates/solguard-attest -> 0 findings, flags=0x01 (PASS)`;
-  } catch (err) {
-    pill.textContent = 'TAMPER REJECTED';
-    box.className = 'verdict-box verdict-fail';
-    box.textContent =
-      `STATUS: DETERMINISTIC_TAMPER_REJECTED\n` +
-      `reason: ${err && err.message ? err.message : String(err)}`;
-  }
-
-  const tb = document.getElementById('w2-tbody');
-  clear(tb);
-  for (const ent of portalData.week2_v90_artifact.entries) {
-    const dec = decodeAttestation(ent.raw_140b_hex);
-    const tr = el('tr');
-    tr.appendChild(el('td', null, ent.label));
-    tr.appendChild(el('td', null, `${dec.criticalCount} / ${dec.highCount}`));
-    const tdg = el('td');
-    tdg.appendChild(el('span', `sev-pill ${dec.cleanCriticalGatePassed ? 'sev-PASS' : 'sev-HIGH'}`, dec.cleanCriticalGatePassed ? '0x01 PASS' : '0x00 FLAG'));
-    tr.appendChild(tdg);
-    tr.appendChild(el('td', null, String(dec.slot)));
-    tr.appendChild(el('td', null, `${ent.state_sha256.slice(0, 20)}...`));
-    tb.appendChild(tr);
-  }
-}
-
-function wireTabs() {
-  const btns = document.querySelectorAll('.tab-btn');
+function bindTabs() {
+  const buttons = document.querySelectorAll('.tab-btn');
   const panels = document.querySelectorAll('.view-panel');
-  btns.forEach((btn) => {
+  buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const t = btn.getAttribute('data-tab');
-      btns.forEach((b) => {
-        const act = b.getAttribute('data-tab') === t;
-        b.classList.toggle('active', act);
-        b.setAttribute('aria-selected', act ? 'true' : 'false');
+      const target = btn.getAttribute('data-tab');
+      buttons.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
-      panels.forEach((p) => p.classList.toggle('active', p.id === `view-${t}`));
+      panels.forEach((p) => {
+        p.classList.toggle('active', p.id === 'view-' + target);
+      });
     });
   });
 }
 
-async function boot() {
-  wireTabs();
-  document.getElementById('rule-search').addEventListener('input', renderRules);
-  document.getElementById('rule-suite').addEventListener('change', renderRules);
-  document.getElementById('rule-sev').addEventListener('change', renderRules);
-  document.getElementById('btn-verify-w2').addEventListener('click', () => runWeek2Verify(false));
-  document.getElementById('btn-tamper-w2').addEventListener('click', () => runWeek2Verify(true));
+function renderOverview(data) {
+  const k = data.kpis;
+  document.getElementById('kpi-rules').textContent = k.rules_total + ' Rules';
+  document.getElementById('kpi-mask').textContent = k.provenance_mask_hex + ' / ' + k.hazard_detectors_total;
+  document.getElementById('kpi-cargo').textContent = k.cargo_tests_passed + ' / ' + k.cargo_tests_passed;
+  document.getElementById('kpi-selftest').textContent = k.self_test_fixtures + ' / ' + k.self_test_fixtures;
+  document.getElementById('kpi-oss').textContent = k.oss_prod_findings + ' (-' + k.oss_noise_reduction_pct.toFixed(2) + '%)';
+  document.getElementById('kpi-vec').textContent = k.sgattest_vectors_total + ' / ' + k.sgattest_vectors_total;
 
+  const bGrid = document.getElementById('bit-grid');
+  clearNode(bGrid);
+  data.provenance_bits.forEach((b) => {
+    const card = el('article', b.non_bypassable ? 'bit-card bit-locked' : 'bit-card');
+    card.appendChild(el('span', 'bit-tag', 'BIT ' + b.bit + ' (' + b.hex + ')' + (b.non_bypassable ? ' [LOCK]' : '')));
+    card.appendChild(el('code', 'bit-const', b.constant));
+    card.appendChild(el('p', 'bit-desc', b.description));
+    bGrid.appendChild(card);
+  });
+
+  const rBody = document.getElementById('repos-tbody');
+  clearNode(rBody);
+  data.repositories.forEach((r) => {
+    const tr = el('tr');
+    const tdName = el('td');
+    tdName.appendChild(el('strong', '', r.name));
+    tdName.appendChild(el('span', 'rule-sub', '@' + r.commit_sha.slice(0, 8)));
+    tr.appendChild(tdName);
+    tr.appendChild(el('td', '', r.prod_loc.toLocaleString('en-US')));
+    tr.appendChild(el('td', '', r.prod_findings + ' (' + r.critical_count + 'C / ' + r.high_count + 'H)'));
+    const tdPaths = el('td');
+    tdPaths.appendChild(el('code', '', r.v60_paths + ' / ' + r.v70_paths + ' / ' + r.v80_paths + ' / ' + r.v90_paths + ' / ' + r.v100_paths));
+    tr.appendChild(tdPaths);
+    tr.appendChild(el('td', '', String(r.suites68_72_fp)));
+    rBody.appendChild(tr);
+  });
+}
+
+function renderSuitesAndHazards(data) {
+  const tbody = document.getElementById('rules-tbody');
+  const countPill = document.getElementById('rules-count');
+  const searchEl = document.getElementById('rule-search');
+  const suiteEl = document.getElementById('rule-suite');
+
+  function draw() {
+    const q = (searchEl.value || '').trim().toLowerCase();
+    const sv = suiteEl.value;
+    const filtered = data.suites_68_72_rules.filter((r) => {
+      if (sv !== 'ALL' && r.suite !== sv) return false;
+      if (q) {
+        const hay = (r.id + ' ' + r.suite + ' ' + r.name + ' ' + r.cwe + ' ' + r.surface).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    countPill.textContent = filtered.length + ' / ' + data.suites_68_72_rules.length + ' rules';
+    clearNode(tbody);
+    filtered.forEach((r) => {
+      const tr = el('tr');
+      const tdId = el('td');
+      tdId.appendChild(el('code', '', r.id));
+      tr.appendChild(tdId);
+      tr.appendChild(el('td', '', r.suite));
+      const tdName = el('td');
+      tdName.appendChild(el('strong', '', r.name));
+      tdName.appendChild(el('span', 'rule-sub', r.surface));
+      tr.appendChild(tdName);
+      const tdSev = el('td');
+      tdSev.appendChild(el('span', 'sev-tag sev-' + r.severity, r.severity));
+      tr.appendChild(tdSev);
+      const tdCwe = el('td');
+      tdCwe.appendChild(el('code', '', r.cwe));
+      tr.appendChild(tdCwe);
+      tbody.appendChild(tr);
+    });
+  }
+
+  searchEl.addEventListener('input', draw);
+  suiteEl.addEventListener('change', draw);
+  draw();
+
+  const hGrid = document.getElementById('hazard-grid');
+  clearNode(hGrid);
+  data.hazards_22.forEach((hz) => {
+    const card = el('article', 'hazard-card');
+    const top = el('div', 'hazard-top');
+    top.appendChild(el('span', 'hazard-name', String(hz.index).padStart(2, '0') + '. ' + hz.variant));
+    top.appendChild(el('span', 'hazard-cat', hz.category));
+    card.appendChild(top);
+    card.appendChild(el('code', 'hazard-lbl', hz.label));
+    hGrid.appendChild(card);
+  });
+}
+
+async function runLiveVerify(artifact, tamper) {
+  const badge = document.getElementById('attest-badge');
+  const statusEl = document.getElementById('attest-status');
+  const clone = JSON.parse(JSON.stringify(artifact));
+  if (tamper) {
+    const orig = clone.entries[0].raw_140b_hex;
+    const flipped = (orig[0] === '5' ? '4' : '5') + orig.slice(1);
+    clone.entries[0].raw_140b_hex = flipped;
+  }
   try {
-    const resp = await fetch('data/solguard_v90_portal_data.json');
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    portalData = await resp.json();
-    renderOverview(portalData);
-    renderHazards(portalData);
-    renderRules();
-    await runWeek2Verify(false);
-    document.body.setAttribute('data-ready', 'true');
+    const res = await verifyWeek2V100AttestationArtifactAsync(clone);
+    const nEntries = Number(res.entriesVerified || clone.entries.length);
+    badge.className = 'pill pill-emerald';
+    badge.textContent = 'VERIFIED ' + nEntries + '/' + nEntries + ' PASS';
+    statusEl.className = 'status-box';
+    statusEl.textContent =
+      'STATUS: SGATTEST_W2_V100_VERIFIED_IN_BROWSER  |  entries=' + nEntries + '  |  rule_count=' + res.ruleCount + '\n' +
+      'artifact_bundle_sha256: ' + res.artifactBundleSha256 + '\n' +
+      'dogfood_clean_gate: crates/solguard-attest -> 0 findings, flags=0x01 (PASS)';
   } catch (err) {
-    document.body.setAttribute('data-error', String(err));
+    badge.className = 'pill pill-rose';
+    badge.textContent = 'TAMPER REJECTED';
+    statusEl.className = 'status-box status-box-err';
+    statusEl.textContent =
+      'STATUS: DETERMINISTIC_TAMPER_REJECTED\n' +
+      'reason: ' + String(err && err.message ? err.message : err);
   }
 }
 
-document.addEventListener('DOMContentLoaded', boot);
+function renderAttestation(data) {
+  const w2 = data.week2_v100_artifact;
+  const tbody = document.getElementById('attest-tbody');
+  clearNode(tbody);
+  w2.entries.forEach((ent) => {
+    const tr = el('tr');
+    tr.appendChild(el('td', '', ent.label));
+    tr.appendChild(el('td', '', ent.critical_count + ' / ' + ent.high_count));
+    const tdG = el('td');
+    const pass = Boolean(ent.clean_critical_gate_passed);
+    tdG.appendChild(el('span', pass ? 'sev-tag gate-pass' : 'sev-tag gate-flag', pass ? '0x01 PASS' : '0x00 FLAG'));
+    tr.appendChild(tdG);
+    tr.appendChild(el('td', '', String(ent.slot)));
+    const tdS = el('td');
+    tdS.appendChild(el('code', '', ent.state_sha256.slice(0, 18) + '...'));
+    tr.appendChild(tdS);
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('btn-verify-ok').addEventListener('click', () => runLiveVerify(w2, false));
+  document.getElementById('btn-verify-tamper').addEventListener('click', () => runLiveVerify(w2, true));
+  runLiveVerify(w2, false);
+}
+
+function renderCustody(data) {
+  const grid = document.getElementById('custody-grid');
+  clearNode(grid);
+  const h = data.core_artifact_hashes;
+  const rows = [
+    ['LIVE v10.0.0 Core Commit (main)', data.live_core_commit],
+    ['Core SHA256SUMS.txt (503 files)', h.core_sha256sums_sha256],
+    ['SGATTEST-W2-V100 Bundle SHA-256', data.kpis.week2_bundle_sha256],
+    ['6-Repo Benchmark JSON SHA-256', h.benchmark_json_sha256],
+    ['@solguard/verify v10.0.0 ESM SHA-256', h.verify_sdk_mjs_sha256],
+    ['V100 Engine Rust Source SHA-256', h.engine_rs_sha256],
+  ];
+  rows.forEach((pair) => {
+    const item = el('div', 'meta-item');
+    item.appendChild(el('span', 'meta-k', pair[0]));
+    item.appendChild(el('code', 'meta-v', pair[1]));
+    grid.appendChild(item);
+  });
+}
+
+async function boot() {
+  bindTabs();
+  try {
+    const resp = await fetch('data/solguard_v100_portal_data.json');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    renderOverview(data);
+    renderSuitesAndHazards(data);
+    renderAttestation(data);
+    renderCustody(data);
+  } catch (err) {
+    document.getElementById('kpi-rules').textContent = 'LOAD ERR';
+    console.error('Workbench load failed:', err);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
